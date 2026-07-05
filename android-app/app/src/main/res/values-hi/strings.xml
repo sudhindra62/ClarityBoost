@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Photo Enhancer</string>
+    <string name="enhance_photo">फ़ोटो बेहतर बनाएं</string>
+    <string name="upscale_image">छवि बड़ी करें</string>
+    <string name="restore_face">चेहरा साफ़ करें</string>
+    <string name="remove_noise">नॉइज़ हटाएँ</string>
+    <string name="colorize_photo">रंग भरें</string>
+    <string name="history">इतिहास</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="go_premium">प्रीमियम लें</string>
+    <string name="buy_credits">क्रेडिट खरीदें</string>
+    <string name="delete_account">खाता हटाएं</string>
+    <string name="home">होम</string>
+    <string name="profile">प्रोफ़ाइल</string>
+    <string name="privacy_policy">गोपनीयता नीति</string>
+    <string name="terms_of_service">सेवा की शर्तें</string>
+    <string name="save_to_gallery">गैलरी में सहेजें</string>
+    <string name="processing">प्रसंस्करण...</string>
+    <string name="see_difference">अंतर देखें</string>
+</resources>

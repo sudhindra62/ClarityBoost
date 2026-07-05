@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClarityBoost</string>
+    <string name="enhance_photo">Enhance Photo</string>
+    <string name="upscale_image">Upscale Image</string>
+    <string name="restore_face">Restore Face</string>
+    <string name="remove_noise">Remove Noise</string>
+    <string name="colorize_photo">Colorize Photo</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+    <string name="go_premium">Go Premium</string>
+    <string name="buy_credits">Buy Credits</string>
+    <string name="delete_account">Delete Account</string>
+    <string name="home">Home</string>
+    <string name="profile">Profile</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="save_to_gallery">Save to Gallery</string>
+    <string name="processing">Processing...</string>
+    <string name="see_difference">See Difference</string>
+</resources>

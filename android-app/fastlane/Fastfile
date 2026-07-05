@@ -1,0 +1,57 @@
+default_platform(:android)
+
+platform :android do
+  desc "Uploads to internal testing track"
+  lane :internal do
+    gradle(task: 'bundleStagingRelease')
+    
+    upload_to_play_store(
+      track: 'internal',
+      aab: 'app/build/outputs/bundle/stagingRelease/app-staging-release.aab',
+      json_key: '../play-store-key.json'
+    )
+    
+    upload_symbols_to_crashlytics(
+      gsp_path: "app/google-services.json",
+      binary_path: "app/build/outputs/bundle/stagingRelease/app-staging-release.aab"
+    )
+  end
+
+  desc "Uploads to open beta track"
+  lane :beta do
+    gradle(task: 'bundleRelease')
+    
+    upload_to_play_store(
+      track: 'beta',
+      aab: 'app/build/outputs/bundle/release/app-release.aab',
+      json_key: '../play-store-key.json'
+    )
+  end
+
+  desc "Uploads to production track with 20% staged rollout"
+  lane :production do
+    gradle(task: 'bundleRelease')
+    
+    upload_to_play_store(
+      track: 'production',
+      aab: 'app/build/outputs/bundle/release/app-release.aab',
+      json_key: '../play-store-key.json',
+      rollout: "0.2"
+    )
+    
+    upload_symbols_to_crashlytics(
+      gsp_path: "app/google-services.json",
+      binary_path: "app/build/outputs/bundle/release/app-release.aab"
+    )
+  end
+
+  desc "Promotes 20% rollout to 100% full rollout"
+  lane :promote_to_full do
+    upload_to_play_store(
+      track: 'production',
+      track_promote_to: 'production',
+      rollout: "1.0",
+      json_key: '../play-store-key.json'
+    )
+  end
+end

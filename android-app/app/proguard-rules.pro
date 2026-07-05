@@ -1,0 +1,41 @@
+# Add project specific ProGuard rules here.
+# You can control the set of applied configuration files using the
+# proguardFiles setting in build.gradle.
+
+# Keep Firebase classes
+-keep class com.google.firebase.** { *; }
+
+# Keep Firestore model classes (all data classes with @DocumentId)
+-keepclassmembers class * {
+    @com.google.firebase.firestore.DocumentId <fields>;
+}
+
+# Keep Hilt generated classes
+-keep class dagger.hilt.** { *; }
+-keep class * extends dagger.hilt.android.internal.managers.ActivityComponentManager
+-keep class hilt_aggregated_deps.** { *; }
+
+# Keep Retrofit API interfaces
+-keep interface * extends retrofit2.Retrofit
+-keep class retrofit2.** { *; }
+
+# Keep Gson/serialization classes
+-keep class com.google.gson.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+
+# Keep ExoPlayer classes
+-keep class androidx.media3.** { *; }
+
+# Keep Google Play Billing classes
+-keep class com.android.billingclient.** { *; }
+
+# Keep AdMob classes
+-keep class com.google.android.gms.ads.** { *; }
+
+# Keep Crashlytics classes
+-keep class com.google.firebase.crashlytics.** { *; }
+
+# Keep FCM classes
+-keep class com.google.firebase.messaging.** { *; }

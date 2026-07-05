@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+    
+    match /processing_history/{jobId} {
+      allow read, create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // cannot set isDeleted back to false
+      allow update: if isSignedIn() 
+                    && resource.data.userId == request.auth.uid 
+                    && request.resource.data.userId == request.auth.uid
+                    && (!resource.data.isDeleted || request.resource.data.isDeleted == true);
+      allow delete: if false; // soft delete only
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+    
+    match /processing_queue/{jobId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if false; // Cloud Functions only
+    }
+    
+    match /app_config/{configId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+    
+    match /referrals/{referralId} {
+      allow create: if isSignedIn() && request.resource.data.referredUserId == request.auth.uid;
+      allow read: if isSignedIn() && resource.data.referredUserId == request.auth.uid;
+    }
+  }
+}
