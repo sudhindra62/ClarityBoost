@@ -57,6 +57,7 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE_FILE" | base64 --decode > app/keystore.jks
+          chmod 600 app/keystore.jks
 
       # Create Play Store JSON Key
       - name: Create Play Store Service Account JSON
@@ -68,6 +69,7 @@ jobs:
             exit 1
           fi
           echo "$PLAY_STORE_JSON_KEY" > play-store-key.json
+          chmod 600 play-store-key.json
 
       # Build & Deploy
       - name: Build production AAB & Deploy via Fastlane (20% rollout)
@@ -91,6 +93,13 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           generate_release_notes: true
+
+      # Cleanup Temporary Credentials (Always Executes)
+      - name: Clean up temporary credentials
+        if: always()
+        run: |
+          echo "Securely removing temporary signing files..."
+          rm -f app/keystore.jks play-store-key.json
 
       - name: Slack Notification
         if: always()
