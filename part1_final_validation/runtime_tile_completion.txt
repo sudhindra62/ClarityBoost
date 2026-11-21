@@ -1,0 +1,100 @@
+09-18 21:50:46.158  3274  3274 I ClarityBoostAI: WorkManager image enhancement enqueued jobId=731ca877-4443-4861-a4c0-6be5dfada7b6
+09-18 21:50:53.839  3274  9037 I ClarityBoostAI: image decoded width=720 height=1344
+09-18 21:50:53.962  3274  9037 I ClarityBoostAI: GFPGAN face restoration started
+09-18 21:50:55.728  3274  9037 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+09-18 21:50:55.782  3274  9037 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+09-18 21:50:56.123  3274  9037 I ClarityBoostAI: Model asset copied and hash verified gfpgan_v1.4_deterministic.onnx sha256=9ED7FDBC91CDF62D8389B38472CA5A9F71197E42D35795C4A01998725DD088AB
+09-18 21:51:34.683  3274  9037 I ClarityBoostAI: Model asset copied and hash verified gfpgan_v1.4_deterministic.onnx.data sha256=B36605EE150B4AA5C191CE6ED8036B0E63C57388E16C55E6D548E0BA4677225D
+09-18 21:51:34.683  3274  9037 I ClarityBoostAI: Model asset preparation complete model=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx data=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+09-18 21:51:34.706  3274  9037 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+09-18 21:51:34.708  3274  9037 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+09-18 21:51:35.639  3274  9037 I ClarityBoostAI: GFPGAN NNAPI requested
+09-18 21:51:57.247  3274  9037 I ClarityBoostAI: GFPGAN input name=input
+09-18 21:51:57.249  3274  9037 I ClarityBoostAI: GFPGAN session creation succeeded
+09-18 21:52:38.733  3274  9037 I ClarityBoostAI: GFPGAN inference started for face
+09-18 21:57:07.659  3274  9037 I ClarityBoostAI: GFPGAN inference executed for face
+09-18 21:57:15.332  3274  9037 I ClarityBoostAI: reintegration completed faceIndex=1
+09-18 21:57:15.336  3274  9037 I ClarityBoostAI: GFPGAN face reintegration completed
+09-18 21:57:16.131  3274  9037 I ClarityBoostAI: GFPGAN restored face count=1
+09-18 21:57:18.822  3274  9037 I ClarityBoostAI: Real-ESRGAN upscaling started
+09-18 21:57:32.188  3274  9037 I ClarityBoostAI: Real-ESRGAN model path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx
+09-18 21:57:32.190  3274  9037 I ClarityBoostAI: Real-ESRGAN external data path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+09-18 21:57:32.198  3274  9037 I ClarityBoostAI: Real-ESRGAN NNAPI requested
+09-18 21:57:37.438  3274  9037 I ClarityBoostAI: Real-ESRGAN input name=input
+09-18 21:57:37.439  3274  9037 I ClarityBoostAI: Real-ESRGAN session creation succeeded
+09-18 21:57:37.827  3274  9037 I ClarityBoostAI: Real-ESRGAN upscaling input=720x1344 output=2880x5376
+09-18 21:57:37.894  3274  9037 I ClarityBoostAI: tiles generated count=24 tileSize=256 step=224 pad=16
+09-18 21:57:38.356  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=1 of 24 x=0 y=0 w=240 h=240
+09-18 22:05:19.783  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=1 of 24 x=0 y=0 w=240 h=240
+09-18 22:05:19.783  3274  9037 I ClarityBoostAI: tile outputs received tile=1 of 24
+09-18 22:05:22.944  3274  9037 I ClarityBoostAI: tiles stitched tile=1 of 24
+09-18 22:05:23.199  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=2 of 24 x=224 y=0 w=256 h=240
+09-18 22:14:52.291  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=2 of 24 x=224 y=0 w=256 h=240
+09-18 22:14:52.348  3274  9037 I ClarityBoostAI: tile outputs received tile=2 of 24
+09-18 22:14:56.195  3274  9037 I ClarityBoostAI: tiles stitched tile=2 of 24
+09-18 22:14:56.236  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=3 of 24 x=448 y=0 w=256 h=240
+09-18 22:28:19.688  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=3 of 24 x=448 y=0 w=256 h=240
+09-18 22:28:19.825  3274  9037 I ClarityBoostAI: tile outputs received tile=3 of 24
+09-18 22:28:22.635  3274  9037 I ClarityBoostAI: tiles stitched tile=3 of 24
+09-18 22:28:22.652  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=4 of 24 x=672 y=0 w=64 h=240
+09-18 22:54:16.308  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=5 of 24 x=0 y=224 w=240 h=256
+09-18 22:54:16.308  3274  9037 I ClarityBoostAI: tile outputs received tile=5 of 24
+09-18 22:54:22.324  3274  9037 I ClarityBoostAI: tiles stitched tile=5 of 24
+09-18 22:54:23.576  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=6 of 24 x=224 y=224 w=256 h=256
+09-18 22:33:18.024  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=4 of 24 x=672 y=0 w=64 h=240
+09-18 22:33:18.235  3274  9037 I ClarityBoostAI: tile outputs received tile=4 of 24
+09-18 22:33:19.599  3274  9037 I ClarityBoostAI: tiles stitched tile=4 of 24
+09-18 22:33:20.151  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=5 of 24 x=0 y=224 w=240 h=256
+09-18 23:28:52.775  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=6 of 24 x=224 y=224 w=256 h=256
+09-18 23:28:52.776  3274  9037 I ClarityBoostAI: tile outputs received tile=6 of 24
+09-18 23:28:57.192  3274  9037 I ClarityBoostAI: tiles stitched tile=6 of 24
+09-18 23:28:57.818  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=7 of 24 x=448 y=224 w=256 h=256
+
+--- TILE 6 COMPLETED ---
+Timestamp (device): 09-18 23:28:52.775 to 09-18 23:28:57.192
+Tile: 6 of 24
+Coordinates: x=224 y=224 w=256 h=256
+Events:
+  Real-ESRGAN tile inference started:   09-18 22:54:23.576
+  Real-ESRGAN tile inference executed:  09-18 23:28:52.775 (34m 29s)
+  tile outputs received:                09-18 23:28:52.776
+  tiles stitched:                       09-18 23:28:57.192
+  
+--- TILE 7 STARTED ---
+Timestamp (device): 09-18 23:28:57.818
+Tile: 7 of 24
+Coordinates: x=448 y=224 w=256 h=256
+Status: EXECUTING
+09-19 00:15:38.288  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=7 of 24 x=448 y=224 w=256 h=256
+09-19 00:15:38.760  3274  9037 I ClarityBoostAI: tile outputs received tile=7 of 24
+09-19 00:16:19.996  3274  9037 I ClarityBoostAI: tiles stitched tile=7 of 24
+09-19 00:16:21.747  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=8 of 24 x=672 y=224 w=64 h=256
+
+--- TILE 7 COMPLETED ---
+Timestamp (device): 09-19 00:15:38.288 to 09-19 00:16:19.996
+Tile: 7 of 24
+Coordinates: x=448 y=224 w=256 h=256
+Events:
+  Real-ESRGAN tile inference started:   09-18 23:28:57.818
+  Real-ESRGAN tile inference executed:  09-19 00:15:38.288 (46m 40s)
+  tile outputs received:                09-19 00:15:38.760
+  tiles stitched:                       09-19 00:16:19.996
+
+--- TILE 8 STARTED ---
+Timestamp (device): 09-19 00:16:21.747
+Tile: 8 of 24
+Coordinates: x=672 y=224 w=64 h=256
+Status: INTERRUPTED BY OS KILL
+
+--- PROCESS TERMINATION EVENT ---
+Timestamp (device): 09-19 00:18:28.372
+Process: com.clarityboost.app (PID 3274)
+Termination Reason: Killed by Android ActivityManager / OS kernel.
+Exact Event Log:
+  09-19 00:18:12.845  754 26226 I am_kill: [0,26309,com.google.android.gms.persistent,0,bg anr,136108]
+  09-19 00:18:28.372  754   788 I am_kill: [0,3274,com.clarityboost.app,0,depends on provider com.google.android.gms/.chimera.container.GmsModuleProvider in dying proc com.google.android.gms.persistent (adj 0),2059140]
+  09-19 00:18:43.042  754   832 I am_proc_died: [0,3274,com.clarityboost.app,0,2]
+Analysis:
+  com.clarityboost.app did NOT crash (no uncaught exception, no segfault, no OOM in app).
+  Under prolonged 100% CPU emulator load, the emulator background system process com.google.android.gms.persistent experienced a background ANR and was killed by ActivityManager.
+  Because com.clarityboost.app had an active binder connection to com.google.android.gms/.chimera.container.GmsModuleProvider, Android's ActivityManager cascaded the kill to com.clarityboost.app.

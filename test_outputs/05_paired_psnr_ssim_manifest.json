@@ -1,0 +1,13 @@
+{
+  "case_id": "test04_nafnet_paired_reference_psnr_ssim",
+  "feature_id": "ai_deblur",
+  "model_name": "nafnet_gopro_width32",
+  "sharp_ground_truth_psnr": "inf",
+  "blurred_psnr_db": 25.56942876183614,
+  "deblurred_psnr_db": 32.765848004676165,
+  "psnr_gain_db": 7.196419242840026,
+  "blurred_ssim": 0.6777025123415737,
+  "deblurred_ssim": 0.8700540611510968,
+  "ssim_gain": 0.1923515488095231,
+  "status": "SUCCESS"
+}

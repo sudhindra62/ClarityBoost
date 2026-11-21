@@ -1,0 +1,100 @@
+09-19 00:18:12.529   754 26226 E ActivityManager:   13% 26161/com.google.android.gms: 0% user + 13% kernel / faults: 91 minor 2 major
+09-19 00:18:12.529   754 26226 E ActivityManager:   12% 26323/com.android.phone: 0% user + 12% kernel / faults: 349 minor
+09-19 00:18:12.529   754 26226 E ActivityManager:   11% 26309/com.google.android.gms.persistent: 0% user + 11% kernel / faults: 220 minor
+09-19 00:18:12.529   754 26226 E ActivityManager: 93% TOTAL: 6.6% user + 78% kernel + 1.2% iowait + 7.7% softirq
+09-19 00:18:12.529   754 26226 E ActivityManager: CPU usage from 10042560ms to 10042560ms ago (1970-01-01 05:30:00.000 to 1970-01-01 05:30:00.000) with 0% awake:
+09-19 00:18:12.529   754 26226 E ActivityManager: 0% TOTAL: 0% user + 0% kernel
+09-19 00:18:13.128   754   785 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+09-19 00:18:13.128   754   785 E android.os.Debug: Failed to get binder state info for pid: 754 status: -2: No such file or directory
+09-19 00:18:13.619  3274 26404 E ActivityThread: Failed to find provider info for com.google.android.gms.chimera
+09-19 00:18:15.565 26458 26458 E .gms.persistent: Not starting debugger since process cannot load the jdwp agent.
+09-19 00:18:18.598   754 26226 E ActivityManager: ANR in com.android.phone
+09-19 00:18:18.598   754 26226 E ActivityManager: PID: 26323
+09-19 00:18:18.598   754 26226 E ActivityManager: Reason: Process ProcessRecord{9245880 26323:com.android.phone/1001} failed to complete startup
+09-19 00:18:18.598   754 26226 E ActivityManager: ErrorId: f4b39f3a-e56c-4b2c-8b04-2e97a3616819
+09-19 00:18:18.598   754 26226 E ActivityManager: Frozen: false
+09-19 00:18:18.598   754 26226 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- Output from /proc/pressure/memory -----
+09-19 00:18:18.598   754 26226 E ActivityManager: some avg10=13.58 avg60=11.36 avg300=6.10 total=345343257
+09-19 00:18:18.598   754 26226 E ActivityManager: full avg10=9.96 avg60=7.30 avg300=3.47 total=117780888
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- End output from /proc/pressure/memory -----
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+09-19 00:18:18.598   754 26226 E ActivityManager: some avg10=74.78 avg60=76.54 avg300=75.65 total=7471488865
+09-19 00:18:18.598   754 26226 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- Output from /proc/pressure/io -----
+09-19 00:18:18.598   754 26226 E ActivityManager: some avg10=7.99 avg60=8.98 avg300=8.85 total=249280839
+09-19 00:18:18.598   754 26226 E ActivityManager: full avg10=0.33 avg60=0.50 avg300=0.59 total=33629409
+09-19 00:18:18.598   754 26226 E ActivityManager: ----- End output from /proc/pressure/io -----
+09-19 00:18:18.598   754 26226 E ActivityManager: 
+09-19 00:18:18.598   754 26226 E ActivityManager: CPU usage from 3225ms to -1808ms ago (2026-09-19 00:18:09.691 to 2026-09-19 00:18:14.660) with 101% awake:
+09-19 00:18:18.598   754 26226 E ActivityManager:   126% 3274/com.clarityboost.app: 34% user + 92% kernel / faults: 2359 minor 4 major
+09-19 00:18:18.598   754 26226 E ActivityManager:   102% 754/system_server: 8.2% user + 94% kernel / faults: 1276 minor
+09-19 00:18:18.598   754 26226 E ActivityManager:   77% 534/android.hardware.sensors-service.multihal: 0.2% user + 77% kernel
+09-19 00:18:18.598   754 26226 E ActivityManager:   36% 589/surfaceflinger: 0.7% user + 35% kernel
+09-19 00:18:18.598   754 26226 E ActivityManager:   32% 548/android.hardware.graphics.composer3-service.ranchu: 0.1% user + 32% kernel
+09-19 00:18:18.598   754 26226 E ActivityManager:   18% 26411/com.google.android.apps.messaging: 0.6% user + 18% kernel / faults: 1341 minor 2 major
+09-19 00:18:18.598   754 26226 E ActivityManager:   16% 26323/com.android.phone: 2.4% user + 14% kernel / faults: 666 minor
+09-19 00:18:18.598   754 26226 E ActivityManager:   21% 76/kswapd0: 0% user + 21% kernel
+09-19 00:18:18.598   754 26226 E ActivityManager:   12% 3554/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0: 0.2% user + 12% kernel / faults: 8 minor
+09-19 00:18:18.598   754 26226 E ActivityManager:   13% 260/logd: 3.1% user + 10% kernel / faults: 841 minor
+09-19 00:18:18.598   754 26226 E ActivityManager: 95% TOTAL: 9.8% user + 81% kernel + 0.5% iowait + 3.9% softirq
+09-19 00:18:18.598   754 26226 E ActivityManager: CPU usage from 10044267ms to 10044267ms ago (1970-01-01 05:30:00.000 to 1970-01-01 05:30:00.000) with 0% awake:
+09-19 00:18:18.598   754 26226 E ActivityManager: 0% TOTAL: 0% user + 0% kernel
+09-19 00:18:20.100   754   790 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1001/pid_26323/cgroup.kill: No such file or directory
+09-19 00:18:20.101   754   790 E libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1001/pid_26323/cgroup.procs: No such file or directory
+09-19 00:18:20.643 26476 26476 E m.android.phone: Not starting debugger since process cannot load the jdwp agent.
+09-19 00:18:21.605   754   788 E ActivityManager: Timeout waiting for provider com.google.android.gms/10147 for provider com.google.android.chimera;com.google.android.gms.chimera caller=ProcessRecord{293a668 3274:com.clarityboost.app/u0a215}
+09-19 00:18:21.803  3274  9361 E ActivityThread: Failed to find provider info for com.google.android.gms.chimera
+09-19 00:18:21.904   754   909 E WifiScoringParams: Invalid frequency(-1), using 5G as default rssi array
+09-19 00:18:22.808   330   330 E tombstoned: Traces for pid 3274 written to: trace_43
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_HealthReporter: ANR Risk Detected: Main thread blocked for > 4000 ms
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: Main Thread Stack Trace during hang:
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: java.lang.RuntimeException: Watchdog detected possible ANR or Main Thread freeze
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at WV.yr.handleMessage(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:92)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Looper.loopOnce(Looper.java:248)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Looper.loop(Looper.java:338)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at java.lang.reflect.Method.invoke(Native Method)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+09-19 00:18:23.178  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+09-19 00:18:23.744   754   785 E system_server: libdebuggerd_client: failed to read status response from tombstoned: timeout reached?
+09-19 00:18:25.017   754   785 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+09-19 00:18:25.019   754   785 E android.os.Debug: Failed to get binder state info for pid: 754 status: -2: No such file or directory
+09-19 00:18:27.303  3274  3429 E ClarityBoost_Diagnostics_HealthReporter: ANR Risk Detected: Main thread blocked for > 4000 ms
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: Main Thread Stack Trace during hang:
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: java.lang.RuntimeException: Watchdog detected possible ANR or Main Thread freeze
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at WV.yr.handleMessage(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:92)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Looper.loopOnce(Looper.java:248)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.os.Looper.loop(Looper.java:338)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at java.lang.reflect.Method.invoke(Native Method)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+09-19 00:18:27.308  3274  3429 E ClarityBoost_Diagnostics_Watchdog: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+09-19 00:18:27.920 25718 26425 E ActivityThread: Failed to find provider info for com.google.android.gsf.gservices
+09-19 00:18:28.134   754   785 E system_server: libdebuggerd_client: failed to read status response from tombstoned: Try again
+09-19 00:18:28.363  3274  3531 E ActivityThread: Failed to find provider info for com.google.android.gms.chimera
+09-19 00:18:29.424   754   785 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+09-19 00:18:29.427   754   785 E android.os.Debug: Failed to get binder state info for pid: 1517 status: -2: No such file or directory
+09-19 00:18:34.260   754   976 E ClipboardService: Denying clipboard access to com.clarityboost.app, application is not in focus nor is it a system service for user 0
+09-19 00:18:34.704 26476 26476 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+09-19 00:18:34.936   754   977 E ClipboardService: Denying clipboard access to com.clarityboost.app, application is not in focus nor is it a system service for user 0
+09-19 00:18:35.965 26476 26476 E CarrierIdProvider: read carrier list from ota pb failure: java.io.FileNotFoundException: /data/misc/carrierid/carrier_list.pb: open failed: ENOENT (No such file or directory)
+09-19 00:18:40.116   754   785 E system_server: libdebuggerd_client: timeout expired before poll
+09-19 00:18:40.622   754   785 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+09-19 00:18:40.622   754   785 E android.os.Debug: Failed to get binder state info for pid: 1517 status: -2: No such file or directory
+09-19 00:18:41.060   754   865 E InputDispatcher: channel '8dd4006 com.clarityboost.app/com.clarityboost.app.presentation.MainActivity' ~ Channel is unrecoverably broken and will be disposed!
+09-19 00:18:43.404   754   785 E system_server: libdebuggerd_client: failed to read status response from tombstoned: Try again
+09-19 00:18:44.743   330   330 E tombstoned: failed to get crash output for type kDebuggerdNativeBacktrace
+09-19 00:18:44.781 26492 26492 E libc    : failed to read response to DumpRequest packet: No message of desired type
+09-19 00:18:45.370   754   785 E ActivityManager: Aborting stack trace dump (current firstPid=1517); deadline exceeded.
+09-19 00:18:45.379   589   589 E BpTransactionCompletedListener: Failed to transact (-32)
+09-19 00:18:45.693 26512 26512 E .gms.persistent: Not starting debugger since process cannot load the jdwp agent.
+09-19 00:18:46.400   754 26527 E system_server: Could not open /dev/binderfs/binder_logs/transactions. Likely a permissions issue. errno: 2
+09-19 00:18:46.435   754 26527 E android.os.Debug: Failed to get binder state info for pid: 26411 status: -2: No such file or directory
+09-19 00:18:50.808   330   330 E tombstoned: failed to get crash output for type kDebuggerdNativeBacktrace
+09-19 00:18:50.830 26529 26529 E libc    : failed to read response to DumpRequest packet: No message of desired type
+09-19 00:18:53.792   754  4165 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+09-19 00:18:57.411 26540 26540 E id.partnersetup: Not starting debugger since process cannot load the jdwp agent.

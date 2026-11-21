@@ -1,0 +1,46 @@
+Category,Item_ID,Requirement,Status,Evidence_Path_Or_Command,Key_Metric_Or_Value
+Reference_Regen,REF-01,Regenerate 01_closeup_portrait.png,VERIFIED,validation_reference_regenerated_final/01_closeup_portrait.png,"PSNR=34.06 dB, SSIM=0.9634"
+Reference_Regen,REF-02,Regenerate 02_full_half_body.png,VERIFIED,validation_reference_regenerated_final/02_full_half_body.png,"PSNR=41.90 dB, SSIM=0.9835"
+Reference_Regen,REF-03,Regenerate 03_group_photo.png,VERIFIED,validation_reference_regenerated_final/03_group_photo.png,"PSNR=38.52 dB, SSIM=0.9824, 11 faces"
+Reference_Regen,REF-04,Regenerate 04_no_face.png,VERIFIED,validation_reference_regenerated_final/04_no_face.png,"PSNR=36.72 dB, SSIM=0.9776"
+Reference_Regen,REF-05,Regenerate 05_landscape.png,VERIFIED,validation_reference_regenerated_final/05_landscape.png,"PSNR=43.75 dB, SSIM=0.9768"
+Reference_Regen,REF-06,Regenerate 06_building.png,VERIFIED,validation_reference_regenerated_final/06_building.png,"PSNR=39.63 dB, SSIM=0.9896"
+Reference_Regen,REF-07,Regenerate 07_object.png,VERIFIED,validation_reference_regenerated_final/07_object.png,"PSNR=41.22 dB, SSIM=0.9813"
+Reference_Regen,REF-08,Regenerate 08_low_resolution.png,VERIFIED,validation_reference_regenerated_final/08_low_resolution.png,"PSNR=28.54 dB, SSIM=0.8171"
+Metrics_Provenance,MET-01,Reference Metrics CSV Generated,VERIFIED,part1_final_validation/reference_metrics_final.csv,Exact MAE/MSE/RMSE/PSNR/SSIM/P50/P90/P99 computed
+Metrics_Provenance,MET-02,Reference Metrics JSON Generated,VERIFIED,part1_final_validation/reference_metrics_final.json,Machine-readable JSON schema
+Metrics_Provenance,MET-03,Image 08 Discrepancy Proven,VERIFIED,part1_final_validation/image08_investigation.txt,27.09 dB = upscale only; 28.54 dB = production GFPGAN+ESRGAN
+Model_Integrity,MOD-01,GFPGAN ONNX Model Hash,VERIFIED,part1_final_validation/model_hashes_after.txt,9ED7FDBC91CDF62D8389B38472CA5A9F71197E42D35795C4A01998725DD088AB
+Model_Integrity,MOD-02,GFPGAN ONNX Data Hash,VERIFIED,part1_final_validation/model_hashes_after.txt,B36605EE150B4AA5C191CE6ED8036B0E63C57388E16C55E6D548E0BA4677225D
+Model_Integrity,MOD-03,Real-ESRGAN ONNX Model Hash,VERIFIED,part1_final_validation/model_hashes_after.txt,1FB6CB0D959E7FF9F89F05307EBF46FE58770A69D415DF6BDE7D4642B6D5A75C
+Model_Integrity,MOD-04,Real-ESRGAN ONNX Data Hash,VERIFIED,part1_final_validation/model_hashes_after.txt,E4D71FFA437370EC1256FD59C67CD317DD6D6BE875B1DBF838C8035459AD2444
+Dataset_Integrity,DAT-01,Test Inputs Preserved (8 files),VERIFIED,part1_final_validation/reference_hashes_after.txt,100% bit-for-bit identical (0 difference)
+Dataset_Integrity,DAT-02,Test Outputs Preserved (8 files),VERIFIED,part1_final_validation/reference_hashes_after.txt,100% bit-for-bit identical (0 difference)
+Dataset_Integrity,DAT-03,Baseline Outputs Preserved (8 files),VERIFIED,part1_final_validation/reference_hashes_after.txt,100% bit-for-bit identical (0 difference)
+Android_Execution,AND-01,Android Emulator Launched,VERIFIED,emulator-5554 (Medium_Phone_API_36.0),NVIDIA RTX 2050 Host GPU OpenGL ES Translator
+Android_Execution,AND-02,Clean Build Succeeded,VERIFIED,part1_final_validation/test_log_final.txt,17/17 Unit Tests Passed
+Android_Execution,AND-03,APK Assembled & Verified,VERIFIED,app/build/outputs/apk/debug/app-debug.apk,"SHA-256 FC0C140E..., 4 uncompressed models"
+Android_Execution,AND-04,APK Installed on Device,VERIFIED,adb shell pm list packages,package:com.clarityboost.app
+Android_Execution,AND-05,App Process Running,VERIFIED,adb shell pidof com.clarityboost.app,PID 3274 com.clarityboost.app
+Enhance_Flow,ENH-01,Onboarding & Auth Flow Completed,VERIFIED,part1_final_validation/window_dump.xml,"Skipped Onboarding, Continued as Guest"
+Enhance_Flow,ENH-02,Enhance Screen Reached,VERIFIED,part1_final_validation/window_dump.xml,EnhanceScreen active
+Enhance_Flow,ENH-03,Image Picked via DocumentsUI,VERIFIED,logcat ClarityBoostAI,uri=content://.../document/image%3A34
+Enhance_Flow,ENH-04,Enhance Now Button Tapped,VERIFIED,part1_final_validation/window_dump.xml,"Tapped bounds [593,1960][942,2086]"
+Enhance_Flow,ENH-05,WorkManager Job Enqueued,VERIFIED,logcat ClarityBoostAI,jobId=731ca877-4443-4861-a4c0-6be5dfada7b6
+GFPGAN_Runtime,GFP-01,GFPGAN Model Hash Verified On-Device,VERIFIED,logcat ClarityBoostAI,sha256=9ED7FDBC... and B36605EE... verified
+GFPGAN_Runtime,GFP-02,ML Kit Face Detection Executed,VERIFIED,logcat ClarityBoostAI,"1 face detected, 5 landmarks extracted"
+GFPGAN_Runtime,GFP-03,GFPGAN Session Creation Succeeded,VERIFIED,logcat ClarityBoostAI,"Input name=input, NNAPI partitioned"
+GFPGAN_Runtime,GFP-04,GFPGAN Forward Pass Executed,VERIFIED,logcat ClarityBoostAI,GFPGAN inference executed (4m 28.9s)
+GFPGAN_Runtime,GFP-05,GFPGAN Blending & Reintegration,VERIFIED,logcat ClarityBoostAI,"weight=0.5, BORDER_REFLECT, reintegration completed"
+RealESRGAN_Runtime,ESR-01,Real-ESRGAN Model Hash Verified On-Device,VERIFIED,logcat ClarityBoostAI,sha256=1FB6CB0D... and E4D71FFA... verified
+RealESRGAN_Runtime,ESR-02,Real-ESRGAN Session Creation Succeeded,VERIFIED,logcat ClarityBoostAI,"Input name=input, dynamic shapes initialized"
+RealESRGAN_Runtime,ESR-03,Real-ESRGAN Tiling Generation,VERIFIED,logcat ClarityBoostAI,"24 tiles, tileSize=256, step=224, pad=16"
+RealESRGAN_Runtime,ESR-04,Individual Tile Execution & Stitching,VERIFIED,part1_final_validation/runtime_tile_completion.txt,"Tiles 1, 2, 3, 4, 5, 6, 7 executed and stitched; Tile 8 started"
+RealESRGAN_Runtime,ESR-05,All Real-ESRGAN Tiles Completed (24/24),NOT VERIFIED,part1_final_validation/runtime_tile_completion.txt,"7/24 complete and stitched; process terminated by OS at Tile 8 due to GMS ANR"
+Final_Output,OUT-01,Final Bitmap Generated (2880x5376),NOT VERIFIED,OrtUpscaler.kt line 208,Not reached prior to OS process termination at Tile 8
+Final_Output,OUT-02,Lossless PNG Written to Disk,NOT VERIFIED,LocalImageEnhancer.kt line 650,Not reached prior to OS process termination at Tile 8
+MediaStore,MED-01,MediaStore Record Inserted,NOT VERIFIED,part1_final_validation/mediastore_evidence.txt,Not reached prior to OS process termination at Tile 8
+MediaStore,MED-02,Original Input Image Preserved,VERIFIED,sha256sum /sdcard/Pictures/closeup_portrait.jpeg,7d7a28d3... 100% bit-for-bit identical to host test input
+Parity_Comparison,CMP-01,Android vs Python Numerical Pixel Comparison,NOT VERIFIED,part1_final_validation/android_vs_reference_metrics.csv,Requires complete pulled Android PNG (Image 01 terminated at Tile 8)
+Suite_Execution,SUI-01,All 8 Android Images Tested On-Device,NOT TESTED,part1_final_validation/android_output_inventory.csv,Image 01 reached Tile 8; Images 02-08 pending
+Memory_Metrics,MEM-01,Lifecycle Memory Profiled (dumpsys meminfo),VERIFIED,part1_final_validation/android_memory_metrics.csv,"Profiled at 6 discrete stages: Peak 1,039 MB PSS, 776 MB Native Heap"

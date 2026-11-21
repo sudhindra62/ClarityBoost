@@ -1,0 +1,9 @@
+input_filename,output_filename,exit_code,duration_sec,faces_detected,faces_restored,final_dimensions,model_provider,status
+closeup_portrait.jpeg,01_closeup_portrait.png,0,312.28,1,1,2880x5376,CPUExecutionProvider,SUCCESS
+full_half body person.jpeg,02_full_half_body.png,0,298.0,1,1,2880x5328,CPUExecutionProvider,SUCCESS
+group photo.jpeg,03_group_photo.png,0,176.61,11,11,2560x1920,CPUExecutionProvider,SUCCESS
+no face.jpeg,04_no_face.png,0,70.16,0,0,1600x2228,CPUExecutionProvider,SUCCESS
+landscape.jpeg,05_landscape.png,0,69.62,0,0,2400x1600,CPUExecutionProvider,SUCCESS
+building_infrastructure.jpeg,06_building.png,0,458.81,0,0,6000x4404,CPUExecutionProvider,SUCCESS
+object.jpeg,07_object.png,0,40.43,0,0,1388x1120,CPUExecutionProvider,SUCCESS
+low resolution.jpeg,08_low_resolution.png,0,33.52,1,1,960x960,CPUExecutionProvider,SUCCESS

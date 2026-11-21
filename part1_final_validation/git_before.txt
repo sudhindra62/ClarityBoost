@@ -1,0 +1,26 @@
+﻿On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   app/src/main/java/com/clarityboost/app/ai/OrtFaceRestorer.kt
+	modified:   app/src/main/java/com/clarityboost/app/ai/OrtUpscaler.kt
+	modified:   app/src/main/java/com/clarityboost/app/data/enhancement/LocalImageEnhancer.kt
+	modified:   app/src/main/java/com/clarityboost/app/data/enhancement/SceneAnalyzer.kt
+	modified:   app/src/main/java/com/clarityboost/app/data/repository/ImageEnhancementRepositoryImpl.kt
+	modified:   app/src/main/java/com/clarityboost/app/domain/media/ImageEnhancer.kt
+	modified:   app/src/main/java/com/clarityboost/app/pipeline/LocalProcessingPipeline.kt
+	modified:   app/src/main/java/com/clarityboost/app/utils/MediaStoreSaver.kt
+	modified:   app/src/test/java/com/clarityboost/app/data/enhancement/DeviceCapabilityManagerTest.kt
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/src/test/java/com/clarityboost/app/ai/
+	part1_final_validation/
+	reference_python/
+	test_inputs/
+	test_outputs/
+	validation_comparisons/
+	validation_reference_regenerated/
+	validation_runtime_outputs/
+
+no changes added to commit (use "git add" and/or "git commit -a")

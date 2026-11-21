@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+option java_package = "com.clarityboost.app.data.datastore";
+option java_multiple_files = true;
+
+message AppConfigProto {
+  bool maintenance_mode = 1;
+  string min_version = 2;
+  string latest_version = 3;
+  int32 max_file_size_mb_free = 4;
+  int32 max_file_size_mb_premium = 5;
+  int32 free_daily_credits = 6;
+}

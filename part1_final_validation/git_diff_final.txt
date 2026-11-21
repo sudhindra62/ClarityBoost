@@ -1,0 +1,10 @@
+﻿ .../com/clarityboost/app/ai/OrtFaceRestorer.kt     | 30 +++++---
+ .../java/com/clarityboost/app/ai/OrtUpscaler.kt    | 83 ++++++++++++----------
+ .../app/data/enhancement/LocalImageEnhancer.kt     |  4 +-
+ .../app/data/enhancement/SceneAnalyzer.kt          |  2 +
+ .../repository/ImageEnhancementRepositoryImpl.kt   |  3 +-
+ .../clarityboost/app/domain/media/ImageEnhancer.kt |  3 +-
+ .../app/pipeline/LocalProcessingPipeline.kt        |  4 +-
+ .../com/clarityboost/app/utils/MediaStoreSaver.kt  |  8 ++-
+ .../enhancement/DeviceCapabilityManagerTest.kt     |  6 +-
+ 9 files changed, 88 insertions(+), 55 deletions(-)

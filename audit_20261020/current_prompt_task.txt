@@ -1,0 +1,231 @@
+<USER_REQUEST>
+# CLARITYBOOST — P0 PERFORMANCE & CRASH INVESTIGATION, FOLLOWED BY EVIDENCE-BASED OPTIMIZATION
+
+**Project:** `C:\ClarityBoost_AIStudio`  
+**Package:** `com.clarityboost.app`  
+**Primary physical test device:** LAVA LXX503  
+**Known connected device serial:** `BL5G6DH23GB033629`  
+**User's target:** Aim for a maximum of approximately 15 seconds for a typical portrait, while preserving high visual quality. Treat this as an engineering target that must be measured, not a performance guarantee to claim without evidence.
+
+## Mission
+
+The app launches and its UI looks good, but a real physical-phone enhancement took more than four minutes. The “Enhancing your image” notification remained visible and the app closed during processing.
+
+Resolve the performance bottleneck and the failure/notification lifecycle safely. Deliver the best measured latency achievable on this device with the existing frozen AI models, and explain any unavoidable limits honestly.
+
+This is a production engineering task, not a UI mockup task.
+
+## PHASE 0 — PROTECT THE PROJECT AND CAPTURE THE CURRENT FAILURE EVIDENCE
+
+Before changing code or running another expensive inference:
+
+1. Read the project constitution, current instructions, latest UI verification report, enhancement validation reports, model integrity records, and recent Git history.
+2. Inspect branch, HEAD, modified/untracked files, and existing recovery points. Establish a verified recovery point according to governance without discarding any current work.
+3. Verify that the connected device serial `BL5G6DH23GB033629` still identifies the physical LAVA phone. Do not accidentally run the physical-device test against the emulator.
+4. **Before clearing or resetting any logs, capture the current device logcat.** The previous failed run may contain the only evidence of the crash.
+
+Inspect relevant logs for `AndroidRuntime`, `FATAL EXCEPTION`, `OutOfMemoryError`, `lmkd`, process death, ANR, `ActivityManager`, WorkManager, ONNX Runtime, OpenCV, foreground service errors, and enhancement-worker status. Capture available crash and ANR traces and relevant system memory/process information.
+
+Do not clear application data, uninstall the phone app, reboot the user's phone, or start a repeated long inference loop merely to collect evidence.
+
+Deliver an initial classification:
+- UI/Activity crash while the worker continues.
+- Application process killed because of memory pressure.
+- Native ONNX/OpenCV crash.
+- ANR or main-thread blocking.
+- Worker failure/retry loop.
+- Stalled inference or unbounded processing.
+- Stale notification caused by incorrect terminal-state cleanup.
+- Other, with evidence.
+
+These are hypotheses to investigate. Do not select a root cause by guesswork.
+
+## PHASE 1 — CREATE A STAGE-BY-STAGE PERFORMANCE BASELINE
+
+Inspect the actual production enhancement path, including `ImageEnhancementWorker`, `LocalImageEnhancer`, `ModelAssetManager`, `OrtFaceRestorer`, `OrtUpscaler`, session creation and disposal, face detection, bitmap handling, and job/notification state management.
+
+Do not assume file paths or current implementations without reading the actual source.
+
+Instrument individual stages with monotonic elapsed-time measurement. Record at least:
+
+1. URI/file access and input decode.
+2. Image orientation and preprocessing.
+3. ML Kit face detection and alignment.
+4. GFPGAN model/session initialization, separately from inference.
+5. GFPGAN inference and face blending.
+6. Real-ESRGAN session initialization, separately from inference.
+7. Tile planning, each tile's inference duration, tile count, and stitching.
+8. Output encoding, validation, and save.
+9. Total user-perceived time from tapping Enhance to a usable result.
+10. Cleanup and final notification/job-state transition.
+
+Capture total duration, input/output dimensions, tile count, model loading time, processor/thread settings, available memory where safely observable, memory-pressure events, and thermal state if accessible.
+
+Instrumentation must not log the user's image pixels, private image path, authentication tokens, or other sensitive data. Reuse the existing logging framework and existing audit location wherever appropriate. Do not add new analytics uploads.
+
+Establish a baseline using the actual LAVA device. Separate cold-start timings from warm-run timings, and record the actual input dimensions and whether the phone became thermally constrained.
+
+Start with the existing known test portrait or another approved non-sensitive test image. Do not copy a personal phone photo into the repository or upload it externally.
+
+If the baseline has not been established, do not begin speculative performance changes.
+
+## PHASE 2 — IDENTIFY THE HOT PATH BEFORE OPTIMIZING
+
+Determine the largest contributors to latency and peak memory.
+
+Specifically verify:
+
+- Whether ONNX sessions are recreated for each tile or each enhancement.
+- Whether model files are repeatedly copied or hashed unnecessarily in the hot path.
+- Whether decoding, color conversion, normalization, image copies, allocations, or stitching are repeated unnecessarily.
+- Whether inference runs off the main thread.
+- Actual ONNX Runtime version, providers compiled into the app, provider selected at runtime, and whether unsupported operations fall back to CPU.
+- Actual intra-op/inter-op thread settings and concurrent native operations.
+- Whether multiple enhancements can run simultaneously.
+- Whether large Bitmap, Mat, tensor, or output buffers remain referenced longer than necessary.
+- Peak memory pressure during GFPGAN, Real-ESRGAN tile inference, and final output generation.
+- Whether the foreground notification corresponds to a unique real WorkManager job or can become stale.
+- Whether an exception, process restart, or failed worker can leave the job permanently in an active state.
+
+Calculate approximate memory consumption for major buffers using their real dimensions and pixel formats. Include native allocations conceptually and do not rely on Java heap size alone.
+
+Do not use `largeHeap`, increasing thread counts, parallel tile inference, or forced garbage collection as unproven fixes. Benchmark before and after each meaningful change.
+
+## PHASE 3 — IMPLEMENT SAFE, EVIDENCE-BASED PERFORMANCE IMPROVEMENTS
+
+Use the smallest changes that address measured bottlenecks.
+
+### A. ONNX Runtime lifecycle
+
+- Reuse loaded model files and inference sessions where safe and consistent with the current architecture.
+- Avoid recreating sessions per tile.
+- Ensure session ownership, thread safety, and disposal are explicit.
+- Benchmark existing CPU execution against supported alternatives available in the actual packaged runtime and physical device.
+- Use hardware acceleration only if it measurably improves latency and remains stable on the LAVA device.
+- Validate output fidelity whenever the execution provider or relevant runtime settings change.
+
+Do not assume NNAPI, GPU execution, or any specific acceleration path is available or faster.
+
+Do not enable reduced-precision modes or change numerical behavior without explicit approval and objective image-quality comparison.
+
+### B. Memory-bounded image processing
+
+- Avoid unnecessary full-resolution Bitmap/Mat copies and duplicate intermediate buffers.
+- Release temporary Mats, tensors, image buffers, and other native resources deterministically.
+- Keep only the data required by the current stage alive.
+- Bound concurrent inference and tile work according to the measured memory budget.
+- Preserve existing tiling coordinates, overlap, edge handling, blending, output color behavior, and stitching semantics unless a separately authorized evidence-backed change is required.
+- Ensure insufficient memory leads to a useful failure or safe fallback, not a disappearing process.
+
+Do not silently lower output resolution, skip tiles, crop away content, or downgrade enhancement quality just to meet a time target.
+
+### C. Adaptive device/resource management
+
+Use actual device capability and measured performance to choose safe resource settings. Do not identify a device as high or low capability solely from its model name.
+
+Avoid thermal runaway and uncontrolled parallelism. Handle limited memory and thermal pressure predictably. Report the chosen execution path and why it was selected.
+
+If the target is infeasible with the existing high-quality pipeline on this device, explain the exact bottleneck with measurements. Do not claim that system-design changes can eliminate the model's fundamental compute cost.
+
+### D. Fast model readiness without destabilizing startup
+
+Measure the cost of model/session initialization separately from inference.
+
+If it would improve repeat enhancement requests, introduce safe lazy session reuse or another measured preparation strategy. Do not load every large model synchronously at app launch or introduce startup ANRs or unnecessary persistent memory pressure.
+
+Keep existing offline operation and frozen-model verification intact.
+
+## PHASE 4 — RELIABLE JOB LIFECYCLE AND NOTIFICATION CONTROL
+
+Treat enhancement as one identifiable, persistent job with a defined state machine, using existing persistence and WorkManager infrastructure wherever possible.
+
+Expected states:
+`QUEUED → PREPARING → FACE_RESTORATION → UPSCALING → SAVING → SUCCEEDED`
+
+Failure/cancellation states must be explicit:
+`FAILED`, `CANCEL_REQUESTED`, `CANCELLED`.
+
+Use existing state representations if available; avoid creating competing sources of truth.
+
+Requirements:
+
+1. Generate or retain a stable job ID and prevent duplicate work for the same job.
+2. Make the UI observe actual persisted/WorkManager job state.
+3. Report actual stage progress without inventing percentages.
+4. Ensure the worker remains independent of a particular Compose screen lifecycle.
+5. If the UI process disappears while the worker is still valid, allow the user to return and observe the correct job status.
+6. If processing crashes or fails, record a useful error state and recovery path.
+7. Check cancellation between bounded operations and between tile inferences where safely supported.
+8. Use `try/finally` or equivalent deterministic cleanup for temporary files, native resources, and terminal worker handling.
+9. On success, verify the output exists, is readable, and has valid dimensions before persisting the completed result.
+10. Update and dismiss/replace the ongoing notification when the job actually succeeds, fails, or is cancelled.
+11. Make retry/idempotency rules explicit so a worker restart does not duplicate outputs or corrupt History.
+12. Resume from persisted checkpoints only if the existing pipeline can do so safely and correctly; otherwise restart the failed job cleanly and visibly.
+
+Do not simply dismiss the notification while work continues. Do not cancel valid background inference just because the user navigated away. Do not replace WorkManager or alter Android foreground-service types without checking the existing implementation, target SDK, OS behavior, and actual crash evidence.
+
+## PHASE 5 — MEASURE THE 15-SECOND TARGET AND IMAGE QUALITY
+
+Use repeatable device-side tests, with the device allowed to cool between relevant runs.
+
+Establish at least:
+- Cold first enhancement.
+- Warm subsequent enhancement.
+- A representative portrait with known dimensions.
+- A larger supported image to measure scaling behavior.
+
+Report for each run: input dimensions, output dimensions, total time, stage times, tile count, peak/observed memory indicators, thermal behavior, execution provider, and completion/failure status.
+
+Treat approximately 15 seconds for a typical portrait as the user's target, not a result to manufacture. Separate model/session initialization from the actual inference latency but report both; total user-perceived time remains the primary metric.
+
+The high-quality output must remain the priority. Preserve the existing model hashes and established Python-reference behavior.
+
+Compare output against valid reference evidence using dimensions, pixel/color behavior, and appropriate image-quality checks where available. A provider change or scheduling optimization must not silently reduce fidelity.
+
+If 15 seconds is not achievable on this specific phone with the current model, input size, and high-quality settings, provide a measured explanation of the minimum achievable latency and which changes would trade off quality. Do not silently make that tradeoff or promise universal 15-second completion.
+
+## PHASE 6 — VALIDATION AND REGRESSION SAFETY
+
+After the bounded fixes:
+
+- Run relevant unit tests and existing regression tests.
+- Build the correct debug variant.
+- Verify frozen ONNX model and data-file hashes.
+- Perform a controlled run on the physical LAVA device serial `BL5G6DH23GB033629`.
+- Confirm successful completion and a real readable output.
+- Confirm the ongoing notification terminates or changes correctly.
+- Check logs for crashes, OOM, native failures, ANR, and leaked/stuck jobs.
+- Test leaving the screen during processing and returning to observe job state.
+- Verify the actual SHA-256 of the final APK and ensure it corresponds to the tested source/build.
+
+Do not repeatedly execute multi-minute enhancement runs before examining the current logs. Do not uninstall the application, clear its data, wipe/restart the device, or make unrelated startup/UI changes without need.
+
+## PROTECTED ASSETS AND ABSOLUTE RESTRICTIONS
+
+- Never retrain, regenerate, quantize, replace, move, or modify the frozen ONNX model files or associated data files.
+- Do not modify the authoritative Python reference implementation or baseline images.
+- Do not change GFPGAN blending parameters, color handling, model inputs/outputs, face-restoration policy, or processing order without explicit approval.
+- Do not change database schemas, billing, authentication, or unrelated UI features for this task.
+- Do not add a custom inference server or upload user images to a cloud service.
+- No destructive Git operations or loss of current work.
+- No claims of performance improvement without before/after measurements on the target device.
+- No claims of high-quality parity without supporting output evidence.
+- No fake progress, fake success, abandoned notifications, or indefinite loading states.
+
+## REQUIRED DELIVERABLES
+
+1. Crash/root-cause analysis using real physical-device logs.
+2. Baseline latency table by pipeline stage.
+3. Peak-memory/resource findings and explanation of the app closing.
+4. Architecture diagram or concise component/state-flow description.
+5. Exact files changed and rationale.
+6. Before/after measurements on the physical LAVA device.
+7. Quality/integrity checks and frozen-model hash results.
+8. Build/test report and final APK path, size, and SHA-256.
+9. Remaining constraints and realistic latency expectations for different input sizes.
+
+Start by capturing existing logs and identifying the root cause. Then implement only the measured, safe fixes. Do not stop after writing a plan or report, and do not claim the 15-second objective has been achieved unless the measurements support it.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-10-24T18:59:31+05:30.
+</ADDITIONAL_METADATA>

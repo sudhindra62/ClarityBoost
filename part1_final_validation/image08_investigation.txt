@@ -1,0 +1,32 @@
+IMAGE 08 FORENSIC DISCREPANCY INVESTIGATION
+============================================
+
+Input Image: test_inputs/low resolution.jpeg (240 x 240, 3 channels, 13,801 bytes)
+Developer Reference Output: test_outputs/08_low_resolution.png (960 x 960, 1,319,528 bytes)
+
+--- Pipeline 1: Authoritative Full Production Pipeline (clarityboost_production.py) ---
+Exit Code: 0
+Face Detection: RetinaFace detected 1 face at 240x240 resolution.
+GFPGAN: 1 face cropped, aligned (512x512), restored via GFPGAN ONNX, blended with weight 0.5, and reintegrated.
+Real-ESRGAN: Applied x4 upscaling to the reintegrated 240x240 image, producing 960x960.
+
+--- Pipeline 2: Upscale-Only Pipeline (Real-ESRGAN x4 on raw input) ---
+Face Detection: Bypassed completely (0 faces restored).
+Real-ESRGAN: Applied directly to the original 240x240 image, producing 960x960.
+
+--- Numerical Comparison Matrix ---
+1. Regenerated Full Production vs Developer Reference (test_outputs):
+   MSE: 91.0262, MAE: 5.4490, PSNR: 28.5391 dB, P50: 3.0, P90: 13.0
+
+2. Upscale-Only vs Developer Reference (test_outputs):
+   MSE: 127.1390, MAE: 6.7084, PSNR: 27.0880 dB, P50: 4.0, P90: 16.0
+
+3. Regenerated Full Production vs Upscale-Only:
+   MSE: 68.8470, MAE: 4.7226, PSNR: 29.7520 dB, P50: 2.0, P90: 12.0
+
+--- Definitive Forensic Root-Cause Analysis ---
+The earlier reported metric of 27.09 dB was caused by evaluating Image 08 against an upscale-only pipeline.
+When Real-ESRGAN is run without GFPGAN, PSNR against the reference output drops to 27.09 dB
+because the facial features (eyes, nose, mouth) remain blurry and unenhanced.
+When clarityboost_production.py is executed, RetinaFace detects the face (Faces detected: 1), GFPGAN restores it,
+and the resulting output achieves 28.54 dB PSNR and 0.8171 SSIM against the developer reference output.

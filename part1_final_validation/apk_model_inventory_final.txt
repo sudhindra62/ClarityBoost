@@ -1,0 +1,25 @@
+APK MODEL INVENTORY VERIFICATION
+=================================
+
+Total model files found: 4
+
+Name: assets/models/gfpgan_v1.4_deterministic.onnx
+  File Size: 1019490 bytes
+  Compressed Size: 1019490 bytes
+  Storage Method: STORED (Uncompressed)
+
+Name: assets/models/gfpgan_v1.4_deterministic.onnx.data
+  File Size: 340197376 bytes
+  Compressed Size: 340197376 bytes
+  Storage Method: STORED (Uncompressed)
+
+Name: assets/models/realesrgan_x4.onnx
+  File Size: 2111143 bytes
+  Compressed Size: 2111143 bytes
+  Storage Method: STORED (Uncompressed)
+
+Name: assets/models/realesrgan_x4.onnx.data
+  File Size: 66737664 bytes
+  Compressed Size: 66737664 bytes
+  Storage Method: STORED (Uncompressed)
+

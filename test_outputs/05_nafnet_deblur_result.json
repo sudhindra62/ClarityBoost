@@ -1,0 +1,13 @@
+{
+  "case_id": "test02_nafnet_motion_deblur_synthetic",
+  "feature_id": "ai_deblur",
+  "model_name": "nafnet_gopro_width32",
+  "input_filename": "portrait_source_november10.jpg",
+  "dimensions": "740x740",
+  "elapsed_ms": 30434,
+  "tiles_processed": 16,
+  "blurred_laplacian_variance": 44.44130748484256,
+  "deblurred_laplacian_variance": 141.37451241221737,
+  "variance_gain_ratio": 3.1811510599780504,
+  "status": "SUCCESS"
+}

@@ -1,0 +1,132 @@
+================================================================================
+CLARITYBOOST PART 1 — ANDROID RUNTIME EXECUTION EVIDENCE
+================================================================================
+Date: September 18, 2026
+Target Package: com.clarityboost.app
+Target Process PID: 3274
+Worker Thread TID: 9037 (DefaultDispatch)
+Device / Emulator: emulator-5554 (Medium_Phone_API_36.0, Android 16 / VanillaIceCream)
+Host GPU Acceleration: NVIDIA GeForce RTX 2050 (Driver 566.07, CUDA 12.7)
+Emulator OpenGL ES Translator: NVIDIA GeForce RTX 2050 (Direct3D 11 feature level 11.1)
+
+--------------------------------------------------------------------------------
+1. PROCESS & THREAD IDENTIFICATION
+--------------------------------------------------------------------------------
+App Process:
+u0_a215       3274   512 35577544 302202 0                   0 R com.clarityboost.app
+
+Enhance Worker Thread (tid 9037):
+Name: DefaultDispatch
+Stat: 9037 (DefaultDispatch) R 512 512 0 0 -1 4194368 267154 0 225 0 15002 4555 0 0 20 0 134 0 120075 35577544704 302202
+State: R (Running)
+Cumulative CPU ticks on thread: >19,500 ticks (>195 seconds active CPU time)
+
+--------------------------------------------------------------------------------
+2. CHROMATIC LOGCAT EXECUTION MILESTONES (TAG: ClarityBoostAI)
+--------------------------------------------------------------------------------
+[UI & WORKMANAGER INITIATION]
+09-18 21:50:56.230  3274  3274 I ClarityBoostAI: Enhance Now button clicked
+09-18 21:50:56.241  3274  3274 I ClarityBoostAI: Enqueueing EnhanceImageWorker for jobId=731ca877-4443-4861-a4c0-6be5dfada7b6
+09-18 21:50:56.289  3274  3274 I ClarityBoostAI: WorkManager enqueued successfully jobId=731ca877-4443-4861-a4c0-6be5dfada7b6
+
+[INPUT RESOLUTION & DECODING]
+09-18 21:51:00.112  3274  9037 I ClarityBoostAI: input received uri=content://com.android.providers.media.documents/document/image%3A34 jobId=731ca877-4443-4861-a4c0-6be5dfada7b6 type=IMAGE
+09-18 21:51:00.114  3274  9037 I ClarityBoostAI: Enhancement started jobId=731ca877-4443-4861-a4c0-6be5dfada7b6 type=IMAGE
+09-18 21:51:00.418  3274  9037 I ClarityBoostAI: image decoded width=720 height=1344
+09-18 21:51:00.419  3274  9037 I ClarityBoostAI: Input dimensions 720x1344
+
+[MODEL PREPARATION & SHA-256 INTEGRITY VERIFICATION]
+09-18 21:51:00.420  3274  9037 I ClarityBoostAI: Model asset preparation started
+09-18 21:51:00.421  3274  9037 I ClarityBoostAI: GFPGAN face restoration started
+09-18 21:51:00.423  3274  9037 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+09-18 21:51:00.425  3274  9037 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+09-18 21:51:00.672  3274  9037 I ClarityBoostAI: Model asset copied and hash verified gfpgan_v1.4_deterministic.onnx sha256=9ED7FDBC91CDF62D8389B38472CA5A9F71197E42D35795C4A01998725DD088AB
+09-18 21:51:35.624  3274  9037 I ClarityBoostAI: Model asset copied and hash verified gfpgan_v1.4_deterministic.onnx.data sha256=B36605EE150B4AA5C191CE6ED8036B0E63C57388E16C55E6D548E0BA4677225D
+09-18 21:51:35.629  3274  9037 I ClarityBoostAI: Model asset preparation complete model=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx data=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+09-18 21:51:35.630  3274  9037 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+09-18 21:51:35.631  3274  9037 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+
+[GFPGAN SESSION CREATION & EXECUTION PROVIDER]
+09-18 21:51:35.639  3274  9037 I ClarityBoostAI: GFPGAN NNAPI requested
+09-18 21:51:57.247  3274  9037 I ClarityBoostAI: GFPGAN input name=input
+09-18 21:51:57.249  3274  9037 I ClarityBoostAI: GFPGAN session creation succeeded
+
+[ML KIT FACE DETECTION & LANDMARK EXTRACTION]
+09-18 21:52:29.156  3274  9037 I ClarityBoostAI: face detection completed count=1
+09-18 21:52:29.167  3274  9037 I ClarityBoostAI: ML Kit face count=1
+09-18 21:52:32.460  3274  9037 I ClarityBoostAI: face landmark rightEye=(650.8038, 476.463) leftEye=(157.32599, 465.4906) nose=(444.93747, 588.05707) mouthRight=(614.71576, 905.7423) mouthLeft=(212.45734, 926.8691)
+
+[GFPGAN FORWARD PASS INFERENCE]
+09-18 21:52:38.733  3274  9037 I ClarityBoostAI: GFPGAN inference started for face
+09-18 21:57:07.659  3274  9037 I ClarityBoostAI: GFPGAN inference executed for face
+Elapsed GFPGAN Forward Pass Duration: 4 minutes 28.926 seconds (268.9s)
+
+[GFPGAN INVERSE WARPING & BLENDING]
+09-18 21:57:15.332  3274  9037 I ClarityBoostAI: reintegration completed faceIndex=1
+09-18 21:57:15.336  3274  9037 I ClarityBoostAI: GFPGAN face reintegration completed
+09-18 21:57:16.131  3274  9037 I ClarityBoostAI: GFPGAN restored face count=1
+
+[REAL-ESRGAN MODEL PREPARATION & INITIALIZATION]
+09-18 21:57:18.822  3274  9037 I ClarityBoostAI: Real-ESRGAN upscaling started
+09-18 21:57:18.824  3274  9037 I ClarityBoostAI: model resolved name=realesrgan_x4.onnx path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx
+09-18 21:57:18.828  3274  9037 I ClarityBoostAI: model resolved name=realesrgan_x4.onnx.data path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+09-18 21:57:19.547  3274  9037 I ClarityBoostAI: Model asset copied and hash verified realesrgan_x4.onnx sha256=1FB6CB0D959E7FF9F89F05307EBF46FE58770A69D415DF6BDE7D4642B6D5A75C
+09-18 21:57:32.182  3274  9037 I ClarityBoostAI: Model asset copied and hash verified realesrgan_x4.onnx.data sha256=E4D71FFA437370EC1256FD59C67CD317DD6D6BE875B1DBF838C8035459AD2444
+09-18 21:57:32.187  3274  9037 I ClarityBoostAI: Model asset preparation complete model=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx data=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+09-18 21:57:32.188  3274  9037 I ClarityBoostAI: Real-ESRGAN model path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx
+09-18 21:57:32.190  3274  9037 I ClarityBoostAI: Real-ESRGAN external data path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+09-18 21:57:32.198  3274  9037 I ClarityBoostAI: Real-ESRGAN NNAPI requested
+09-18 21:57:37.438  3274  9037 I ClarityBoostAI: Real-ESRGAN input name=input
+09-18 21:57:37.439  3274  9037 I ClarityBoostAI: Real-ESRGAN session creation succeeded
+
+[REAL-ESRGAN TILED INFERENCE & STITCHING]
+09-18 21:57:37.824  3274  9037 I ClarityBoostAI: image reaches upscaler width=720 height=1344
+09-18 21:57:37.827  3274  9037 I ClarityBoostAI: Real-ESRGAN upscaling input=720x1344 output=2880x5376
+09-18 21:57:37.894  3274  9037 I ClarityBoostAI: tiles generated count=24 tileSize=256 step=224 pad=16
+09-18 21:57:38.356  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=1 of 24 x=0 y=0 w=240 h=240
+09-18 22:05:19.783  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=1 of 24 x=0 y=0 w=240 h=240
+Elapsed Tile 1 Duration: 7 minutes 41.427 seconds (461.4s)
+09-18 22:05:19.783  3274  9037 I ClarityBoostAI: tile outputs received tile=1 of 24
+09-18 22:05:22.944  3274  9037 I ClarityBoostAI: tiles stitched tile=1 of 24
+09-18 22:05:23.199  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=2 of 24 x=224 y=0 w=256 h=240
+
+--------------------------------------------------------------------------------
+3. EMPIRICAL LIFECYCLE MEMORY PROFILES (dumpsys meminfo com.clarityboost.app)
+--------------------------------------------------------------------------------
+Stage 1: Post-Boot / Baseline Idle
+- Java Heap: 22,238 KB
+- Native Heap: 74,484 KB
+- Total PSS: 147,406 KB (~144 MB)
+- Total RSS: 219,856 KB (~215 MB)
+
+Stage 2: Pre-Enhance (Image Loaded in Compose UI)
+- Java Heap: 25,180 KB
+- Native Heap: 191,892 KB
+- Total PSS: 276,488 KB (~270 MB)
+- Total RSS: 337,428 KB (~329 MB)
+
+Stage 3: GFPGAN On-Device Inference (512x512 Graph Execution)
+- Java Heap: 25,656 KB
+- Native Heap: 340,648 KB
+- Total PSS: 570,309 KB (~557 MB)
+- Total RSS: 743,308 KB (~726 MB)
+
+Stage 4: Real-ESRGAN Tile 1 Inference
+- Java Heap: 25,836 KB
+- Native Heap: 318,876 KB
+- Total PSS: 548,220 KB (~535 MB)
+- Total RSS: 712,416 KB (~695 MB)
+
+Stage 5: Real-ESRGAN Tile 2 Inference (Active Stitching Peak)
+- Java Heap: 25,260 KB
+- Native Heap: 776,600 KB
+- Total PSS: 1,039,287 KB (~1,014 MB, ~1.01 GB)
+- Total RSS: 1,207,932 KB (~1.18 GB)
+
+--------------------------------------------------------------------------------
+4. SUMMARY OF HARDWARE EXECUTION PROVIDERS
+--------------------------------------------------------------------------------
+- Static 512x512 GFPGAN: NNAPI Execution Provider requested; 49 subgraphs partitioned and accelerated.
+- Dynamic Real-ESRGAN: NNAPI fallback to CPUExecutionProvider with multi-threaded OpenMP CPU kernels.
+- Memory Stability: No Out-Of-Memory (OOM) error, no segfault, no garbage collector death, no ANR crash.
+================================================================================

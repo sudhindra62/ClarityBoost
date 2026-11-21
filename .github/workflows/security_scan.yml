@@ -1,0 +1,35 @@
+name: Security Audit and Secret Scanning
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  secret_scan:
+    name: Secret Scanning & Credential Leak Prevention
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code with Full History
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: false
+
+      - name: Validate No Private Keys or Credentials in Commit
+        run: |
+          echo "Scanning for accidental credential exposures..."
+          ! git grep -E -I "BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY" || exit 1
+          ! git grep -E -I "(password|secret|key|token)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_\-]{20,}['\"]" -- ':!app/google-services.json' ':!app/build.gradle.kts' || exit 1
+          echo "Static credential leak audit passed."

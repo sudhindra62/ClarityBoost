@@ -1,0 +1,21 @@
+﻿--------- beginning of main
+09-18 22:14:52.291  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=2 of 24 x=224 y=0 w=256 h=240
+09-18 22:14:52.348  3274  9037 I ClarityBoostAI: tile outputs received tile=2 of 24
+09-18 22:14:56.195  3274  9037 I ClarityBoostAI: tiles stitched tile=2 of 24
+09-18 22:14:56.236  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=3 of 24 x=448 y=0 w=256 h=240
+09-18 22:28:19.688  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=3 of 24 x=448 y=0 w=256 h=240
+09-18 22:28:19.825  3274  9037 I ClarityBoostAI: tile outputs received tile=3 of 24
+09-18 22:28:22.635  3274  9037 I ClarityBoostAI: tiles stitched tile=3 of 24
+09-18 22:28:22.652  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=4 of 24 x=672 y=0 w=64 h=240
+09-18 22:33:18.024  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=4 of 24 x=672 y=0 w=64 h=240
+09-18 22:33:18.235  3274  9037 I ClarityBoostAI: tile outputs received tile=4 of 24
+09-18 22:33:19.599  3274  9037 I ClarityBoostAI: tiles stitched tile=4 of 24
+09-18 22:33:20.151  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=5 of 24 x=0 y=224 w=240 h=256
+09-18 22:54:16.308  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=5 of 24 x=0 y=224 w=240 h=256
+09-18 22:54:16.308  3274  9037 I ClarityBoostAI: tile outputs received tile=5 of 24
+09-18 22:54:22.324  3274  9037 I ClarityBoostAI: tiles stitched tile=5 of 24
+09-18 22:54:23.576  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=6 of 24 x=224 y=224 w=256 h=256
+09-18 23:28:52.775  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=6 of 24 x=224 y=224 w=256 h=256
+09-18 23:28:52.776  3274  9037 I ClarityBoostAI: tile outputs received tile=6 of 24
+09-18 23:28:57.192  3274  9037 I ClarityBoostAI: tiles stitched tile=6 of 24
+09-18 23:28:57.818  3274  9037 I ClarityBoostAI: Real-ESRGAN tile inference started tile=7 of 24 x=448 y=224 w=256 h=256

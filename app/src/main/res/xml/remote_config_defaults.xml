@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- remote_config_defaults.xml -->
+<defaultsMap>
+    <entry>
+        <key>free_user_daily_credits</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>premium_monthly_price_inr</key>
+        <value>99</value>
+    </entry>
+    <entry>
+        <key>premium_yearly_price_inr</key>
+        <value>799</value>
+    </entry>
+    <entry>
+        <key>max_file_size_mb_free</key>
+        <value>10</value>
+    </entry>
+    <entry>
+        <key>max_file_size_mb_premium</key>
+        <value>100</value>
+    </entry>
+    <entry>
+        <key>rewarded_ad_cooldown_minutes</key>
+        <value>30</value>
+    </entry>
+    <entry>
+        <key>enable_video_enhancement</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>enable_colorize_feature</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_referral_feature</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>onboarding_variant</key>
+        <value>original</value>
+    </entry>
+    <entry>
+        <key>subscription_screen_variant</key>
+        <value>original</value>
+    </entry>
+    <entry>
+        <key>home_cta_text</key>
+        <value>Enhance Now</value>
+    </entry>
+    <entry>
+        <key>maintenance_message</key>
+        <value></value>
+    </entry>
+</defaultsMap>

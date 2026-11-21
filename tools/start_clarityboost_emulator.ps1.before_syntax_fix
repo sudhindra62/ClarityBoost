@@ -1,0 +1,102 @@
+# ------------------------------------------------------------------------
+# ClarityBoost Emulator Start‑Up Script
+# ------------------------------------------------------------------------
+# Purpose:  Ensure that the pre‑created "ClarityBoost_AndroidStudio" AVD
+#            is launched (or reused) using the project‑local SDK tools.
+# Author:   Claude Code (automation assistant)
+# ------------------------------------------------------------------------
+
+$ErrorActionPreference = 'Stop'
+
+# ------------------------------------------------------------------------
+# Configuration – use absolute project‑local paths
+# ------------------------------------------------------------------------
+$projectSdk    = 'C:\\ClarityBoost_AIStudio\\android_sdk'
+$emulator      = Join-Path $projectSdk 'emulator\\emulator.exe'
+$adb           = Join-Path $projectSdk 'platform-tools\\adb.exe'
+$avdName       = 'ClarityBoost_AndroidStudio'
+$avdPath       = 'D:\\ClarityBoost_AVD\\' + $avdName + '.avd'
+$sysImageDir   = Join-Path $projectSdk 'system-images\\android-36-ext18\\google_apis_playstore\\x86_64'
+
+# ------------------------------------------------------------------------
+# Environment variables
+# ------------------------------------------------------------------------
+$env:ANDROID_SDK_ROOT = $projectSdk
+$env:ANDROID_HOME    = $projectSdk
+
+# ------------------------------------------------------------------------
+# Verify required components exist
+# ------------------------------------------------------------------------
+foreach ($path in @($projectSdk,$emulator,$adb,$avdPath,'$avdPath\config.ini',$sysImageDir)) {
+    if (-Not (Test-Path $path)) {
+        Throw "Required component not found: $path"
+    }
+}
+
+# ------------------------------------------------------------------------
+# Check if the AVD is already registered – simply confirm its folder exists
+# ------------------------------------------------------------------------
+# (avdmanager is not invoked; we rely on the folder existence)
+
+# ------------------------------------------------------------------------
+# Detect if the emulator is already running
+# ------------------------------------------------------------------------
+$running = $false
+$serial = 'emulator-5554'
+try {
+    $boot = & $adb -s $serial shell getprop sys.boot_completed 2>$null
+    if ($boot -eq '1') { $running = $true }
+} catch { $running = $false }
+
+if ($running) {
+    Write-Host "[✓] $serial is already running and boot‑complete."
+} else {
+    # --------------------------------------------------------------------
+    # Start the existing AVD
+    # --------------------------------------------------------------------
+    Write-Host "[+] Starting $avdName ..."
+    & $emulator -avd $avdName -no-snapshot -gpu auto | Out-Null
+    # Wait a little for the process to spin up
+    Start-Sleep -Seconds 2
+}
+
+# ------------------------------------------------------------------------
+# Wait for boot completion
+# ------------------------------------------------------------------------
+$maxWait = 300
+$elapsed = 0
+while ($true) {
+    $boot = & $adb -s $serial shell getprop sys.boot_completed
+    if ($boot -eq '1') { break }
+    Start-Sleep -Seconds 2
+    $elapsed += 2
+    if ($elapsed -ge $maxWait) { Throw "Timeout waiting for emulator boot" }
+}
+Write-Host "[✓] $serial boot‑complete (sys.boot_completed=1)"
+
+# ------------------------------------------------------------------------
+# Final verification – adb devices
+# ------------------------------------------------------------------------
+$devices = & $adb devices
+Write-Host "adb devices:`n$devices"
+
+# ------------------------------------------------------------------------
+# Pull some runtime info
+# ------------------------------------------------------------------------
+$apiLevel = & $adb -s $serial shell getprop ro.build.version.sdk
+$androidRelease = & $adb -s $serial shell getprop ro.build.version.release
+$model = & $adb -s $serial shell getprop ro.product.model
+
+Write-Host "AVD Name: $avdName"
+Write-Host "AVD Path: $avdPath"
+Write-Host "Emulator exe: $emulator"
+Write-Host "ADB exe: $adb"
+Write-Host "Android Release: $androidRelease"
+Write-Host "API Level: $apiLevel"
+Write-Host "Device Model: $model"
+Write-Host "Serial: $serial"
+Write-Host "Boot Status: $boot"
+
+# ------------------------------------------------------------------------
+# End of script
+# ------------------------------------------------------------------------

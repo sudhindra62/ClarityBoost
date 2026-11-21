@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "136964766734",
+    "project_id": "clarityboost-8b60b",
+    "storage_bucket": "clarityboost-8b60b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:136964766734:android:de58d9261ad62fd8f9905f",
+        "android_client_info": {
+          "package_name": "com.clarityboost.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "136964766734-3c3bdojll1o0gk6hhgk0c82l18q4narg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.clarityboost.app",
+            "certificate_hash": "aeb6533c0727dbfcf77393c0bfa2c8af69568c1a"
+          }
+        },
+        {
+          "client_id": "136964766734-7c1hgm8nnvoado4lc5qai0rq9eb0upc0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARjTe1bvRFt2-tdBdbIuW8aWNLsMNO4C8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "136964766734-7c1hgm8nnvoado4lc5qai0rq9eb0upc0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
