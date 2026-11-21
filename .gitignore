@@ -84,7 +84,8 @@ scratch/
 reference_python/*.onnx.data
 
 # Secrets and Credentials Protection
-*.env*
+.env
+.env.*
 !.env.example
 *.key
 *.pem

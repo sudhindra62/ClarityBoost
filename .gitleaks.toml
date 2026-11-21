@@ -1,12 +1,16 @@
 # ClarityBoost Gitleaks Configuration
-# Enforces comprehensive secret scanning while classifying public client config and benchmark logs
+# SEC-01C: Narrow, Documented Secrets Management Policy
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "ClarityBoost Public Android Configuration and Benchmarks"
+description = "ClarityBoost strictly bounded allowlist for public Android client config and non-secret benchmark UUIDs"
 paths = [
+    # Public Android client descriptor (package-bound & SHA-1 fingerprint protected, not a backend secret)
     '''app/google-services\.json''',
-    '''audit_20261022_perf/.*''',
+]
+stopwords = [
+    # Non-secret Android telephony (BugleCME) UUID generated in emulator logcat during Vulkan benchmark
+    "c02b898a-c96c-4c74-9205-eb050edeecdc",
 ]
