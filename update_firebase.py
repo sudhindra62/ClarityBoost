@@ -1,7 +1,23 @@
-with open('/app/applet/app/src/main/java/com/clarityboost/app/di/FirebaseModule.kt', 'r') as f:
-    content = f.read()
+import os
 
-target = """    private fun initFirebase(context: Context) {
+candidates = [
+    'app/src/main/java/com/clarityboost/app/di/FirebaseModule.kt',
+    '/app/applet/app/src/main/java/com/clarityboost/app/di/FirebaseModule.kt'
+]
+
+target_file = None
+for path in candidates:
+    if os.path.exists(path):
+        target_file = path
+        break
+
+if not target_file:
+    print("FirebaseModule.kt not found in expected paths, skipping.")
+else:
+    with open(target_file, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    target = """    private fun initFirebase(context: Context) {
         if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
             try {
                 val options = com.google.firebase.FirebaseOptions.Builder()
@@ -19,7 +35,7 @@ target = """    private fun initFirebase(context: Context) {
         }
     }"""
 
-replace = """    private fun initFirebase(context: Context) {
+    replace = """    private fun initFirebase(context: Context) {
         if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
             try {
                 com.google.firebase.FirebaseApp.initializeApp(context)
@@ -29,10 +45,10 @@ replace = """    private fun initFirebase(context: Context) {
         }
     }"""
 
-if target in content:
-    content = content.replace(target, replace)
-    with open('/app/applet/app/src/main/java/com/clarityboost/app/di/FirebaseModule.kt', 'w') as f:
-        f.write(content)
-    print("Updated FirebaseModule.kt")
-else:
-    print("Target not found in FirebaseModule.kt")
+    if target in content:
+        content = content.replace(target, replace)
+        with open(target_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+        print("Updated FirebaseModule.kt safely.")
+    else:
+        print("Target pattern not found in FirebaseModule.kt; configuration is already clean.")

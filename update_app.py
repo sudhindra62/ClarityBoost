@@ -1,7 +1,23 @@
-with open('/app/applet/app/src/main/java/com/clarityboost/app/ClarityBoostApp.kt', 'r') as f:
-    content = f.read()
+import os
 
-target = """    override fun attachBaseContext(base: android.content.Context) {
+candidates = [
+    'app/src/main/java/com/clarityboost/app/ClarityBoostApp.kt',
+    '/app/applet/app/src/main/java/com/clarityboost/app/ClarityBoostApp.kt'
+]
+
+target_file = None
+for path in candidates:
+    if os.path.exists(path):
+        target_file = path
+        break
+
+if not target_file:
+    print("ClarityBoostApp.kt not found in expected paths, skipping.")
+else:
+    with open(target_file, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    target = """    override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)
         try {
             if (com.google.firebase.FirebaseApp.getApps(base).isEmpty()) {
@@ -20,7 +36,7 @@ target = """    override fun attachBaseContext(base: android.content.Context) {
         }
     }"""
 
-replace = """    override fun attachBaseContext(base: android.content.Context) {
+    replace = """    override fun attachBaseContext(base: android.content.Context) {
         super.attachBaseContext(base)
         try {
             if (com.google.firebase.FirebaseApp.getApps(base).isEmpty()) {
@@ -31,10 +47,10 @@ replace = """    override fun attachBaseContext(base: android.content.Context) {
         }
     }"""
 
-if target in content:
-    content = content.replace(target, replace)
-    with open('/app/applet/app/src/main/java/com/clarityboost/app/ClarityBoostApp.kt', 'w') as f:
-        f.write(content)
-    print("Updated ClarityBoostApp.kt")
-else:
-    print("Target not found in ClarityBoostApp.kt")
+    if target in content:
+        content = content.replace(target, replace)
+        with open(target_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+        print("Updated ClarityBoostApp.kt safely.")
+    else:
+        print("Target pattern not found in ClarityBoostApp.kt; configuration is already clean.")

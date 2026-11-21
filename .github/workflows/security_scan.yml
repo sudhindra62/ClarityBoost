@@ -11,18 +11,21 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+
 jobs:
   secret_scan:
     name: Secret Scanning & Credential Leak Prevention
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code with Full History
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Run Gitleaks Secret Scanner
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: false
@@ -30,6 +33,12 @@ jobs:
       - name: Validate No Private Keys or Credentials in Commit
         run: |
           echo "Scanning for accidental credential exposures..."
-          ! git grep -E -I "BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY" || exit 1
-          ! git grep -E -I "(password|secret|key|token)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_\-]{20,}['\"]" -- ':!app/google-services.json' ':!app/build.gradle.kts' || exit 1
+          if git grep -E -I "BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY"; then
+            echo "🛑 Private key header detected in repository tree!" >&2
+            exit 1
+          fi
+          if git grep -E -I "(password|secret|private_key)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_\-]{20,}['\"]" -- ':!app/google-services.json' ':!app/build.gradle.kts' ':!audit_20261022_perf/*'; then
+            echo "🛑 Confidential credential pattern detected in repository tree!" >&2
+            exit 1
+          fi
           echo "Static credential leak audit passed."

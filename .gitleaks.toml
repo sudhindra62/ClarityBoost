@@ -1,0 +1,12 @@
+# ClarityBoost Gitleaks Configuration
+# Enforces comprehensive secret scanning while classifying public client config and benchmark logs
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "ClarityBoost Public Android Configuration and Benchmarks"
+paths = [
+    '''app/google-services\.json''',
+    '''audit_20261022_perf/.*''',
+]

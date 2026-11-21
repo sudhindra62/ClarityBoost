@@ -80,9 +80,12 @@ backups/
 
 # Temporary downloaded binaries
 git-lfs*
+scratch/
+reference_python/*.onnx.data
 
 # Secrets and Credentials Protection
 *.env*
+!.env.example
 *.key
 *.pem
 *.p12
