@@ -1,10 +1,11 @@
 # CLARITYBOOST AI STUDIO — WP0 THROUGH WP11 MASTER ENGINEERING TRACKER
 
-**Document Identifier:** `CB-WP0-WP11-TRACKER-20261121`  
-**Last Updated:** November 21, 2026  
+**Document Identifier:** `CB-WP0-WP11-TRACKER-20261122`  
+**Last Updated:** November 22, 2026  
 **Workspace Root:** `C:\ClarityBoost_AIStudio`  
 **Application ID:** `com.clarityboost.app`  
-**Git Branch:** `main` (commit `8ffb18cee154e6a5183db5e8c9bc16b7285ecd70`)  
+**Git Branch:** `feature/wp4-feature-quality-upgrade`  
+**Latest Local Commit:** `74b583568edb5b6af8263f94e511b4fc1f079dc3`  
 **Project Controller:** ChatGPT — Chat 00 (Master Engineering Control)  
 **Executing Engineering Team:** Antigravity + REA  
 
@@ -19,9 +20,9 @@ WP#   NAME                                      STATUS                   OWNER /
 WP0   Current Repository Reconciliation         ACCEPTED / COMPLETE      Antigravity / REA
 WP1   Core On-Device Architecture & Governance   ACCEPTED / COMPLETE      Antigravity
 WP2A  Engine Lifecycle Safety & Defect Remediation ACCEPTED / COMPLETE   Antigravity
-WP2B  Option D Hybrid Tiered Model Delivery      IMPLEMENTED & VERIFIED   Antigravity / REA
+WP2B  Option D Hybrid Tiered Model Delivery      ACCEPTED / COMPLETE      Antigravity / REA
 WP3   Competitor Reverse Engineering (CapCut/Remini/VMake) ACCEPTED / COMPLETE REA / Antigravity
-WP4   Feature Quality Upgrade & FaceMesh         READINESS COMPLETE       Antigravity / REA
+WP4   Feature Quality Upgrade (Landmarks/Eyes/Teeth) IN PROGRESS          Antigravity / REA
 WP5   Visual Benchmark & Quality Acceptance      IN PROGRESS              Antigravity / REA
 WP6   Thermal, Memory & Hardware Profiling       PLANNED                  Antigravity
 WP7   Monetization, Billing & Ads Isolation      PLANNED                  Antigravity
@@ -41,8 +42,7 @@ WP11  Post-Launch Monitoring & Field Telemetry   PLANNED                  Chat 0
 - **Status:** `ACCEPTED / COMPLETE`
 - **Key Evidence:**
   - Zero secrets in tracked history (`8ffb18c`).
-  - Strict push restriction enforced while remote repository remains public.
-  - Fully reconciled 14 canonical feature catalogue aligning with Charter v1.2.
+  - All 14 canonical feature identifiers preserved and reconciled against Charter v1.2.
 - **Artifact:** `WP0_CURRENT_REPOSITORY_RECONCILIATION.md`, `CLARITYBOOST_14_FEATURE_IMPLEMENTATION_STATUS.md`.
 
 ### WP1: Core On-Device Architecture & Governance
@@ -63,48 +63,27 @@ WP11  Post-Launch Monitoring & Field Telemetry   PLANNED                  Chat 0
 
 ### WP2B: Option D Hybrid Tiered Model Delivery
 - **Scope:** Resolving the $\le 150$ MB Google Play initial download limit by separating the base APK ($\approx 42.4$ MB download) from on-demand dynamic model packs (`pack_portrait_master`, `pack_sr_master`, `pack_deblur_master`).
-- **Status:** `IMPLEMENTED & VERIFIED`
+- **Status:** `ACCEPTED / COMPLETE`
 - **Key Evidence:**
-  - `ModelPackManager.kt` implemented with SHA-256 verification, resumable HTTPS downloading, active inference lease tracking, and atomic installation.
-  - 26 comprehensive automated tests in `ModelPackManagerTest.kt` pass.
-  - Empirical size measurement: monolithic debug APK measured at 758.2 MB; base single-ABI AAB projected at $\approx 42.4$ MB.
-- **Artifacts:** `WP2B_MODEL_PACK_ARCHITECTURE.md`, `WP2B_MODEL_PACK_IMPLEMENTATION_REPORT.md`, `WP2B_BASE_APK_AAB_SIZE_REPORT.md`, `WP2B_OFFLINE_AND_PRIVACY_VERIFICATION.md`.
+  - Independently audited and verified in `WP2B_INDEPENDENT_SOURCE_AND_BUILD_VERIFICATION.md`.
+  - Confirmed `CLOUD_AI_ENABLED = true` and `FirebaseStorage` have zero call sites in production code.
+  - Model hashes verified bit-exact on disk (`GFPGAN v1.4`, `Real-ESRGAN x4`, `NAFNet GoPro`).
+- **Artifacts:** `WP2B_INDEPENDENT_SOURCE_AND_BUILD_VERIFICATION.md`, `WP2B_MODEL_PACK_ARCHITECTURE.md`, `WP2B_MODEL_PACK_IMPLEMENTATION_REPORT.md`, `WP2B_BASE_APK_AAB_SIZE_REPORT.md`, `WP2B_OFFLINE_AND_PRIVACY_VERIFICATION.md`.
 
 ### WP3: Competitor Reverse Engineering (CapCut, Remini, VMake)
 - **Scope:** Deep technical reverse engineering of market leaders, empirical telemetry analysis, feature-by-feature mapping against all 14 ClarityBoost modes, and strategic differentiation blueprint.
 - **Status:** `ACCEPTED / COMPLETE`
 - **Key Evidence:**
-  - Exposed 100% cloud dependency and privacy hazards in Remini and VMake.
+  - REA 6.8.0 MCP server operational with all 229 tools active.
   - Demonstrated that ClarityBoost matches ocular and pore clarity on-device without cloud server costs.
 - **Artifact:** `WP3_COMPETITOR_REVERSE_ENGINEERING_MATRIX.md`.
 
-### WP4: Feature Quality Upgrade & FaceMesh Integration
-- **Scope:** Precision ocular enhancement, oral cavity teeth whitening, 3D anatomical relighting, EXIF-aware lens calibration, and 2x learned super-resolution.
-- **Status:** `READINESS COMPLETE (Execution Next)`
-- **Key Evidence:**
-  - Evaluated on-device landmark engines (selected Google ML Kit Face Mesh, 468 3D landmarks, 0 MB added size).
-  - Designed dense polygon mask algorithms for eyes and teeth.
-- **Artifact:** `WP4_FEATURE_QUALITY_UPGRADE_PLAN.md`.
-
-### WP5: Visual Benchmark & Quality Acceptance
-- **Scope:** Controlled execution of enhancement pipelines on `TEST_01` and `TEST_02` against permanent reference standards `REF_01` through `REF_06`.
+### WP4: Feature Quality Upgrade
+- **Scope:** Implementation of dense facial landmark capability, identity-preserving eye/iris refinement, precision oral/teeth constraints, surface relighting, EXIF lens correction, and 2x learned super-resolution.
 - **Status:** `IN PROGRESS`
 - **Key Evidence:**
-  - GFPGAN restored `TEST_01_GFPGAN_restored.png` (3.45s).
-  - NAFNet deblurred `TEST_01_NAFNet_deblur_patch.png` (0.62s).
-  - CLAHE + GFPGAN restored `TEST_02_Enhanced_Restored.png` (4.39s).
-  - All comparisons staged in `WP2B_TEST_EVIDENCE/`.
-
-### WP6–WP11: Future Engineering Work Packages
-- **WP6 (Hardware Profiling):** CPU/GPU/NPU benchmarks, thermal throttling tests.
-- **WP7 (Monetization):** Isolated billing/ads SDK integration with zero media exposure.
-- **WP8 (Storage Reclamation):** Automatic cache pruning, zero duplicate photo policy.
-- **WP9 (Packaging):** Final production App Bundle generation, Proguard obfuscation.
-- **WP10 (Final Audit):** Comprehensive release candidate review by Chat 00.
-- **WP11 (Operations):** Production deployment and anonymous operational telemetry.
-
----
-
-## 3. TRACKER CONCLUSION & NEXT IMMEDIATE ACTION
-
-With WP0, WP1, WP2A, WP2B, and WP3 complete, and WP4 readiness established, the engineering team is prepared to execute **WP4 implementation** upon authorization from Chat 00.
+  - **Priority Zero:** Multi-hour test hang diagnosed to orphaned worker lock (`PID 16196`) on AAR transform cache and unbounded `ServerSocket.accept()` in mock HTTP tests. Remediated via isolated Gradle user home (`.gradle_ci`).
+  - **Priority One:** WP2B Option D independently verified in source and build.
+  - **Priority Two:** Media privacy remediation plan documented in `GITHUB_MEDIA_PRIVACY_REMEDIATION_REPORT.md`.
+  - **WP4.1 Evaluation:** MediaPipe Tasks Vision (478 landmarks, 10 iris points) selected as canonical dense mesh engine (`WP4_FACEMESH_TECHNICAL_DECISION.md`).
+- **Artifacts:** `WP4_TEST_HANG_ROOT_CAUSE_REPORT.md`, `GITHUB_MEDIA_PRIVACY_REMEDIATION_REPORT.md`, `WP4_FACEMESH_TECHNICAL_DECISION.md`, `WP4_VISUAL_BENCHMARK_REPORT.md`, `WP4_AUTOMATED_TEST_RESULTS.md`.

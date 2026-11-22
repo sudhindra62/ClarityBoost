@@ -25,6 +25,7 @@ out/
 .gradle_runner/
 .gradle_clean/
 .gradle_project_clean/
+.gradle_ci/
 build/
 
 # Local configuration file (sdk path, etc)
