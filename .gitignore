@@ -15,6 +15,10 @@ bin/
 gen/
 out/
 
+# Competitor APKs and extracted packages (Strictly Prohibited from Git)
+competitors/
+competitors/*
+
 # Gradle files
 .gradle/
 .gradle_cache/

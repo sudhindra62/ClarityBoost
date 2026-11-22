@@ -69,6 +69,9 @@ object EnhancementRegistry {
             defaultStages = listOf(
                 EnhancementStageId.SCENE_ANALYSIS,
                 EnhancementStageId.STAGE_B_FACE_RESTORE,
+                EnhancementStageId.EYE_IRIS_REFINE,
+                EnhancementStageId.TEETH_REFINE,
+                EnhancementStageId.PORTRAIT_RELIGHT,
                 EnhancementStageId.OUTPUT_ENCODE
             )
         ),
@@ -376,7 +379,29 @@ object EnhancementRegistry {
                 )
                 stages.add(stage)
                 lastStageId = stage.stageId
-                rationaleBuilder.append("Dedicated Face Restoration via GFPGAN (Zero background alteration)")
+
+                val eyeStage = EnhancementStage(
+                    stageId = EnhancementStageId.EYE_IRIS_REFINE,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(eyeStage)
+                lastStageId = eyeStage.stageId
+
+                val teethStage = EnhancementStage(
+                    stageId = EnhancementStageId.TEETH_REFINE,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(teethStage)
+                lastStageId = teethStage.stageId
+
+                val relightStage = EnhancementStage(
+                    stageId = EnhancementStageId.PORTRAIT_RELIGHT,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(relightStage)
+                lastStageId = relightStage.stageId
+
+                rationaleBuilder.append("Dedicated Face Restoration via GFPGAN with 10-Point Eye, Enamel & Pore Refinement")
             }
 
             "ai_uhd_upscaling" -> {
@@ -492,6 +517,27 @@ object EnhancementRegistry {
                 stages.add(faceStage)
                 lastStageId = faceStage.stageId
 
+                val eyeStage = EnhancementStage(
+                    stageId = EnhancementStageId.EYE_IRIS_REFINE,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(eyeStage)
+                lastStageId = eyeStage.stageId
+
+                val teethStage = EnhancementStage(
+                    stageId = EnhancementStageId.TEETH_REFINE,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(teethStage)
+                lastStageId = teethStage.stageId
+
+                val relightStage = EnhancementStage(
+                    stageId = EnhancementStageId.PORTRAIT_RELIGHT,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(relightStage)
+                lastStageId = relightStage.stageId
+
                 val toneStage = EnhancementStage(
                     stageId = EnhancementStageId.COLOR_CORRECTION,
                     dependencies = listOf(lastStageId)
@@ -499,7 +545,7 @@ object EnhancementRegistry {
                 stages.add(toneStage)
                 lastStageId = toneStage.stageId
 
-                rationaleBuilder.append("Portrait Beautify & Tone Refinement")
+                rationaleBuilder.append("Portrait Beautify & Tone Refinement with Iris, Teeth and Microtexture Guard")
             }
 
             "color_correction" -> {

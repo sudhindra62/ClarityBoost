@@ -131,6 +131,9 @@ dependencies {
     // ONNX Runtime Android
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
 
+    // MediaPipe Tasks Vision (Dense 478 3D Landmarks & Iris Tracking)
+    implementation("com.google.mediapipe:tasks-vision:0.10.14")
+
     // OpenCV
     implementation("org.opencv:opencv:4.9.0")
 

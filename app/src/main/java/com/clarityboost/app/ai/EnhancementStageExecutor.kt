@@ -278,14 +278,24 @@ class JpegDeblockStageHandler : EnhancementStageHandler {
 }
 
 class StageAUpscaleHandler(
-    private val ortUpscaler: OrtUpscaler
+    private val ortUpscaler: OrtUpscaler,
+    private val adaptiveUpscaler: AdaptiveUpscaler? = null
 ) : EnhancementStageHandler {
     override val stageId = EnhancementStageId.STAGE_A_UPSCALE
     override val requiredModels = listOf(EnhancementRegistry.MODEL_REAL_ESRGAN)
 
     override suspend fun execute(context: StageExecutionContext): Bitmap {
-        context.reportStageProgress(0.05f, "Running Real-ESRGAN 4x UHD neural super-resolution...")
+        context.reportStageProgress(0.05f, "Running adaptive Real-ESRGAN UHD super-resolution...")
         Log.i("ClarityBoostAI", "Executing STAGE_A_UPSCALE on ${context.currentBitmap.width}x${context.currentBitmap.height} (Strict isolation: zero face alteration)")
+
+        if (adaptiveUpscaler != null) {
+            return adaptiveUpscaler.upscaleAdaptive(
+                bitmap = context.currentBitmap,
+                isCancelled = context.isCancelled
+            ) { fraction, message ->
+                context.reportStageProgress(fraction, message)
+            }
+        }
 
         try {
             ortUpscaler.ensureInitialized()
@@ -482,6 +492,15 @@ class OutputEncodeStageHandler : EnhancementStageHandler {
     }
 }
 
+class NoOpFallbackStageHandler(
+    override val stageId: EnhancementStageId
+) : EnhancementStageHandler {
+    override suspend fun execute(context: StageExecutionContext): Bitmap {
+        context.reportStageProgress(1.0f, "${stageId.displayName} (pass-through)")
+        return context.currentBitmap
+    }
+}
+
 /**
  * Topologically drives and executes an [EnhancementPlan] with cancellation and memory bounds.
  */
@@ -492,6 +511,10 @@ open class EnhancementStageExecutor(
     private val ortUpscaler: OrtUpscaler,
     private val ortFaceRestorer: OrtFaceRestorer,
     private val ortDeblurrer: OrtDeblurrer? = null,
+    private val eyeIrisHandler: EyeIrisRefinementStageHandler? = null,
+    private val teethHandler: TeethRefinementStageHandler? = null,
+    private val portraitRelightHandler: PortraitRelightStageHandler? = null,
+    private val adaptiveUpscaler: AdaptiveUpscaler? = null,
     customHandlers: Map<EnhancementStageId, EnhancementStageHandler>? = null
 ) {
     @Inject constructor(
@@ -499,8 +522,43 @@ open class EnhancementStageExecutor(
         algorithms: EnhancementAlgorithms,
         ortUpscaler: OrtUpscaler,
         ortFaceRestorer: OrtFaceRestorer,
-        ortDeblurrer: OrtDeblurrer
-    ) : this(sceneAnalyzer, algorithms, ortUpscaler, ortFaceRestorer, ortDeblurrer, null)
+        ortDeblurrer: OrtDeblurrer,
+        eyeIrisHandler: EyeIrisRefinementStageHandler,
+        teethHandler: TeethRefinementStageHandler,
+        portraitRelightHandler: PortraitRelightStageHandler,
+        adaptiveUpscaler: AdaptiveUpscaler
+    ) : this(
+        sceneAnalyzer,
+        algorithms,
+        ortUpscaler,
+        ortFaceRestorer,
+        ortDeblurrer,
+        eyeIrisHandler,
+        teethHandler,
+        portraitRelightHandler,
+        adaptiveUpscaler,
+        null
+    )
+
+    constructor(
+        sceneAnalyzer: SceneAnalyzer,
+        algorithms: EnhancementAlgorithms,
+        ortUpscaler: OrtUpscaler,
+        ortFaceRestorer: OrtFaceRestorer,
+        ortDeblurrer: OrtDeblurrer? = null,
+        customHandlers: Map<EnhancementStageId, EnhancementStageHandler>? = null
+    ) : this(
+        sceneAnalyzer,
+        algorithms,
+        ortUpscaler,
+        ortFaceRestorer,
+        ortDeblurrer,
+        null,
+        null,
+        null,
+        null,
+        customHandlers
+    )
 
     private val handlers: Map<EnhancementStageId, EnhancementStageHandler> = customHandlers ?: listOf(
         SceneAnalysisStageHandler(sceneAnalyzer),
@@ -508,8 +566,11 @@ open class EnhancementStageExecutor(
         PreDeblurStageHandler(algorithms, ortDeblurrer),
         LowLightAdjustStageHandler(algorithms),
         JpegDeblockStageHandler(),
-        StageAUpscaleHandler(ortUpscaler),
+        StageAUpscaleHandler(ortUpscaler, adaptiveUpscaler),
         StageBFaceRestoreHandler(ortFaceRestorer),
+        eyeIrisHandler ?: NoOpFallbackStageHandler(EnhancementStageId.EYE_IRIS_REFINE),
+        teethHandler ?: NoOpFallbackStageHandler(EnhancementStageId.TEETH_REFINE),
+        portraitRelightHandler ?: NoOpFallbackStageHandler(EnhancementStageId.PORTRAIT_RELIGHT),
         BackgroundDefocusStageHandler(),
         ColorCorrectionStageHandler(algorithms),
         SmartSharpenStageHandler(algorithms),
