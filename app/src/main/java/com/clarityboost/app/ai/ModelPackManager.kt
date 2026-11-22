@@ -191,6 +191,26 @@ class ModelPackManager @Inject constructor(
             outputTensorName = "output",
             inputTensorShape = listOf(1, 3, 256, 256),
             outputTensorShape = listOf(1, 3, 256, 256)
+        ),
+        "face_landmarker" to ModelDescriptor(
+            id = "face_landmarker",
+            displayName = "MediaPipe Face Landmarker with Iris",
+            version = "0.10.0",
+            primaryFileName = "face_landmarker.task",
+            externalDataFileName = null,
+            primarySha256 = "C2932906CBE2877B70BE9F731DCB2BA1A6494F3C474D9578F128E6EB356BF809",
+            externalDataSha256 = null,
+            primarySizeBytes = 3_761_166L,
+            externalDataSizeBytes = null,
+            isCoreBundled = false,
+            downloadUrl = null,
+            requiredForFeatures = listOf("ai_face_restoration", "ai_beautify"),
+            license = "Apache-2.0",
+            provenance = "Google MediaPipe Tasks Vision FaceLandmarker with Dense Iris v0.10",
+            inputTensorName = "image",
+            outputTensorName = "landmarks",
+            inputTensorShape = listOf(1, 256, 256, 3),
+            outputTensorShape = listOf(1, 478, 3)
         )
     )
 

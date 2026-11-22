@@ -81,54 +81,58 @@ class PortraitRelightStageHandler @Inject constructor(
         height: Int,
         faceOval: List<LandmarkPoint3D>
     ) {
-        val faceMask = landmarkProvider.createPolygonMask(width, height, faceOval, featherPx = 8)
+        val allocatedMats = mutableListOf<Mat>()
+        fun Mat.track(): Mat = apply { allocatedMats.add(this) }
+
+        val faceMask = landmarkProvider.createPolygonMask(width, height, faceOval, featherPx = 8).track()
 
         try {
-            val rgbMat = Mat()
+            val rgbMat = Mat().track()
             Imgproc.cvtColor(imageMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
-            val labMat = Mat()
+            val labMat = Mat().track()
             Imgproc.cvtColor(rgbMat, labMat, Imgproc.COLOR_RGB2Lab)
 
             val planes = ArrayList<Mat>(3)
             Core.split(labMat, planes)
+            planes.forEach { it.track() }
             val lChannel = planes[0]
 
             // 1. Frequency Separation via Bilateral Filter
-            val baseIllumination = Mat()
+            val baseIllumination = Mat().track()
             Imgproc.bilateralFilter(lChannel, baseIllumination, 9, 75.0, 75.0)
 
             // Extract high-frequency skin pores: Texture = L - Base
-            val lFloat = Mat()
-            val baseFloat = Mat()
+            val lFloat = Mat().track()
+            val baseFloat = Mat().track()
             lChannel.convertTo(lFloat, CvType.CV_32F)
             baseIllumination.convertTo(baseFloat, CvType.CV_32F)
 
-            val poreTexture = Mat()
+            val poreTexture = Mat().track()
             Core.subtract(lFloat, baseFloat, poreTexture)
 
             // 2. Relight Base Illumination:
             // Lift deep shadows gently using bilateral gamma compression
-            val relitBase = Mat()
+            val relitBase = Mat().track()
             // Normalize base to [0..1]
-            val baseNorm = Mat()
+            val baseNorm = Mat().track()
             baseFloat.convertTo(baseNorm, CvType.CV_32F, 1.0 / 255.0)
 
             // Apply gamma 0.85 to lift shadow tones smoothly without clipping highlights
-            val gammaMat = Mat()
+            val gammaMat = Mat().track()
             Core.pow(baseNorm, 0.85, gammaMat)
             gammaMat.convertTo(relitBase, CvType.CV_32F, 255.0)
 
             // 3. Recombine: L_out = relitBase + (poreTexture * 1.10)
             // Accentuate authentic pores by 10% to prevent any plastic softening
-            val weightedPores = Mat()
+            val weightedPores = Mat().track()
             Core.multiply(poreTexture, Scalar(1.10), weightedPores)
 
-            val finalLFloat = Mat()
+            val finalLFloat = Mat().track()
             Core.add(relitBase, weightedPores, finalLFloat)
 
             // Clamp [0..255]
-            val minZero = Mat(height, width, CvType.CV_32F, Scalar(0.0))
-            val max255 = Mat(height, width, CvType.CV_32F, Scalar(255.0))
+            val minZero = Mat(height, width, CvType.CV_32F, Scalar(0.0)).track()
+            val max255 = Mat(height, width, CvType.CV_32F, Scalar(255.0)).track()
             Core.max(finalLFloat, minZero, finalLFloat)
             Core.min(finalLFloat, max255, finalLFloat)
             finalLFloat.convertTo(lChannel, CvType.CV_8U)
@@ -137,60 +141,38 @@ class PortraitRelightStageHandler @Inject constructor(
             Imgproc.cvtColor(labMat, rgbMat, Imgproc.COLOR_Lab2RGB)
 
             // Alpha blend back into imageMat using feathered faceMask
-            val maskFloat = Mat()
+            val maskFloat = Mat().track()
             faceMask.convertTo(maskFloat, CvType.CV_32F, 1.0 / 255.0)
 
-            val mask3C = Mat()
+            val mask3C = Mat().track()
             val maskPlanes = listOf(maskFloat, maskFloat, maskFloat)
             Core.merge(maskPlanes, mask3C)
 
-            val invMask3C = Mat()
-            Core.subtract(Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)), mask3C, invMask3C)
+            val invMask3C = Mat().track()
+            val whiteMat = Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)).track()
+            Core.subtract(whiteMat, mask3C, invMask3C)
 
-            val originalRgb = Mat()
+            val originalRgb = Mat().track()
             Imgproc.cvtColor(imageMat, originalRgb, Imgproc.COLOR_RGBA2RGB)
 
-            val origFloat = Mat()
-            val enhancedFloat = Mat()
-            val blendedRgb = Mat()
+            val origFloat = Mat().track()
+            val enhancedFloat = Mat().track()
+            val blendedRgb = Mat().track()
             originalRgb.convertTo(origFloat, CvType.CV_32FC3)
             rgbMat.convertTo(enhancedFloat, CvType.CV_32FC3)
 
-            val term1 = Mat()
-            val term2 = Mat()
+            val term1 = Mat().track()
+            val term2 = Mat().track()
             Core.multiply(origFloat, invMask3C, term1)
             Core.multiply(enhancedFloat, mask3C, term2)
             Core.add(term1, term2, blendedRgb)
 
             blendedRgb.convertTo(rgbMat, CvType.CV_8UC3)
             Imgproc.cvtColor(rgbMat, imageMat, Imgproc.COLOR_RGB2RGBA)
-
-            // Cleanup
-            rgbMat.release()
-            labMat.release()
-            baseIllumination.release()
-            lFloat.release()
-            baseFloat.release()
-            poreTexture.release()
-            baseNorm.release()
-            gammaMat.release()
-            relitBase.release()
-            weightedPores.release()
-            finalLFloat.release()
-            minZero.release()
-            max255.release()
-            maskFloat.release()
-            mask3C.release()
-            invMask3C.release()
-            originalRgb.release()
-            origFloat.release()
-            enhancedFloat.release()
-            blendedRgb.release()
-            term1.release()
-            term2.release()
-            planes.forEach { it.release() }
         } finally {
-            faceMask.release()
+            allocatedMats.forEach { mat ->
+                try { mat.release() } catch (ignored: Throwable) {}
+            }
         }
     }
 }

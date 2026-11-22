@@ -23,7 +23,7 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
-        buildConfigField("boolean", "CLOUD_AI_ENABLED", "true")
+        buildConfigField("boolean", "CLOUD_AI_ENABLED", "false")
         buildConfigField("boolean", "LOCAL_AI_ENABLED", "true")
         buildConfigField("boolean", "CLOUD_STORAGE_FOR_MEDIA", "false")
     }
@@ -36,8 +36,8 @@ android {
     }
 
     androidResources {
-        // Crucial: Ensures your 4 ONNX & data files are not compressed, preventing runtime crashes.
-        noCompress += listOf("part", "onnx", "tflite", "data")
+        // Crucial: Ensures your ONNX, data, tflite, and MediaPipe task files are not compressed, preventing runtime crashes.
+        noCompress += listOf("part", "onnx", "tflite", "data", "task")
     }
 
     buildFeatures {

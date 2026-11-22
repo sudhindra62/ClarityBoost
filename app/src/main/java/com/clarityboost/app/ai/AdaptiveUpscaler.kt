@@ -130,17 +130,19 @@ class AdaptiveUpscaler @Inject constructor(
 
             // Apply subtle unsharp mask to crispen Lanczos interpolation edges
             val blurred = Mat()
-            Imgproc.GaussianBlur(dstMat, blurred, Size(0.0, 0.0), 1.0)
             val sharpened = Mat()
-            Core.addWeighted(dstMat, 1.25, blurred, -0.25, 0.0, sharpened)
+            try {
+                Imgproc.GaussianBlur(dstMat, blurred, Size(0.0, 0.0), 1.0)
+                Core.addWeighted(dstMat, 1.25, blurred, -0.25, 0.0, sharpened)
 
-            val outBitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
-            Utils.matToBitmap(sharpened, outBitmap)
-
-            blurred.release()
-            sharpened.release()
-            onProgress(1.0f, "Lanczos-4 (${scale}x) super-resolution complete")
-            return outBitmap
+                val outBitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+                Utils.matToBitmap(sharpened, outBitmap)
+                onProgress(1.0f, "Lanczos-4 (${scale}x) super-resolution complete")
+                return outBitmap
+            } finally {
+                blurred.release()
+                sharpened.release()
+            }
         } finally {
             srcMat.release()
             dstMat.release()

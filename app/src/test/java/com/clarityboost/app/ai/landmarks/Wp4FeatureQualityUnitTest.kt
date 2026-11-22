@@ -97,4 +97,35 @@ class Wp4FeatureQualityUnitTest {
 
         plan.validateAcyclic()
     }
+
+    @Test
+    fun testFaceMeshLandmarkProvider_synthesizeFallbackMeshForTesting_returnsValidTopologies() {
+        val mockContext = org.mockito.Mockito.mock(android.content.Context::class.java)
+        val provider = FaceMeshLandmarkProvider(mockContext)
+
+        val meshes = provider.synthesizeFallbackMeshForTesting(512, 512)
+        assertEquals("Fallback mesh should return exactly 1 face", 1, meshes.size)
+
+        val face = meshes.first()
+        assertTrue("Fallback face mesh must be valid", face.isValid)
+        assertEquals("Fallback face mesh must have 478 points", 478, face.landmarks.size)
+        assertEquals("Fallback face mesh must have 5 left iris points", 5, face.getLeftIrisPoints().size)
+        assertEquals("Fallback face mesh must have 5 right iris points", 5, face.getRightIrisPoints().size)
+        assertEquals("Fallback face mesh must have 20 inner lip points", 20, face.getInnerLipContour().size)
+        assertEquals("Fallback face mesh must have 36 face oval points", 36, face.getFaceOval().size)
+    }
+
+    @Test
+    fun testModelPackManager_faceLandmarkerDescriptorRegistered() {
+        val mockContext = org.mockito.Mockito.mock(android.content.Context::class.java)
+        val mockAssetManager = org.mockito.Mockito.mock(com.clarityboost.app.ai.ModelAssetManager::class.java)
+        val manager = com.clarityboost.app.ai.ModelPackManager(mockContext, mockAssetManager)
+
+        val desc = manager.getModelDescriptor("face_landmarker")
+        assertNotNull("face_landmarker must be registered in catalog", desc)
+        assertEquals("face_landmarker.task", desc?.primaryFileName)
+        assertEquals(3_761_166L, desc?.primarySizeBytes)
+        assertTrue(desc?.requiredForFeatures?.contains("ai_face_restoration") == true)
+        assertTrue(desc?.requiredForFeatures?.contains("ai_beautify") == true)
+    }
 }

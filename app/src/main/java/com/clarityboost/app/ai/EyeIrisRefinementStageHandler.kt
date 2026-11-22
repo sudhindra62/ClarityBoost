@@ -94,49 +94,53 @@ class EyeIrisRefinementStageHandler @Inject constructor(
         eyeContour: List<com.clarityboost.app.ai.landmarks.LandmarkPoint3D>,
         irisPoints: List<com.clarityboost.app.ai.landmarks.LandmarkPoint3D>
     ) {
-        val eyeMask = landmarkProvider.createPolygonMask(width, height, eyeContour, featherPx = 3)
-        val irisMask = landmarkProvider.createIrisMask(width, height, irisPoints, featherPx = 2)
+        val allocatedMats = mutableListOf<Mat>()
+        fun Mat.track(): Mat = apply { allocatedMats.add(this) }
+
+        val eyeMask = landmarkProvider.createPolygonMask(width, height, eyeContour, featherPx = 3).track()
+        val irisMask = landmarkProvider.createIrisMask(width, height, irisPoints, featherPx = 2).track()
 
         try {
             // Sclera mask = Eye contour minus iris
-            val scleraMask = Mat()
+            val scleraMask = Mat().track()
             Core.subtract(eyeMask, irisMask, scleraMask)
 
             // Convert image to LAB for physiological color/luminance adjustments
-            val rgbMat = Mat()
+            val rgbMat = Mat().track()
             Imgproc.cvtColor(imageMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
-            val labMat = Mat()
+            val labMat = Mat().track()
             Imgproc.cvtColor(rgbMat, labMat, Imgproc.COLOR_RGB2Lab)
 
             val labPlanes = ArrayList<Mat>(3)
             Core.split(labMat, labPlanes)
+            labPlanes.forEach { it.track() }
             val lChannel = labPlanes[0]
             val aChannel = labPlanes[1]
             val bChannel = labPlanes[2]
 
             // 1. Sclera Correction: Gently lift luminance and neutralize scleral redness
             // Sclera mask normalized [0.0..1.0]
-            val scleraFloat = Mat()
+            val scleraFloat = Mat().track()
             scleraMask.convertTo(scleraFloat, CvType.CV_32F, 1.0 / 255.0)
 
             // Lift L channel slightly (max +6%)
-            val lFloat = Mat()
+            val lFloat = Mat().track()
             lChannel.convertTo(lFloat, CvType.CV_32F)
-            val lBoosted = Mat()
+            val lBoosted = Mat().track()
             Core.multiply(scleraFloat, Scalar(12.0), lBoosted)
             Core.add(lFloat, lBoosted, lFloat)
 
             // 2. Iris Micro-Contrast: Apply high-frequency unsharp mask to iris
-            val irisFloat = Mat()
+            val irisFloat = Mat().track()
             irisMask.convertTo(irisFloat, CvType.CV_32F, 1.0 / 255.0)
 
-            val irisBlurred = Mat()
+            val irisBlurred = Mat().track()
             Imgproc.GaussianBlur(lFloat, irisBlurred, Size(5.0, 5.0), 1.2)
-            val highPass = Mat()
+            val highPass = Mat().track()
             Core.subtract(lFloat, irisBlurred, highPass)
             // Accentuate limbal ring and catchlights by 25%
             Core.multiply(highPass, Scalar(0.25), highPass)
-            val irisHighPassWeighted = Mat()
+            val irisHighPassWeighted = Mat().track()
             Core.multiply(highPass, irisFloat, irisHighPassWeighted)
             Core.add(lFloat, irisHighPassWeighted, lFloat)
 
@@ -147,59 +151,39 @@ class EyeIrisRefinementStageHandler @Inject constructor(
             Imgproc.cvtColor(labMat, rgbMat, Imgproc.COLOR_Lab2RGB)
 
             // Feathered blend back into imageMat using eyeMask
-            val eyeMaskFloat = Mat()
+            val eyeMaskFloat = Mat().track()
             eyeMask.convertTo(eyeMaskFloat, CvType.CV_32F, 1.0 / 255.0)
 
-            val originalRgb = Mat()
+            val originalRgb = Mat().track()
             Imgproc.cvtColor(imageMat, originalRgb, Imgproc.COLOR_RGBA2RGB)
 
-            val blendedRgb = Mat()
-            val origFloat = Mat()
-            val enhancedFloat = Mat()
+            val blendedRgb = Mat().track()
+            val origFloat = Mat().track()
+            val enhancedFloat = Mat().track()
             originalRgb.convertTo(origFloat, CvType.CV_32FC3)
             rgbMat.convertTo(enhancedFloat, CvType.CV_32FC3)
 
             // Linear blend: out = orig * (1 - mask) + enhanced * mask
-            val mask3C = Mat()
+            val mask3C = Mat().track()
             val maskPlanes = listOf(eyeMaskFloat, eyeMaskFloat, eyeMaskFloat)
             Core.merge(maskPlanes, mask3C)
 
-            val invMask3C = Mat()
-            Core.subtract(Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)), mask3C, invMask3C)
+            val invMask3C = Mat().track()
+            val whiteMat = Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)).track()
+            Core.subtract(whiteMat, mask3C, invMask3C)
 
-            val term1 = Mat()
-            val term2 = Mat()
+            val term1 = Mat().track()
+            val term2 = Mat().track()
             Core.multiply(origFloat, invMask3C, term1)
             Core.multiply(enhancedFloat, mask3C, term2)
             Core.add(term1, term2, blendedRgb)
 
             blendedRgb.convertTo(rgbMat, CvType.CV_8UC3)
             Imgproc.cvtColor(rgbMat, imageMat, Imgproc.COLOR_RGB2RGBA)
-
-            // Clean up temporary Mats
-            scleraMask.release()
-            rgbMat.release()
-            labMat.release()
-            scleraFloat.release()
-            lFloat.release()
-            lBoosted.release()
-            irisFloat.release()
-            irisBlurred.release()
-            highPass.release()
-            irisHighPassWeighted.release()
-            eyeMaskFloat.release()
-            originalRgb.release()
-            blendedRgb.release()
-            origFloat.release()
-            enhancedFloat.release()
-            mask3C.release()
-            invMask3C.release()
-            term1.release()
-            term2.release()
-            labPlanes.forEach { it.release() }
         } finally {
-            eyeMask.release()
-            irisMask.release()
+            allocatedMats.forEach { mat ->
+                try { mat.release() } catch (ignored: Throwable) {}
+            }
         }
     }
 }

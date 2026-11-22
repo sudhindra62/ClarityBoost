@@ -4,7 +4,6 @@ import android.net.Uri
 import com.clarityboost.app.domain.repository.ImageEnhancementRepository
 import com.clarityboost.app.data.enhancement.LocalImageEnhancer
 import com.clarityboost.app.domain.model.EnhancementType
-import com.clarityboost.app.data.storage.FileStorageManager
 import com.clarityboost.app.utils.MediaStoreSaver
 import com.clarityboost.app.utils.NetworkResult
 import java.util.UUID
@@ -12,7 +11,6 @@ import javax.inject.Inject
 
 class ImageEnhancementRepositoryImpl @Inject constructor(
     private val localImageEnhancer: LocalImageEnhancer,
-    private val fileStorageManager: FileStorageManager,
     private val mediaStoreSaver: MediaStoreSaver
 ) : ImageEnhancementRepository {
     

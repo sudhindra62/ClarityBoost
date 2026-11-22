@@ -29,8 +29,12 @@ import javax.inject.Singleton
  */
 @Singleton
 class FaceMeshLandmarkProvider @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val modelPackManager: com.clarityboost.app.ai.ModelPackManager? = null
 ) {
+    // Secondary constructor for testing or manual instantiation
+    constructor(context: Context) : this(context, null)
+
     private val tag = "ClarityBoostFaceMesh"
     private var faceLandmarker: FaceLandmarker? = null
     private var isInitialized = false
@@ -85,10 +89,19 @@ class FaceMeshLandmarkProvider @Inject constructor(
     }
 
     private fun resolveModelFile(): File? {
+        // 1. Check ModelPackManager resolved model if available
+        modelPackManager?.let { mpm ->
+            val state = mpm.getModelState("face_landmarker")
+            if (state is com.clarityboost.app.ai.ModelPackManager.ModelState.Ready && state.primaryFile.exists()) {
+                return state.primaryFile
+            }
+        }
+
+        // 2. Check internal storage cache directory
         val cacheModel = File(context.filesDir, "models/face_landmarker.task")
         if (cacheModel.exists()) return cacheModel
 
-        // Check assets directory
+        // 3. Check assets directory
         try {
             context.assets.open(MODEL_ASSET_PATH).use { input ->
                 val targetDir = File(context.filesDir, "models")
@@ -100,13 +113,15 @@ class FaceMeshLandmarkProvider @Inject constructor(
                 return outFile
             }
         } catch (e: Exception) {
-            // Asset not found in unbundled package; fallback will activate
+            // Asset not found in unbundled package; downstream stages will safely skip
             return null
         }
     }
 
     /**
      * Extracts dense 478 3D landmarks for all visible faces in the input [bitmap].
+     * Returns an empty list if face detection fails or no faces are present,
+     * ensuring downstream refinement stages safely skip without corrupting non-face pixels.
      */
     fun detectFaces(bitmap: Bitmap): List<FaceMeshResult> {
         if (!isInitialized && !initAttempted) {
@@ -133,19 +148,21 @@ class FaceMeshLandmarkProvider @Inject constructor(
                     }
                 }
             } catch (t: Throwable) {
-                Log.w(tag, "MediaPipe inference failed: ${t.message}. Falling back to geometric estimation.")
+                Log.w(tag, "MediaPipe inference failed: ${t.message}. Safely returning empty face list.")
             }
         }
 
-        // Geometric fallback for headless testing or initial startup
-        return synthesizeFallbackMesh(bitmap.width, bitmap.height)
+        // Production invariant: return emptyList() when detection fails or no faces found.
+        // Downstream stages (eyes, teeth, relight) check isEmpty() and bypass without modifying the image.
+        return emptyList()
     }
 
     /**
      * Generates an evidence-anchored synthetic 478-point landmark mesh centered on typical
-     * portrait coordinates. Guarantees valid polygon topologies for tests and fallback pipelines.
+     * portrait coordinates. Guarantees valid polygon topologies for unit tests and fallback verification.
      */
-    fun synthesizeFallbackMesh(width: Int, height: Int): List<FaceMeshResult> {
+    @androidx.annotation.VisibleForTesting
+    fun synthesizeFallbackMeshForTesting(width: Int = 512, height: Int = 512): List<FaceMeshResult> {
         val points = ArrayList<LandmarkPoint3D>(478)
         val cx = 0.5f
         val cy = 0.45f
@@ -187,6 +204,13 @@ class FaceMeshLandmarkProvider @Inject constructor(
 
         return listOf(FaceMeshResult(landmarks = points, confidence = 0.80f))
     }
+
+    /**
+     * Backward-compatible alias for unit test harnesses.
+     */
+    @Deprecated("Use synthesizeFallbackMeshForTesting instead", ReplaceWith("synthesizeFallbackMeshForTesting(width, height)"))
+    fun synthesizeFallbackMesh(width: Int = 512, height: Int = 512): List<FaceMeshResult> =
+        synthesizeFallbackMeshForTesting(width, height)
 
     /**
      * Creates an 8-bit single channel (CV_8UC1) feathered binary/alpha mask for a polygonal point set.

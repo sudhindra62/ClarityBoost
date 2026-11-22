@@ -83,62 +83,66 @@ class TeethRefinementStageHandler @Inject constructor(
         height: Int,
         innerLipContour: List<LandmarkPoint3D>
     ) {
-        val mouthMask = landmarkProvider.createPolygonMask(width, height, innerLipContour, featherPx = 2)
+        val allocatedMats = mutableListOf<Mat>()
+        fun Mat.track(): Mat = apply { allocatedMats.add(this) }
+
+        val mouthMask = landmarkProvider.createPolygonMask(width, height, innerLipContour, featherPx = 2).track()
 
         try {
-            val rgbMat = Mat()
+            val rgbMat = Mat().track()
             Imgproc.cvtColor(imageMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
-            val labMat = Mat()
+            val labMat = Mat().track()
             Imgproc.cvtColor(rgbMat, labMat, Imgproc.COLOR_RGB2Lab)
 
             val planes = ArrayList<Mat>(3)
             Core.split(labMat, planes)
+            planes.forEach { it.track() }
             val lChannel = planes[0] // 0..255 (OpenCV scale: L*255/100)
             val aChannel = planes[1] // Green..Red (128 is neutral, >128 is red/pink)
             val bChannel = planes[2] // Blue..Yellow (128 is neutral, >128 is yellow)
 
             // Dental Enamel Chroma Segmentation:
             // High Lightness (L >= 105), neutral-to-low red (a in [115..142]), neutral-to-yellow (b in [122..170])
-            val enamelMask = Mat()
+            val enamelMask = Mat().track()
             val lowerEnamel = Scalar(105.0, 115.0, 122.0)
             val upperEnamel = Scalar(255.0, 142.0, 170.0)
             Core.inRange(labMat, lowerEnamel, upperEnamel, enamelMask)
 
             // Intersect with anatomical inner-lip boundary
-            val finalTeethMask = Mat()
+            val finalTeethMask = Mat().track()
             Core.bitwise_and(mouthMask, enamelMask, finalTeethMask)
 
             // Feather teeth mask slightly to eliminate harsh color edges
-            val featheredTeeth = Mat()
+            val featheredTeeth = Mat().track()
             Imgproc.GaussianBlur(finalTeethMask, featheredTeeth, Size(5.0, 5.0), 1.0)
 
             // Convert feathered mask to float [0.0..1.0]
-            val maskFloat = Mat()
+            val maskFloat = Mat().track()
             featheredTeeth.convertTo(maskFloat, CvType.CV_32F, 1.0 / 255.0)
 
             // 1. Gentle Yellow Desaturation on B channel:
             // Neutral point in OpenCV 8-bit Lab is 128
-            val bFloat = Mat()
+            val bFloat = Mat().track()
             bChannel.convertTo(bFloat, CvType.CV_32F)
-            val bDiff = Mat()
+            val bDiff = Mat().track()
             Core.subtract(bFloat, Scalar(128.0), bDiff)
             // Reduce yellow offset by 30% strictly on enamel
-            val bAdjust = Mat()
+            val bAdjust = Mat().track()
             Core.multiply(bDiff, Scalar(0.30), bAdjust)
-            val bWeightedAdjust = Mat()
+            val bWeightedAdjust = Mat().track()
             Core.multiply(bAdjust, maskFloat, bWeightedAdjust)
             Core.subtract(bFloat, bWeightedAdjust, bFloat)
             bFloat.convertTo(bChannel, CvType.CV_8U)
 
             // 2. Conservative Lightness Boost on L channel:
             // Lift L by at most +6% without exceeding 245 (prevents blown-out chalky look)
-            val lFloat = Mat()
+            val lFloat = Mat().track()
             lChannel.convertTo(lFloat, CvType.CV_32F)
-            val lBoost = Mat()
+            val lBoost = Mat().track()
             Core.multiply(maskFloat, Scalar(14.0), lBoost)
             Core.add(lFloat, lBoost, lFloat)
             // Clamp to 245
-            val maxL = Mat(height, width, CvType.CV_32F, Scalar(245.0))
+            val maxL = Mat(height, width, CvType.CV_32F, Scalar(245.0)).track()
             Core.min(lFloat, maxL, lFloat)
             lFloat.convertTo(lChannel, CvType.CV_8U)
 
@@ -147,56 +151,35 @@ class TeethRefinementStageHandler @Inject constructor(
             Imgproc.cvtColor(labMat, rgbMat, Imgproc.COLOR_Lab2RGB)
 
             // Alpha composite back into imageMat using featheredTeeth
-            val mask3C = Mat()
+            val mask3C = Mat().track()
             val maskPlanes = listOf(maskFloat, maskFloat, maskFloat)
             Core.merge(maskPlanes, mask3C)
 
-            val invMask3C = Mat()
-            Core.subtract(Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)), mask3C, invMask3C)
+            val invMask3C = Mat().track()
+            val whiteMat = Mat(height, width, CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0)).track()
+            Core.subtract(whiteMat, mask3C, invMask3C)
 
-            val originalRgb = Mat()
+            val originalRgb = Mat().track()
             Imgproc.cvtColor(imageMat, originalRgb, Imgproc.COLOR_RGBA2RGB)
 
-            val origFloat = Mat()
-            val enhancedFloat = Mat()
-            val blendedRgb = Mat()
+            val origFloat = Mat().track()
+            val enhancedFloat = Mat().track()
+            val blendedRgb = Mat().track()
             originalRgb.convertTo(origFloat, CvType.CV_32FC3)
             rgbMat.convertTo(enhancedFloat, CvType.CV_32FC3)
 
-            val term1 = Mat()
-            val term2 = Mat()
+            val term1 = Mat().track()
+            val term2 = Mat().track()
             Core.multiply(origFloat, invMask3C, term1)
             Core.multiply(enhancedFloat, mask3C, term2)
             Core.add(term1, term2, blendedRgb)
 
             blendedRgb.convertTo(rgbMat, CvType.CV_8UC3)
             Imgproc.cvtColor(rgbMat, imageMat, Imgproc.COLOR_RGB2RGBA)
-
-            // Cleanup
-            rgbMat.release()
-            labMat.release()
-            enamelMask.release()
-            finalTeethMask.release()
-            featheredTeeth.release()
-            maskFloat.release()
-            bFloat.release()
-            bDiff.release()
-            bAdjust.release()
-            bWeightedAdjust.release()
-            lFloat.release()
-            lBoost.release()
-            maxL.release()
-            mask3C.release()
-            invMask3C.release()
-            originalRgb.release()
-            origFloat.release()
-            enhancedFloat.release()
-            blendedRgb.release()
-            term1.release()
-            term2.release()
-            planes.forEach { it.release() }
         } finally {
-            mouthMask.release()
+            allocatedMats.forEach { mat ->
+                try { mat.release() } catch (ignored: Throwable) {}
+            }
         }
     }
 }
