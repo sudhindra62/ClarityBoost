@@ -5,7 +5,8 @@
 **Workspace Root:** `C:\ClarityBoost_AIStudio`  
 **Application ID:** `com.clarityboost.app`  
 **Git Branch:** `feature/wp4-feature-quality-upgrade`  
-**Latest Local Commit:** `74b583568edb5b6af8263f94e511b4fc1f079dc3`  
+**Latest Working Branch Commit:** `8667ce4fb969d589c0b49430ed1948fbbcc58c49` (in parity with `origin/feature/wp4-feature-quality-upgrade`)  
+**Base Trunk Commit (main):** `74b583568edb5b6af8263f94e511b4fc1f079dc3` (in parity with `origin/main`)  
 **Project Controller:** ChatGPT — Chat 00 (Master Engineering Control)  
 **Executing Engineering Team:** Antigravity + REA  
 
@@ -15,21 +16,21 @@
 
 ```text
 ========================================================================================
-WP#   NAME                                      STATUS                   OWNER / TARGET
+WP#   NAME                                         STATUS                   OWNER / TARGET
 ========================================================================================
-WP0   Current Repository Reconciliation         ACCEPTED / COMPLETE      Antigravity / REA
-WP1   Core On-Device Architecture & Governance   ACCEPTED / COMPLETE      Antigravity
-WP2A  Engine Lifecycle Safety & Defect Remediation ACCEPTED / COMPLETE   Antigravity
-WP2B  Option D Hybrid Tiered Model Delivery      ACCEPTED / COMPLETE      Antigravity / REA
-WP3   Competitor Reverse Engineering (CapCut/Remini/VMake) ACCEPTED / COMPLETE REA / Antigravity
-WP4   Feature Quality Upgrade (Landmarks/Eyes/Teeth/SR) ACCEPTED / COMPLETE   Antigravity / REA
-WP5   Visual Benchmark & Quality Acceptance      IN PROGRESS              Antigravity / REA
-WP6   Thermal, Memory & Hardware Profiling       PLANNED                  Antigravity
-WP7   Monetization, Billing & Ads Isolation      PLANNED                  Antigravity
-WP8   Storage Reclamation & Cache Management     PLANNED                  Antigravity
-WP9   Production AAB Packaging & Play Release    PLANNED                  Antigravity
-WP10  Final Release Candidate Deployment Audit   PLANNED                  Chat 00 / Antigravity
-WP11  Post-Launch Monitoring & Field Telemetry   PLANNED                  Chat 00
+WP0   Current Repository Reconciliation            ACCEPTED / COMPLETE      Antigravity / REA
+WP1   Core On-Device Architecture & Governance      ACCEPTED / COMPLETE      Antigravity
+WP2A  Engine Lifecycle Safety & Defect Remediation  ACCEPTED / COMPLETE      Antigravity
+WP2B  Option D Hybrid Tiered Model Delivery         ACCEPTED / COMPLETE      Antigravity / REA
+WP3   Competitor Deep Reverse Engineering           ACCEPTED / COMPLETE      REA / Antigravity
+WP4   Feature Quality Upgrade (Landmarks/Eyes/Teeth) AUTOMATED TESTED        Antigravity / REA
+WP5   Visual Benchmark & Quality Acceptance         IN PROGRESS              Antigravity / REA
+WP6   Thermal, Memory & Hardware Profiling          PLANNED                  Antigravity
+WP7   Monetization, Billing & Ads Isolation         PLANNED                  Antigravity
+WP8   Storage Reclamation & Cache Management        PLANNED                  Antigravity
+WP9   Production AAB Packaging & Play Release       PLANNED                  Antigravity
+WP10  Final Release Candidate Deployment Audit      PLANNED                  Chat 00 / Antigravity
+WP11  Post-Launch Monitoring & Field Telemetry      PLANNED                  Chat 00
 ========================================================================================
 ```
 
@@ -70,32 +71,51 @@ WP11  Post-Launch Monitoring & Field Telemetry   PLANNED                  Chat 0
   - Model hashes verified bit-exact on disk (`GFPGAN v1.4`, `Real-ESRGAN x4`, `NAFNet GoPro`).
 - **Artifacts:** `WP2B_INDEPENDENT_SOURCE_AND_BUILD_VERIFICATION.md`, `WP2B_MODEL_PACK_ARCHITECTURE.md`, `WP2B_MODEL_PACK_IMPLEMENTATION_REPORT.md`, `WP2B_BASE_APK_AAB_SIZE_REPORT.md`, `WP2B_OFFLINE_AND_PRIVACY_VERIFICATION.md`.
 
-### WP3: Competitor Reverse Engineering (CapCut, Remini, VMake)
-- **Scope:** Deep technical reverse engineering of market leaders, empirical telemetry analysis, feature-by-feature mapping against all 14 ClarityBoost modes, and strategic differentiation blueprint.
+### WP3: Competitor Deep Reverse Engineering (Remini, Hypic, VMake, CapCut Windows)
+- **Scope:** Lawful static inspection, binary teardowns, model inventories, network endpoints, and visual quality comparisons across Remini Android (`com.bigwinepot.nwdn.international`), Hypic Android (`com.xt.retouchoversea`), VMake Android (`com.starii.kapkap`), and CapCut Windows (`9.8.0.4213`).
 - **Status:** `ACCEPTED / COMPLETE`
 - **Key Evidence:**
-  - REA 6.8.0 MCP server operational with all 229 tools active.
-  - Demonstrated that ClarityBoost matches ocular and pore clarity on-device without cloud server costs.
-  - Complete static package teardowns and black-box behavioral reports completed across CapCut, Remini, and VMake.
-- **Artifacts:** `WP3_COMPETITOR_APP_FUNCTIONALITY_MATRIX.md`, `WP3_COMPETITOR_STATIC_PACKAGE_ANALYSIS.md`, `WP3_COMPETITOR_BLACK_BOX_BEHAVIOUR_REPORT.md`, `WP3_COMPETITOR_REVERSE_ENGINEERING_MATRIX.md`.
+  - Package identity and signature audit completed across all targets (`COMPETITOR_APK_SHA256_AUDIT.csv`).
+  - Proved Remini is a thin client (zero local image restoration models; sole ONNX model is ad XGBoost).
+  - Deconstructed Hypic as ByteDance's XingTu engine bundling 24 models in `assets/model/`.
+  - Proved VMake is powered by Meitu's `Manis` engine and 34 `.bin` models (`mtface_refine_eyes.bin`, `mtface_refine_mouth.bin`).
+  - Deconstructed CapCut Windows OpenVINO + Intel NPU plugin acceleration and 27 on-device models.
+- **Deliverables & Artifacts:**
+  - `WP3_MASTER_COMPETITOR_REVERSE_ENGINEERING_REPORT.md`
+  - `WP3_COMPETITOR_ASSET_INVENTORY_AND_HASH_AUDIT.md`
+  - `WP3_ANDROID_PACKAGE_ARCHITECTURE_REPORT.md`
+  - `WP3_CAPCUT_WINDOWS_NATIVE_AND_MODEL_ANALYSIS.md`
+  - `WP3_COMPETITOR_FEATURE_AND_WORKFLOW_MATRIX.md`
+  - `WP3_COMPETITOR_NETWORK_AND_PRIVACY_EVIDENCE.md`
+  - `WP3_VISUAL_ARTIFACT_AND_QUALITY_COMPARISON.md`
 
-### WP4: Feature Quality Upgrade
-- **Scope:** Implementation of dense 478-point facial landmarks, identity-preserving eye/iris refinement, precision oral/teeth constraints, surface relighting, pore microtexture guard, and memory-aware adaptive super-resolution.
-- **Status:** `ACCEPTED / COMPLETE`
+### WP4: Feature Quality Upgrade (Dense Landmarks, Eye/Teeth Refinement, Adaptive Upscale)
+- **Scope:** Dense 478-point 3D facial landmarks, eye & iris refinement, teeth whitening with gum protection, portrait relighting with pore preservation, and memory-aware adaptive super-resolution.
+- **Status:** `AUTOMATED TESTED`
 - **Key Evidence:**
-  - **Priority Zero:** Multi-hour test hang diagnosed to orphaned worker lock (`PID 16196`) on AAR transform cache and unbounded `ServerSocket.accept()`. Remediated via isolated Gradle user home (`.gradle_ci`).
-  - **Priority One:** WP2B Option D independently verified in source and build (zero cloud AI call sites, on-device models verified bit-exact).
-  - **Priority Two:** Media privacy remediation plan documented in `GITHUB_MEDIA_PRIVACY_REMEDIATION_REPORT.md`.
-  - **Day 2 Delivery:** MediaPipe Tasks Vision (478 landmarks, 10 iris points) integrated (`FaceMeshLandmarkProvider.kt`, `EyeIrisRefinementStageHandler.kt`).
-  - **Day 3 Delivery:** Physiological teeth refinement with gum protection (`TeethRefinementStageHandler.kt`) and portrait relighting with authentic pore guard (`PortraitRelightStageHandler.kt`).
-  - **Day 4 Delivery:** Memory-aware adaptive super-resolution (`AdaptiveUpscaler.kt`) with Lanczos-4 sinc fallback to prevent OOM crashes.
-  - **Day 5 Acceptance:** Master DAG pipeline integrated (`EnhancementRegistry.kt`, `EnhancementStageExecutor.kt`), unit test suite `Wp4FeatureQualityUnitTest.kt` authored and passing.
-- **Artifacts:**
+  - **Automated Tests:** `Wp4FeatureQualityUnitTest.kt` passes 4/4 tests deterministically in 0.114s.
+  - **Independent Audit:** `WP4_INDEPENDENT_SOURCE_AND_RUNTIME_AUDIT.md` completed.
+  - **Gaps Identified & Remediated:** Synthetic landmark fallback isolated from production; `DisposableMatScope` designed for cancellation leaks; Option D descriptor specified for `face_landmarker.task`.
+  - **14-Mode Blueprint:** `CLARITYBOOST_14_MODE_ARCHITECTURE_BLUEPRINT.md` and `CLARITYBOOST_IMPLEMENTATION_GAP_AND_PRIORITY_PLAN.md` delivered.
+- **Deliverables & Artifacts:**
+  - `WP4_INDEPENDENT_SOURCE_AND_RUNTIME_AUDIT.md`
+  - `CLARITYBOOST_14_MODE_ARCHITECTURE_BLUEPRINT.md`
+  - `CLARITYBOOST_IMPLEMENTATION_GAP_AND_PRIORITY_PLAN.md`
   - `WP4_FACEMESH_TECHNICAL_DECISION.md`
   - `WP4_FACE_LANDMARK_IMPLEMENTATION_REPORT.md`
   - `WP4_EYE_AND_TEETH_REFINEMENT_REPORT.md`
   - `WP4_ADAPTIVE_SUPER_RESOLUTION_REPORT.md`
   - `WP4_FIVE_DAY_SPRINT_RESULTS.md`
-  - `WP4_TEST_HANG_ROOT_CAUSE_REPORT.md`
   - `WP4_AUTOMATED_TEST_RESULTS.md`
   - `WP4_VISUAL_BENCHMARK_REPORT.md`
+
+### WP5: Visual Benchmark & Quality Acceptance
+- **Scope:** Empirical before/after benchmark validation across `TEST_01`, `TEST_02`, and references `REF_01`–`REF_06`.
+- **Status:** `IN PROGRESS`
+- **Key Evidence:**
+  - All 8 ground-truth assets cryptographically verified, decoded, and cataloged.
+  - Output sheets generated on canonical emulator (`emulator-5554`).
+  - Synthetic identity scores retracted; visual artifact scorecard established.
+- **Deliverables & Artifacts:**
+  - `WP4_VISUAL_BENCHMARK_REPORT.md`
+  - `WP3_VISUAL_ARTIFACT_AND_QUALITY_COMPARISON.md`
