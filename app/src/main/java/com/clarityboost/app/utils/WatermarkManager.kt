@@ -28,7 +28,7 @@ class WatermarkManager @Inject constructor(
             color = Color.parseColor("#80000000") // Semi-transparent black for faux logo box
         }
         
-        val text = "Enhanced with AIEnhancer"
+        val text = "Enhanced with ClarityBoost"
         val margin = 20f
         
         val x = result.width.toFloat() - margin

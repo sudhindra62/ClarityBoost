@@ -69,9 +69,9 @@ class DownloadManager @Inject constructor(
             if (fileResult.isSuccess) {
                 val localFile = fileResult.getOrNull()!!
                 val resultUri = if (isVideo) {
-                    mediaStoreSaver.saveVideoToGallery(localFile, "AIEnhancer_${System.currentTimeMillis()}.$ext")
+                    mediaStoreSaver.saveVideoToGallery(localFile, "ClarityBoost_${System.currentTimeMillis()}.$ext")
                 } else {
-                    mediaStoreSaver.saveImageToGallery(localFile, "AIEnhancer_${System.currentTimeMillis()}.$ext")
+                    mediaStoreSaver.saveImageToGallery(localFile, "ClarityBoost_${System.currentTimeMillis()}.$ext")
                 }
                 
                 if (resultUri.isSuccess) {

@@ -42,8 +42,10 @@ android {
     }
 
     androidResources {
-        // Crucial: Ensures your ONNX, data, tflite, and MediaPipe task files are not compressed, preventing runtime crashes.
+        // Uncompressed extensions for mmap/direct loading
         noCompress += listOf("part", "onnx", "tflite", "data", "task")
+        // Exclude heavy dynamic model packs (340 MB GFPGAN data, 67 MB Real-ESRGAN data, 70 MB NAFNet) and test PNGs from base APK packaging
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:*.data:nafnet_gopro_width32.onnx:clarityboost_production_gfpgan.png"
     }
 
     buildFeatures {

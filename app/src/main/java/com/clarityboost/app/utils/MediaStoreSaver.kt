@@ -84,10 +84,10 @@ class MediaStoreSaver @Inject constructor(
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AIEnhancer")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ClarityBoost")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 } else {
-                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "AIEnhancer")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "ClarityBoost")
                     if (!dir.exists()) dir.mkdirs()
                     put(MediaStore.MediaColumns.DATA, File(dir, displayName).absolutePath)
                 }
@@ -134,10 +134,10 @@ class MediaStoreSaver @Inject constructor(
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/AIEnhancer")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/ClarityBoost")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 } else {
-                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "AIEnhancer")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "ClarityBoost")
                     if (!dir.exists()) dir.mkdirs()
                     put(MediaStore.MediaColumns.DATA, File(dir, displayName).absolutePath)
                 }
