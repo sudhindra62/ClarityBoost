@@ -75,19 +75,22 @@ WP11  Post-Launch Monitoring & Field Telemetry      PLANNED                  Cha
 - **Scope:** Lawful static inspection, binary teardowns, model inventories, network endpoints, and visual quality comparisons across Remini Android (`com.bigwinepot.nwdn.international`), Hypic Android (`com.xt.retouchoversea`), VMake Android (`com.starii.kapkap`), and CapCut Windows (`9.8.0.4213`).
 - **Status:** `ACCEPTED / COMPLETE`
 - **Key Evidence:**
-  - Package identity and signature audit completed across all targets (`COMPETITOR_APK_SHA256_AUDIT.csv`).
-  - Proved Remini is a thin client (zero local image restoration models; sole ONNX model is ad XGBoost).
-  - Deconstructed Hypic as ByteDance's XingTu engine bundling 24 models in `assets/model/`.
+  - Audited toolchain `tools/wp3_deep_competitor_analysis.py` (v2.0.0-audited) executed cleanly, parsing binary AXML, APK Signing Block v2/v3 certificates, and recursive splits.
+  - Proved Remini is a pure cloud client (zero local image restoration models; sole ONNX model is ad XGBoost).
+  - Deconstructed Hypic as ByteDance's XingTu engine bundling 27 models in `assets/model/` with ByteNN inference runtime.
   - Proved VMake is powered by Meitu's `Manis` engine and 34 `.bin` models (`mtface_refine_eyes.bin`, `mtface_refine_mouth.bin`).
-  - Deconstructed CapCut Windows OpenVINO + Intel NPU plugin acceleration and 27 on-device models.
-- **Deliverables & Artifacts:**
-  - `WP3_MASTER_COMPETITOR_REVERSE_ENGINEERING_REPORT.md`
-  - `WP3_COMPETITOR_ASSET_INVENTORY_AND_HASH_AUDIT.md`
-  - `WP3_ANDROID_PACKAGE_ARCHITECTURE_REPORT.md`
-  - `WP3_CAPCUT_WINDOWS_NATIVE_AND_MODEL_ANALYSIS.md`
-  - `WP3_COMPETITOR_FEATURE_AND_WORKFLOW_MATRIX.md`
-  - `WP3_COMPETITOR_NETWORK_AND_PRIVACY_EVIDENCE.md`
-  - `WP3_VISUAL_ARTIFACT_AND_QUALITY_COMPARISON.md`
+  - Deconstructed CapCut Windows OpenVINO + Intel NPU plugin acceleration (`openvino_intel_npu_plugin.dll`) and 88 candidate model assets across 346 DLLs.
+  - Complete Free vs. Premium entitlement and cloud paywall matrix constructed across all four competitors.
+- **Section 18 Deliverables & Artifacts:**
+  - `03_COMPETITOR_REVERSE_ENGINEERING_AND_FEATURE_PARITY_BLUEPRINT.md`
+  - `03A_FOUR_COMPETITOR_ASSET_AND_BINARY_INVENTORY.md`
+  - `03B_FREE_PREMIUM_FEATURE_AND_ENTITLEMENT_MATRIX.md`
+  - `03C_COMPETITOR_PROCESSING_AND_RUNTIME_EVIDENCE.md`
+  - `03D_CLARITYBOOST_FEATURE_MAPPING_AND_IMPLEMENTATION_SPECIFICATION.md`
+  - `03E_WP3_EVIDENCE_INDEX.md`
+  - `tools/wp3_deep_competitor_analysis.py`
+  - Structured data: `competitors/wp3_complete_competitor_audit.json`, `competitors/wp3_apk_splits_inventory.csv`, `competitors/wp3_native_libraries_inventory.csv`, `competitors/wp3_models_inventory.csv`
+  - Supporting reports: `WP3_MASTER_COMPETITOR_REVERSE_ENGINEERING_REPORT.md`, `WP3_COMPETITOR_ASSET_INVENTORY_AND_HASH_AUDIT.md`, `WP3_ANDROID_PACKAGE_ARCHITECTURE_REPORT.md`, `WP3_CAPCUT_WINDOWS_NATIVE_AND_MODEL_ANALYSIS.md`, `WP3_COMPETITOR_FEATURE_AND_WORKFLOW_MATRIX.md`, `WP3_COMPETITOR_NETWORK_AND_PRIVACY_EVIDENCE.md`, `WP3_VISUAL_ARTIFACT_AND_QUALITY_COMPARISON.md`
 
 ### WP4: Feature Quality Upgrade (Dense Landmarks, Eye/Teeth Refinement, Adaptive Upscale)
 - **Scope:** Dense 478-point 3D facial landmarks, eye & iris refinement, teeth whitening with gum protection, portrait relighting with pore preservation, and memory-aware adaptive super-resolution.
