@@ -39,6 +39,14 @@ class AdaptiveUpscaler @Inject constructor(
         LANCZOS4_4X
     }
 
+    data class UpscaleResult(
+        val bitmap: Bitmap,
+        val strategy: UpscaleStrategy,
+        val actualEngine: String,
+        val isFallback: Boolean,
+        val fallbackReason: String? = null
+    )
+
     /**
      * Determines optimal upscaling strategy based on input dimensions and available runtime RAM.
      */
@@ -64,11 +72,11 @@ class AdaptiveUpscaler @Inject constructor(
         return UpscaleStrategy.REAL_ESRGAN_4X
     }
 
-    suspend fun upscaleAdaptive(
+    suspend fun upscaleAdaptiveWithDetails(
         bitmap: Bitmap,
-        isCancelled: () -> Boolean,
-        onProgress: (fraction: Float, message: String) -> Unit
-    ): Bitmap {
+        isCancelled: () -> Boolean = { false },
+        onProgress: (fraction: Float, message: String) -> Unit = { _, _ -> }
+    ): UpscaleResult {
         val strategy = selectStrategy(bitmap.width, bitmap.height)
 
         return when (strategy) {
@@ -84,22 +92,65 @@ class AdaptiveUpscaler @Inject constructor(
                         val frac = currentTile.toFloat() / maxOf(totalTiles, 1).toFloat()
                         onProgress(frac, "Real-ESRGAN neural upscaling tile $currentTile/$totalTiles...")
                     }
-                    result ?: fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                    if (result != null) {
+                        UpscaleResult(
+                            bitmap = result,
+                            strategy = strategy,
+                            actualEngine = "Real-ESRGAN x4 (ONNX Runtime NPU/GPU)",
+                            isFallback = false
+                        )
+                    } else {
+                        val fbBitmap = fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                        UpscaleResult(
+                            bitmap = fbBitmap,
+                            strategy = strategy,
+                            actualEngine = "OpenCV Lanczos-4 Sinc Interpolation (4x)",
+                            isFallback = true,
+                            fallbackReason = "Real-ESRGAN returned null tile output"
+                        )
+                    }
                 } catch (t: Throwable) {
                     if (t is CancellationException) throw t
                     Log.w(tag, "Real-ESRGAN execution failed: ${t.message}. Falling back to high-fidelity Lanczos-4.")
-                    fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                    val fbBitmap = fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                    UpscaleResult(
+                        bitmap = fbBitmap,
+                        strategy = strategy,
+                        actualEngine = "OpenCV Lanczos-4 Sinc Interpolation (4x)",
+                        isFallback = true,
+                        fallbackReason = "Real-ESRGAN exception: ${t.message}"
+                    )
                 } finally {
                     ortUpscaler.release()
                 }
             }
             UpscaleStrategy.LANCZOS4_2X -> {
-                fallbackLanczos(bitmap, scale = 2, onProgress = onProgress)
+                val fbBitmap = fallbackLanczos(bitmap, scale = 2, onProgress = onProgress)
+                UpscaleResult(
+                    bitmap = fbBitmap,
+                    strategy = strategy,
+                    actualEngine = "OpenCV Lanczos-4 Sinc Interpolation (2x)",
+                    isFallback = false
+                )
             }
             UpscaleStrategy.LANCZOS4_4X -> {
-                fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                val fbBitmap = fallbackLanczos(bitmap, scale = 4, onProgress = onProgress)
+                UpscaleResult(
+                    bitmap = fbBitmap,
+                    strategy = strategy,
+                    actualEngine = "OpenCV Lanczos-4 Sinc Interpolation (4x)",
+                    isFallback = false
+                )
             }
         }
+    }
+
+    suspend fun upscaleAdaptive(
+        bitmap: Bitmap,
+        isCancelled: () -> Boolean,
+        onProgress: (fraction: Float, message: String) -> Unit
+    ): Bitmap {
+        return upscaleAdaptiveWithDetails(bitmap, isCancelled, onProgress).bitmap
     }
 
     /**

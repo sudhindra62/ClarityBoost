@@ -226,10 +226,12 @@ class FaceMeshLandmarkProvider @Inject constructor(
         points: List<LandmarkPoint3D>,
         featherPx: Int = 3
     ): Mat {
+        if (width <= 0 || height <= 0) return Mat()
         val mask = Mat.zeros(height, width, CvType.CV_8UC1)
-        if (points.size < 3) return mask
+        val validPoints = points.filter { !it.x.isNaN() && !it.x.isInfinite() && !it.y.isNaN() && !it.y.isInfinite() }
+        if (validPoints.size < 3) return mask
 
-        val cvPoints = points.map { pt ->
+        val cvPoints = validPoints.map { pt ->
             Point(
                 (pt.x * width).toDouble().coerceIn(0.0, (width - 1).toDouble()),
                 (pt.y * height).toDouble().coerceIn(0.0, (height - 1).toDouble())
@@ -261,19 +263,21 @@ class FaceMeshLandmarkProvider @Inject constructor(
         irisPoints: List<LandmarkPoint3D>,
         featherPx: Int = 2
     ): Mat {
+        if (width <= 0 || height <= 0) return Mat()
         val mask = Mat.zeros(height, width, CvType.CV_8UC1)
-        if (irisPoints.isEmpty()) return mask
+        val validIris = irisPoints.filter { !it.x.isNaN() && !it.x.isInfinite() && !it.y.isNaN() && !it.y.isInfinite() }
+        if (validIris.isEmpty()) return mask
 
-        val centerPt = irisPoints.first()
-        val cX = (centerPt.x * width).toDouble()
-        val cY = (centerPt.y * height).toDouble()
+        val centerPt = validIris.first()
+        val cX = (centerPt.x * width).toDouble().coerceIn(0.0, (width - 1).toDouble())
+        val cY = (centerPt.y * height).toDouble().coerceIn(0.0, (height - 1).toDouble())
 
         // Estimate radius from boundary points
         var maxDist = 4.0
-        for (i in 1 until irisPoints.size) {
-            val pt = irisPoints[i]
-            val px = (pt.x * width).toDouble()
-            val py = (pt.y * height).toDouble()
+        for (i in 1 until validIris.size) {
+            val pt = validIris[i]
+            val px = (pt.x * width).toDouble().coerceIn(0.0, (width - 1).toDouble())
+            val py = (pt.y * height).toDouble().coerceIn(0.0, (height - 1).toDouble())
             val dist = Math.hypot(px - cX, py - cY)
             if (dist > maxDist) maxDist = dist
         }

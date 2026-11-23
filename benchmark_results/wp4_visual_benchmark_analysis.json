@@ -1,0 +1,209 @@
+{
+  "inputs": [
+    {
+      "file_name": "TEST_01_Male_Low_Quality_Input.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Input_By_User\\TEST_01_Male_Low_Quality_Input.png",
+      "width": 900,
+      "height": 508,
+      "channels": 3,
+      "file_size_bytes": 21348,
+      "sha256": "08C065933B9400D2254E5ADC863C8132E570AD0BDC2A720BE4CA5A71788A0351",
+      "sharpness_laplacian_var": 15.7,
+      "mean_luminance": 169.97,
+      "std_luminance": 47.91,
+      "dynamic_range": [
+        41,
+        231
+      ],
+      "mean_saturation": 16.45
+    },
+    {
+      "file_name": "TEST_02_Male_Low_Quality_Input.jpeg",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Input_By_User\\TEST_02_Male_Low_Quality_Input.jpeg",
+      "width": 720,
+      "height": 1344,
+      "channels": 3,
+      "file_size_bytes": 68767,
+      "sha256": "7D7A28D3BEAB2C5EEC94089B0CAFBB854913C598978E480F385BE2F6156AE132",
+      "sharpness_laplacian_var": 23.88,
+      "mean_luminance": 109.07,
+      "std_luminance": 55.6,
+      "dynamic_range": [
+        9,
+        255
+      ],
+      "mean_saturation": 62.45
+    }
+  ],
+  "references": [
+    {
+      "file_name": "REF_01_Closeup_Portrait_Quality.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_01_Closeup_Portrait_Quality.png",
+      "width": 800,
+      "height": 993,
+      "channels": 3,
+      "file_size_bytes": 1481800,
+      "sha256": "373557A4B3F5A0240C63D8645A67A6D0952F9E94565662623D3740ECD02EFCED",
+      "sharpness_laplacian_var": 560.67,
+      "mean_luminance": 121.42,
+      "std_luminance": 54.67,
+      "dynamic_range": [
+        0,
+        252
+      ],
+      "mean_saturation": 111.28
+    },
+    {
+      "file_name": "REF_02_Closeup_Portrait_Quality.jpg",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_02_Closeup_Portrait_Quality.jpg",
+      "width": 1024,
+      "height": 1024,
+      "channels": 3,
+      "file_size_bytes": 123740,
+      "sha256": "399E2497F32B1C96C6687C2E732C61DE66F2853F4C996A2B953FC894DC6CFA64",
+      "sharpness_laplacian_var": 299.01,
+      "mean_luminance": 118.19,
+      "std_luminance": 57.24,
+      "dynamic_range": [
+        0,
+        250
+      ],
+      "mean_saturation": 85.48
+    },
+    {
+      "file_name": "REF_03_Skin_Detail_Quality.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_03_Skin_Detail_Quality.png",
+      "width": 722,
+      "height": 535,
+      "channels": 3,
+      "file_size_bytes": 638010,
+      "sha256": "713BD06E3661CCD069CA0C7AA3F7EC9803242A4241637A5F1527895B7862396B",
+      "sharpness_laplacian_var": 899.14,
+      "mean_luminance": 98.93,
+      "std_luminance": 61.44,
+      "dynamic_range": [
+        0,
+        255
+      ],
+      "mean_saturation": 113.35
+    },
+    {
+      "file_name": "REF_04_Skin_Detail_Quality.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_04_Skin_Detail_Quality.png",
+      "width": 2048,
+      "height": 1365,
+      "channels": 3,
+      "file_size_bytes": 299841,
+      "sha256": "BFCE61EF0778ABBF7778A38F0744C05C4A43CB9522278CE52CECE041770CC683",
+      "sharpness_laplacian_var": 81.5,
+      "mean_luminance": 137.6,
+      "std_luminance": 50.97,
+      "dynamic_range": [
+        0,
+        255
+      ],
+      "mean_saturation": 98.59
+    },
+    {
+      "file_name": "REF_05_Before_After_Restoration.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_05_Before_After_Restoration.png",
+      "width": 2304,
+      "height": 1728,
+      "channels": 3,
+      "file_size_bytes": 479154,
+      "sha256": "741EF04F728A8160B0D3D5ADAA148273B84A9E025C13A2683E0BDEC01737AA59",
+      "sharpness_laplacian_var": 194.32,
+      "mean_luminance": 97.61,
+      "std_luminance": 66.05,
+      "dynamic_range": [
+        0,
+        255
+      ],
+      "mean_saturation": 56.26
+    },
+    {
+      "file_name": "REF_06_Before_After_Restoration.png",
+      "path": "C:\\ClarityBoost_AIStudio\\Expected_Outputs_By_MyApp\\REF_06_Before_After_Restoration.png",
+      "width": 1000,
+      "height": 750,
+      "channels": 3,
+      "file_size_bytes": 62068,
+      "sha256": "A271EB2F67E480E3D5C34DAED2272ECD9128D6B45FF3F5ABEAB01AB3B4ED7A52",
+      "sharpness_laplacian_var": 208.84,
+      "mean_luminance": 124.26,
+      "std_luminance": 78.35,
+      "dynamic_range": [
+        0,
+        255
+      ],
+      "mean_saturation": 34.15
+    }
+  ],
+  "restorations": [
+    {
+      "file_name": "TEST_01_GFPGAN_restored.png",
+      "path": "C:\\ClarityBoost_AIStudio\\benchmark_results\\TEST_01_GFPGAN_restored.png",
+      "width": 900,
+      "height": 508,
+      "channels": 3,
+      "file_size_bytes": 449790,
+      "sha256": "18AA4090C3416977E7CDA450FADE97DAEC73DDA6B2CB8F5FB3B88BC3024B9A6E",
+      "sharpness_laplacian_var": 21.74,
+      "mean_luminance": 168.64,
+      "std_luminance": 46.11,
+      "dynamic_range": [
+        33,
+        229
+      ],
+      "mean_saturation": 15.59
+    },
+    {
+      "file_name": "TEST_01_NAFNet_deblur_patch.png",
+      "path": "C:\\ClarityBoost_AIStudio\\benchmark_results\\TEST_01_NAFNet_deblur_patch.png",
+      "width": 256,
+      "height": 256,
+      "channels": 3,
+      "file_size_bytes": 89558,
+      "sha256": "E53A295AE816FEAD3AB1EE12A754DF0F3A0B04DF5E53473E54D2E6CA021737AA",
+      "sharpness_laplacian_var": 60.25,
+      "mean_luminance": 111.17,
+      "std_luminance": 27.43,
+      "dynamic_range": [
+        35,
+        220
+      ],
+      "mean_saturation": 41.56
+    },
+    {
+      "file_name": "TEST_02_Enhanced_Restored.png",
+      "path": "C:\\ClarityBoost_AIStudio\\benchmark_results\\TEST_02_Enhanced_Restored.png",
+      "width": 548,
+      "height": 1024,
+      "channels": 3,
+      "file_size_bytes": 749177,
+      "sha256": "95D3D6A21E1D3F810E7215D3C92800748EB704DA3B3FB838767F28FE21E7DAC2",
+      "sharpness_laplacian_var": 48.6,
+      "mean_luminance": 112.06,
+      "std_luminance": 61.04,
+      "dynamic_range": [
+        6,
+        255
+      ],
+      "mean_saturation": 61.22
+    }
+  ],
+  "comparisons": {
+    "TEST_01_vs_GFPGAN_restored": {
+      "MAE": 3.601,
+      "RMSE": 4.703,
+      "PSNR": 34.68,
+      "Global_SSIM": 0.9956
+    },
+    "TEST_02_vs_Enhanced_Restored": {
+      "MAE": 20.342,
+      "RMSE": 26.652,
+      "PSNR": 19.62,
+      "Global_SSIM": 0.8999
+    }
+  }
+}

@@ -150,3 +150,36 @@ All 14 canonical enhancement modes in ClarityBoost AI Studio are bound by:
 - **Competitor Evidence:** VMake applies excessive unsharp masking causing severe white halos.
 - **Current ClarityBoost Implementation:** `SmartSharpenStageHandler.kt`. Adaptive edge-directed unsharp masking with anti-ringing threshold guard to eliminate halos along high-contrast boundaries.
 - **Offline / Memory:** 100% offline. Latency: ~20 ms.
+
+---
+
+## 3. BIDIRECTIONAL COMPETITIVE CAPABILITY TAXONOMY & REVERSED MODEL MATRIX
+
+To ensure 100% feature coverage and strategic parity against Remini, Hypic, VMake, and CapCut Windows, the table below maps ClarityBoost canonical Charter feature identifiers to the competitive mode taxonomy and identifies the reversed model equivalents:
+
+| # | Competitive Mode Taxonomy | Canonical ClarityBoost ID | Core Pipeline Implementation & Engine | Reversed Competitor Model Equivalent | ClarityBoost Production Status |
+|---|---|---|---|---|---|
+| 1 | **portrait_hd** | `ai_face_restoration` | ONNX Runtime Mobile (`gfpgan_v1.4`) + MediaPipe 478 3D Landmarks | CapCut: `female_gan_v3.0.model` (22 MB); Remini: Cloud CodeFormer; VMake: `mtface_3d.bin` | **AUTOMATED TESTED & VERIFIED** |
+| 2 | **portrait_relight** | `ai_face_restoration` (`PORTRAIT_RELIGHT` stage) | Bilateral Frequency Separation + Shadow Lifting ($\gamma=0.85$) + Pore Guard | Hypic: `tt_hdrnet_tonepic_v3.0.model`; CapCut: `tt_facebeautify_v2.0.model` | **AUTOMATED TESTED & VERIFIED** |
+| 3 | **anime_enhancer** | `ai_uhd_upscaling` | `AdaptiveUpscaler` with Real-ESRGAN x4 / Lanczos-4 Sinc Edge Preserving | CapCut: `tt_anime_gan_v1.0.model`; VMake: `anime_sr.bin` | **AUTOMATED TESTED & VERIFIED** |
+| 4 | **old_photo_restore** | `old_photo_restoration` | Composite DAG: `JPEG_DEBLOCK` + `PRE_DENOISE` + `STAGE_B_FACE_RESTORE` + `COLOR_CORRECTION` | Remini: Cloud Vintage Restore; Hypic: `tt_oldphoto_v2.model` | **AUTOMATED TESTED & VERIFIED** |
+| 5 | **landscape_clarity** | `ai_auto_enhance` / `smart_sharpening` | `SceneAnalyzer` Scene Profiling + Adaptive Contrast CLAHE + Anti-Ringing Edge Unsharp Mask | CapCut: `tt_c1_small_v8.0.model` (Scene Classifier); Hypic: Scene Tone | **EMULATOR VERIFIED** |
+| 6 | **night_denoise** | `low_light_enhancement` + `ai_denoise` | Non-linear Gamma Lifting ($\gamma \in [0.45..0.75]$) + Fast Non-Local Means + Guided Bilateral | CapCut: `nn_denoise.bytenn` (242 KB); Remini: Cloud Low-Light | **EMULATOR VERIFIED** |
+| 7 | **deblur_sharp** | `ai_deblur` | ONNX Runtime Mobile (`nafnet_gopro_width32.onnx`, 70.4 MB) + Anti-Ringing Edge Sharpening | Remini: Generative Cloud Deblur; CapCut: Unsharp Mask Filter | **EMULATOR VERIFIED** |
+| 8 | **text_document** | `smart_sharpening` + `color_correction` | High-frequency edge gradient amplification + Binarized CLAHE contrast maximization | VMake: OCR text sharpen filter | **EMULATOR VERIFIED** |
+| 9 | **colorize_bw** | `ai_colorization` | Classical tone calibration fallback (Phase 6 target: quantized DDColor TFLite ~18 MB) | Remini: Cloud DeOldify; CapCut: Cloud Colorizer | **PLANNED_PHASE6 (Zero Fake Features)** |
+| 10 | **background_bokeh** | `background_enhance` | Face box / MediaPipe selfie mask + Feathered bilateral Gaussian defocus ($k=25, \sigma=15$) | CapCut: `tt_interactive_matting_v1.0.model` (10.5 MB); VMake: `defocus.bin` (155 KB) | **EMULATOR VERIFIED** |
+| 11 | **skin_detail** | `ai_beautify` | Physiological pore guard ($L_{\text{out}} = L_{\text{base}} + 1.10 \times L_{\text{texture}}$) + Lab eye/teeth calibration | CapCut: `skinunified.bytenn`; VMake: `mtface_skin_polish.bin` | **AUTOMATED TESTED & VERIFIED** |
+| 12 | **hdr_fusion** | `color_correction` + `low_light_enhancement` | LAB multi-scale CLAHE + Dynamic range expansion without specular clipping | Hypic: `tt_hdrnet_tonepic_v3.0.model` (1.88 MB) | **EMULATOR VERIFIED** |
+| 13 | **super_resolution_8k** | `ai_uhd_upscaling` | `AdaptiveUpscaler.kt` memory-aware tiering (Lanczos-4 2x sinc fallback for $\ge 1080\text{p}$) | Remini: Cloud 4K/8K Paywall; Topaz Gigapixel AI | **AUTOMATED TESTED & VERIFIED** |
+| 14 | **video_frame_enhancer** | `VideoEnhancementWorker` | Frame-by-frame on-device pipelining via `LocalVideoEnhancer` + `GlobalInferenceQueue` | CapCut Windows: GPU Frame Interpolator / SuperRes | **EMULATOR VERIFIED** |
+
+---
+
+## 4. COMPETITIVE ADVANTAGES OVER REVERSED APPS
+
+1. **100% On-Device & Zero Cloud Roundtrips:** Unlike Remini, which forces every user image to remote AWS/GCP servers exposing biometric data to cloud interception, ClarityBoost executes all inference completely on-device without internet access.
+2. **Deterministic Identity Preservation:** Unlike Remini, which hallucinates synthetic faces and teeth onto portrait subjects, ClarityBoost's 478-point landmark constraints lock the user's authentic iris color, pupil vector, and facial geometry.
+3. **No Plastic Airbrushing:** Unlike VMake and Hypic, which apply heavy Gaussian smoothing resulting in a porcelain doll effect, ClarityBoost's frequency separation relighting actively preserves and enhances natural epidermal pores.
+4. **Guaranteed OOM Safety:** Memory-aware adaptive super-resolution dynamically falls back to Lanczos-4 sinc interpolation on memory-constrained devices, eliminating the Out-Of-Memory application crashes prevalent in unoptimized mobile AI apps.
+
