@@ -46,15 +46,14 @@ object EnhancementRegistry {
             featureId = "ai_auto_enhance",
             enhancementType = EnhancementType.AUTO,
             displayName = "AI Auto Enhance",
-            description = "Intelligently analyzes scene and builds dynamic multi-stage enhancement plan",
+            description = "Intelligently analyzes scene and restores natural clarity, high-frequency texture, and facial details while preserving exposure and authentic color",
             status = FeatureCapabilityStatus.AVAILABLE_NEURAL,
-            requiredModels = listOf(MODEL_REAL_ESRGAN, MODEL_GFPGAN),
+            requiredModels = listOf(MODEL_GFPGAN),
             defaultStages = listOf(
                 EnhancementStageId.SCENE_ANALYSIS,
-                EnhancementStageId.PRE_DENOISE,
-                EnhancementStageId.STAGE_A_UPSCALE,
                 EnhancementStageId.STAGE_B_FACE_RESTORE,
-                EnhancementStageId.COLOR_CORRECTION,
+                EnhancementStageId.NATURAL_CLARITY,
+                EnhancementStageId.SMART_SHARPEN,
                 EnhancementStageId.OUTPUT_ENCODE
             )
         ),
@@ -282,20 +281,9 @@ object EnhancementRegistry {
 
         when (featureId) {
             "ai_auto_enhance" -> {
-                rationaleBuilder.append("Auto Enhance Orchestration: ")
+                rationaleBuilder.append("Natural AI Clarity Orchestration: ")
                 if (analysis != null) {
-                    // Rule 1: Low-Light
-                    if (analysis.isLowLight || analysis.hasShadowClipping) {
-                        val stage = EnhancementStage(
-                            stageId = EnhancementStageId.LOW_LIGHT_ADJUST,
-                            dependencies = listOf(lastStageId)
-                        )
-                        stages.add(stage)
-                        lastStageId = stage.stageId
-                        rationaleBuilder.append("[Low-Light: brightness=${analysis.brightness} < 0.35] ")
-                    }
-
-                    // Rule 2: Noise / Compression (Use validated PRE_DENOISE, avoid prototype JPEG_DEBLOCK in auto mode)
+                    // Stage 1: Noise / Compression artifact suppression (gentle edge-preserving denoise)
                     if (analysis.hasCompressionArtifacts || analysis.isHighNoise) {
                         val stage = EnhancementStage(
                             stageId = EnhancementStageId.PRE_DENOISE,
@@ -306,20 +294,7 @@ object EnhancementRegistry {
                         rationaleBuilder.append("[Denoise: artifacts/noise detected (noiseLevel=${analysis.noiseLevel})] ")
                     }
 
-                    // Rule 3: Upscaling for smaller inputs
-                    val maxDim = maxOf(sourceWidth, sourceHeight)
-                    if (maxDim < 1080) {
-                        val stage = EnhancementStage(
-                            stageId = EnhancementStageId.STAGE_A_UPSCALE,
-                            requiredModels = listOf(MODEL_REAL_ESRGAN),
-                            dependencies = listOf(lastStageId)
-                        )
-                        stages.add(stage)
-                        lastStageId = stage.stageId
-                        rationaleBuilder.append("[UHD Upscale: dim=$maxDim < 1080p] ")
-                    }
-
-                    // Rule 4: Facial Restoration
+                    // Stage 2: Facial Restoration (GFPGAN on-device when faces are present, scale-adaptive fidelity)
                     if (analysis.faceCount > 0) {
                         val stage = EnhancementStage(
                             stageId = EnhancementStageId.STAGE_B_FACE_RESTORE,
@@ -331,45 +306,38 @@ object EnhancementRegistry {
                         rationaleBuilder.append("[Face Restore: ${analysis.faceCount} face(s) detected] ")
                     }
 
-                    // Rule 5: Color & Tone
-                    if (analysis.needsWhiteBalanceCorrection || analysis.hasWashedColors) {
-                        val stage = EnhancementStage(
-                            stageId = EnhancementStageId.COLOR_CORRECTION,
-                            dependencies = listOf(lastStageId)
-                        )
-                        stages.add(stage)
-                        lastStageId = stage.stageId
-                        rationaleBuilder.append("[Color Calibration: temp=${analysis.whiteBalance.colorTemperature}K] ")
-                    }
+                    // Stage 3: Natural Clarity (Dedicated CIELAB luminance detail reconstruction, 0 color shift, 0 exposure change)
+                    val clarityStage = EnhancementStage(
+                        stageId = EnhancementStageId.NATURAL_CLARITY,
+                        dependencies = listOf(lastStageId)
+                    )
+                    stages.add(clarityStage)
+                    lastStageId = clarityStage.stageId
+                    rationaleBuilder.append("[Natural Clarity: Edge-preserving luminance texture reconstruction] ")
 
-                    // Rule 6: Smart Sharpening
-                    if (analysis.isSoft && !analysis.isHighNoise) {
-                        val stage = EnhancementStage(
-                            stageId = EnhancementStageId.SMART_SHARPEN,
-                            dependencies = listOf(lastStageId)
-                        )
-                        stages.add(stage)
-                        lastStageId = stage.stageId
-                        rationaleBuilder.append("[Smart Sharpen: sharpness=${analysis.sharpness} < 0.40] ")
-                    }
-
-                    if (stages.size == 1) { // Only SCENE_ANALYSIS added so far
-                        val stage = EnhancementStage(
-                            stageId = EnhancementStageId.COLOR_CORRECTION,
-                            dependencies = listOf(lastStageId)
-                        )
-                        stages.add(stage)
-                        lastStageId = stage.stageId
-                        rationaleBuilder.append("[Balanced Standard Enhancement] ")
-                    }
-                } else {
+                    // Stage 4: Smart Sharpening (Edge-adaptive acutance with anti-ringing guard)
                     val stage = EnhancementStage(
-                        stageId = EnhancementStageId.COLOR_CORRECTION,
+                        stageId = EnhancementStageId.SMART_SHARPEN,
                         dependencies = listOf(lastStageId)
                     )
                     stages.add(stage)
                     lastStageId = stage.stageId
-                    rationaleBuilder.append("[Standard Auto Baseline]")
+                    rationaleBuilder.append("[Smart Sharpen: acutance finish] ")
+                } else {
+                    val clarityStage = EnhancementStage(
+                        stageId = EnhancementStageId.NATURAL_CLARITY,
+                        dependencies = listOf(lastStageId)
+                    )
+                    stages.add(clarityStage)
+                    lastStageId = clarityStage.stageId
+
+                    val stage = EnhancementStage(
+                        stageId = EnhancementStageId.SMART_SHARPEN,
+                        dependencies = listOf(lastStageId)
+                    )
+                    stages.add(stage)
+                    lastStageId = stage.stageId
+                    rationaleBuilder.append("[Default Natural Clarity Plan] ")
                 }
             }
 

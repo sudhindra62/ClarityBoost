@@ -6,7 +6,7 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
-layout.buildDirectory.set(file("build_recovery"))
+layout.buildDirectory.set(file("build_ci"))
 
 android {
     namespace = "com.clarityboost.app"

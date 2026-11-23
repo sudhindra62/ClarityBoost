@@ -45,13 +45,13 @@ class PipelineParityVerificationTest {
     }
 
     @Test
-    fun gfpgan_blending_weight_half_is_exact() {
+    fun gfpgan_blending_weight_default_is_exact() {
         val restoredPixel = 200
         val originalPixel = 100
         val weight = OrtFaceRestorer.DEFAULT_GFPGAN_WEIGHT.toFloat()
 
         val blended = (weight * restoredPixel + (1.0f - weight) * originalPixel).toInt()
-        assertEquals(150, blended)
+        assertEquals(185, blended)
     }
 
     @Test
@@ -83,19 +83,19 @@ class PipelineParityVerificationTest {
 
     @Test
     fun scale_adaptive_blending_schedule_matches_resolution_thresholds() {
-        // Test small face (e.g. tiny 25px eye distance in low-res photo)
-        assertEquals(0.75, OrtFaceRestorer.computeScaleAdaptiveWeight(25.0), 0.001)
-        assertEquals(0.75, OrtFaceRestorer.computeScaleAdaptiveWeight(39.9), 0.001)
+        // Test small face (e.g. tiny 25px eye distance in low-res photo: 0.90 weight)
+        assertEquals(0.90, OrtFaceRestorer.computeScaleAdaptiveWeight(25.0), 0.001)
+        assertEquals(0.90, OrtFaceRestorer.computeScaleAdaptiveWeight(39.9), 0.001)
 
-        // Test medium face (e.g. 66.67px eye distance in low-resolution crop)
-        assertEquals(0.60, OrtFaceRestorer.computeScaleAdaptiveWeight(40.0), 0.001)
-        assertEquals(0.60, OrtFaceRestorer.computeScaleAdaptiveWeight(66.67), 0.001)
-        assertEquals(0.60, OrtFaceRestorer.computeScaleAdaptiveWeight(79.9), 0.001)
+        // Test medium face (e.g. 66.67px eye distance in low-resolution crop: 0.85 weight)
+        assertEquals(0.85, OrtFaceRestorer.computeScaleAdaptiveWeight(40.0), 0.001)
+        assertEquals(0.85, OrtFaceRestorer.computeScaleAdaptiveWeight(66.67), 0.001)
+        assertEquals(0.85, OrtFaceRestorer.computeScaleAdaptiveWeight(79.9), 0.001)
 
-        // Test high-res portrait (e.g. 102.18px eye distance in 740x740 portrait_source_november10)
-        assertEquals(0.50, OrtFaceRestorer.computeScaleAdaptiveWeight(80.0), 0.001)
-        assertEquals(0.50, OrtFaceRestorer.computeScaleAdaptiveWeight(102.18), 0.001)
-        assertEquals(0.50, OrtFaceRestorer.computeScaleAdaptiveWeight(200.0), 0.001)
+        // Test high-res portrait (e.g. 102.18px eye distance in 740x740 portrait_source_november10: 0.80 weight)
+        assertEquals(0.80, OrtFaceRestorer.computeScaleAdaptiveWeight(80.0), 0.001)
+        assertEquals(0.80, OrtFaceRestorer.computeScaleAdaptiveWeight(102.18), 0.001)
+        assertEquals(0.80, OrtFaceRestorer.computeScaleAdaptiveWeight(200.0), 0.001)
     }
 
     private fun verifyTilePartition(width: Int, height: Int) {

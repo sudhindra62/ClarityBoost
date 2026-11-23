@@ -31,7 +31,13 @@ competitors/*
 .gradle_project_clean/
 .gradle_ci/
 .gradle_ci_project/
+.gradle_ci_home/
+.gradle_isolated_home/
+.gradle_isolated_project/
 build/
+build_ci/
+app/build_ci/
+app/build_recovery/
 
 # Local configuration file (sdk path, etc)
 local.properties

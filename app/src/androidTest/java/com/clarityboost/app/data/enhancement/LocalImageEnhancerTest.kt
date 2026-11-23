@@ -281,4 +281,82 @@ class LocalImageEnhancerTest {
         val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_02_ScratchInpaint.png")
         Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
     }
+
+    @Test
+    fun testEnhance_TEST_01_NaturalClarity() {
+        val inputUri = setupTestImage("TEST_01_Male_Low_Quality_Input.png")
+        val jobId = "clarity_test01_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.AUTO
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_auto_enhance")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "NaturalClarity TEST_01 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Natural clarity enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_01_NaturalClarity.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+    }
+
+    @Test
+    fun testEnhance_TEST_02_NaturalClarity() {
+        val inputUri = setupTestImage("TEST_02_Male_Low_Quality_Input.jpeg")
+        val jobId = "clarity_test02_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.AUTO
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_auto_enhance")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "NaturalClarity TEST_02 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Natural clarity enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_02_NaturalClarity.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+    }
 }

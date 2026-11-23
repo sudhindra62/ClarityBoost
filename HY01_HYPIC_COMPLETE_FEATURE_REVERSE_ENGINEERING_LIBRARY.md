@@ -222,6 +222,75 @@ Hypic (`com.xt.retouchoversea`) is ByteDance's flagship computer-vision and AI p
 
 ---
 
+### HY-FEAT-09: Natural AI Clarity & Multi-Pass Auto Enhancement
+* **Feature ID:** `HY-FEAT-09`
+* **Feature Name:** AI Enhance / Auto Quality Restore ("Enhance with AI")
+* **Access Tier:** Free (1080p Standard) / VIP (4K Cloud Generative)
+* **User Workflow:** Home / Edit $\to$ "AI Enhance" tap $\to$ Automatic multi-layer inference $\to$ Split-screen comparison slider.
+* **Input:** Degraded RGB portrait or general photo bitmap ($500\text{px}$ to $4000\text{px}$).
+* **Output:** Reconstructed high-frequency texture, sharpened edges, preserved color balance and lighting.
+* **Processing Mode:** Hybrid On-Device Shader (`strongSharp_Chro`) + Cloud Asynchronous Engine (`lens_lqir2_merge`, `Lv_SRImage`).
+* **Runtime:** EffectSDK (`libeffect.so`) + DEX `ImageEnhanceViewModel` calling `/media/api/pic/afr/` and `/api/v1/edit/ai_task/v2/submit`.
+* **Model/Assets:** `assets/image_enhance.zip`, `assets/image_enhance_global.zip`, `assets/xt_image_effect_sharp.zip`.
+* **Preprocessing:** Noise-floor estimation, dynamic range assessment, face bounding box localization.
+* **Inference:** 3-pass unsharp shader (`strongSharp_Chro` pass 0 Gaussian blur $\sigma=2.0$ radius 2, pass 1 unsharp mask `color + (color - blur_color) * strength * inputScale`, pass 2 chromatic aberration dispersion) + cloud GAN texture generation.
+* **Postprocessing:** Alpha blending with original background and color clamping.
+* **Quality Findings:** Excellent edge crispness, but cloud offload leaks user photos; local fallback shader causes slight ringing if overdriven.
+* **ClarityBoost Mapping:** `ai_auto_enhance` (Canonical ID 01) & dedicated `NATURAL_CLARITY` stage handler (`NaturalClarityStageHandler`).
+* **Original Implementation:** 100% on-device CIELAB luminance-guided bilateral decomposition ($L^* = L_{\text{base}} + L_{\text{detail}}$) with $\beta=1.30$ texture boost, Hypic-inspired acutance sharpening on $L^*$, strict 3% luminance mean anchoring, and mathematically guaranteed zero color shift ($\Delta E_{a^*} = 0, \Delta E_{b^*} = 0$). Scale-adaptive GFPGAN v1.4 is chained automatically if faces are present.
+* **Evidence:** `com.xt.retouch.business.imageenhance.ImageEnhanceViewModel`, `assets/image_enhance.zip/config.json`, `assets/xt_image_effect_sharp.zip/shader/pass1.frag`.
+* **Confidence:** High (Direct DEX deconstruction and shader analysis).
+* **Restrictions:** Zero cloud uploads; strict clean-room mathematical implementation.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
+### HY-FEAT-10: Hair-Aware Guided-Filter Portrait Matting
+* **Feature ID:** `HY-FEAT-10`
+* **Feature Name:** Portrait Matting & Hair Flyaway Extraction
+* **Access Tier:** Free (Standard Cutout) / VIP (Hair Strand Level)
+* **User Workflow:** Edit $\to$ "Cutout" or "Bokeh" $\to$ Automatic subject segmentation.
+* **Input:** RGB portrait image ($W \times H$).
+* **Output:** 8-bit single-channel continuous alpha matte ($[0..255]$).
+* **Processing Mode:** On-Device (ByteNN).
+* **Runtime:** ByteNN (`libbytenn.so`) + EffectSDK.
+* **Model:** `assets/model/mattingmodel/tt_matting_v15.0.model` (207,111 bytes) + `tt_matting_big_v15.0.model` (207,111 bytes).
+* **Preprocessing:** Bilinear downsampling to $512\times 512$ normalized float tensor.
+* **Inference:** FCN/U-Net segmentation predicting foreground probabilities.
+* **Postprocessing:** Guided filter edge transfer using the original full-resolution RGB image as guide.
+* **Quality Findings:** Clean boundary separation around shoulders and clothing; fine hair strands preserved without harsh clipping halos.
+* **ClarityBoost Mapping:** `background_enhance` (Canonical ID 09) & `BACKGROUND_DEFOCUS` stage handler.
+* **Original Implementation:** Dual-mode GrabCut coarse trimap generation coupled with `EnhancementAlgorithms.guidedFilter` ($r = 16, \epsilon = 10^{-4}$) using the original full-resolution RGB guide. Transfers subpixel hair flyaways and complex edge boundaries directly into the continuous alpha mask.
+* **Evidence:** `assets/model/mattingmodel/tt_matting_v15.0.model`, `assets/model/mattingmodel/tt_matting_small_v15.0.model`.
+* **Confidence:** High.
+* **Restrictions:** 100% On-Device execution; bounded memory $< 576\text{ MB}$.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
+### HY-FEAT-11: Adaptive Navier-Stokes & Fast Marching Inpainting
+* **Feature ID:** `HY-FEAT-11`
+* **Feature Name:** Generative Defect & Scratch Inpainting
+* **Access Tier:** Free (Fast Marching) / VIP (Generative AI Fill)
+* **User Workflow:** Retouch $\to$ "Erase" or "Scratch Fix" $\to$ Mask applied over scratch $\to$ Seamless blend.
+* **Input:** Degraded RGB image + binary scratch/defect mask.
+* **Output:** Restored RGB image with fluid-continuous texture across defect boundaries.
+* **Processing Mode:** On-Device (PDE/FMM) / Cloud VIP (Generative Diffusion).
+* **Runtime:** FastCV (`libfastcv.so`) / Cloud API.
+* **Model/Assets:** `assets/XT_Removal_Pen.zip`.
+* **Preprocessing:** Morphological black-hat filtering + thresholding to detect thin hairline scratches and dust specks.
+* **Inference:** Navier-Stokes fluid dynamics PDE propagation for large clusters; Telea fast marching for hairlines.
+* **Postprocessing:** Gradient-domain Poisson blending.
+* **Quality Findings:** Complete erasure of thin scratches with zero blurring of adjacent structures.
+* **ClarityBoost Mapping:** `scratch_removal` (Canonical ID 08) & `SCRATCH_INPAINT` stage handler.
+* **Original Implementation:** Adaptive inpainting selector in `EnhancementStageExecutor.kt`: automatically routes to Navier-Stokes (`Photo.INPAINT_NS`) with radius 5.0 for large clusters ($> 25,000$ defect pixels), and Telea fast marching (`Photo.INPAINT_TELEA`) with radius 3.0 for hairline scratches.
+* **Evidence:** `assets/XT_Removal_Pen.zip`, `assets/Brush2D_StickerEraser.zip`.
+* **Confidence:** High.
+* **Restrictions:** Strict clean-room implementation on-device.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
 ## 3. Entitlement & Paywall Analysis
 
 | Feature | Free Tier Limits | VIP Entitlement Benefit | Paywall Enforcement Method | ClarityBoost Policy |

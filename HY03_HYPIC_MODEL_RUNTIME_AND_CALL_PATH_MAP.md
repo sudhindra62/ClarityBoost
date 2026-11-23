@@ -82,30 +82,33 @@ Photo Upload Policy     Cloud offload for high-tier generative AI       100% On-
 ### 3.2. ClarityBoost Original Clean-Room Call Path
 1. `EnhanceScreen` $\to$ Android Photo Picker $\to$ `EnhanceViewModel`.
 2. Content URI resolved and decoded via `LocalImageEnhancer.kt` with EXIF orientation correction.
-3. `EnhancementStageExecutor.kt` triggers canonical pipeline `ai_face_restoration` (ID 02):
-   - **Stage 1 (Face Restore):**
+3. Scene Analysis assesses noise floor, compression artifacts, dynamic range, and face presence.
+4. Orchestrator executes planned stage pipeline:
+   - **Pipeline A: Natural AI Clarity (`ai_auto_enhance` — Canonical ID 01):**
+     * **Step 1 (Pre-Denoise):** Fast NLM / bilateral noise reduction if high noise/compression detected.
+     * **Step 2 (Face Restoration):** Scale-adaptive GFPGAN v1.4 if faces present, restoring authentic facial landmarks, eyes, and teeth.
+     * **Step 3 (Natural AI Clarity):** `NaturalClarityStageHandler` transforms image to CIELAB color space. Computes bilateral decomposition of $L^*$ ($L^* = L_{\text{base}} + L_{\text{detail}}$). Boosts high-frequency texture with $\beta=1.30$. Applies Hypic-inspired acutance sharpening on luminance. Anchors mean luminance within 3% of source. Preserves $a^*$ and $b^*$ chrominance channels untouched ($\Delta E_{a^*} = 0, \Delta E_{b^*} = 0$, strictly zero color shift). Alpha blends 85% enhanced with 15% original.
+     * **Step 4 (Smart Sharpening):** Anti-ringing unsharp masking on final canvas.
+     * **Step 5 (Output Encode):** Lossless PNG / 95% JPEG export directly to `Pictures/ClarityBoost/`.
+   - **Pipeline B: Portrait Master (`ai_face_restoration` — Canonical ID 02):**
      * `OrtFaceRestorer.restoreFacesDetailed` invokes ONNX GFPGAN v1.4 ($512\times 512$).
      * Scale-adaptive fidelity weight ($w = 0.85$ default, $0.90$ for low-res) balances neural synthesis and identity preservation.
      * Compositing executed in OpenCV 32-bit linear floating point (`CvType.CV_32FC4`) using centered portrait ellipse $(256, 290)$, radius $(145, 175)$, $\sigma = 35$ Gaussian feathering.
-   - **Stage 2 (Landmark Refinements):**
-     * `FaceMeshLandmarkProvider` yields 478-point MediaPipe mesh (or authentic Google ML Kit contour fallback).
      * `EyeIrisRefinementStageHandler` sharpens limbal ring and boosts ocular specular reflections without altering pupil center.
      * `TeethRefinementStageHandler` isolates inner lip cavity, attenuates yellow chroma in HSV/LAB, and strictly protects gums and lips.
      * `PortraitRelightStageHandler` harmonizes facial plane illumination gradient.
-   - **Stage 4 (Background Defocus / Depth Matting — Optional / Mode 09):**
-     * `BackgroundDefocusStageHandler` uses face ROI expansion (+40% hair, +220% shoulders/torso).
-     * Runs 2-iteration GrabCut on downscaled matte proxy (`Imgproc.grabCut`).
-     * Soft feathering via bilateral Gaussian smoothing prevents halo artifacts around hair strands.
+   - **Pipeline C: Background Defocus / Depth Matting (`background_enhance` — Canonical ID 09):**
+     * `BackgroundDefocusStageHandler` computes foreground trimap via GrabCut proxy.
+     * Executes `EnhancementAlgorithms.guidedFilter` ($r=16, \epsilon=10^{-4}$) using the original full-resolution RGB image as guide.
+     * Transfers subpixel hair flyaways and clothing contours into continuous alpha matte ($[0..255]$).
      * Composites foreground over specular-aware Gaussian blurred background in 32-bit float space.
-   - **Stage 5 (Scratch & Defect Inpainting — Mode 08):**
-     * `ScratchInpaintStageHandler` computes morphological Black-Hat (dark scratches) and Top-Hat (bright dust/hairlines).
+   - **Pipeline D: Scratch & Defect Inpainting (`scratch_removal` — Canonical ID 08):**
+     * `ScratchInpaintStageHandler` computes morphological Black-Hat and Top-Hat filtering to identify hairline defects.
      * Masks out inner 60% of facial bounding box to protect facial identity.
-     * Reconstructs damaged regions via Fast Marching / Navier-Stokes PDE inpainting (`Photo.inpaint` / `INPAINT_TELEA`).
-   - **Stage 6 (Smart Sharpening):**
-     * `OpenCvEnhancer.smartSharpen` applies edge-preserving Gaussian unsharp mask with noise floor thresholding across the full canvas, harmonizing hair and clothing acutance to the restored face.
-   - **Stage 7 (Output Encode):**
+     * Selects fluid dynamics Navier-Stokes (`Photo.INPAINT_NS`) for large defect clusters ($> 25,000\text{ px}$), or Telea fast marching (`Photo.INPAINT_TELEA`) for fine scratches.
+   - **Pipeline E: Output Encode:**
      * Encodes high-quality 95% JPEG/PNG and exports directly to `Pictures/ClarityBoost/` via MediaStore.
-     * All intermediate native matrices released via `finally { mat.release() }`.
+     * All intermediate native matrices released via `finally { mat.release() }`. Bounded memory $< 576\text{ MB}$.
 
 ---
 

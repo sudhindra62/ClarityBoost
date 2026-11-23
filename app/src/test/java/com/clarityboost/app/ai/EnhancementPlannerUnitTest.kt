@@ -184,10 +184,10 @@ class EnhancementPlannerUnitTest {
         val plan1 = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 640, 480, analysis1)
         val stageIds1 = plan1.stages.map { it.stageId }
 
-        assertTrue("Plan 1 must contain LOW_LIGHT_ADJUST", stageIds1.contains(EnhancementStageId.LOW_LIGHT_ADJUST))
         assertTrue("Plan 1 must contain PRE_DENOISE", stageIds1.contains(EnhancementStageId.PRE_DENOISE))
-        assertTrue("Plan 1 must contain STAGE_A_UPSCALE for 640x480 input", stageIds1.contains(EnhancementStageId.STAGE_A_UPSCALE))
         assertTrue("Plan 1 must contain STAGE_B_FACE_RESTORE for faceCount=1", stageIds1.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Plan 1 must contain NATURAL_CLARITY", stageIds1.contains(EnhancementStageId.NATURAL_CLARITY))
+        assertTrue("Plan 1 must contain SMART_SHARPEN", stageIds1.contains(EnhancementStageId.SMART_SHARPEN))
         assertTrue("Plan 1 must end with OUTPUT_ENCODE", stageIds1.last() == EnhancementStageId.OUTPUT_ENCODE)
 
         // Case 2: Clean 4K landscape photo with zero faces
@@ -200,10 +200,10 @@ class EnhancementPlannerUnitTest {
         val plan2 = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 3840, 2160, analysis2)
         val stageIds2 = plan2.stages.map { it.stageId }
 
-        assertFalse("Clean 4K landscape must NOT include LOW_LIGHT_ADJUST", stageIds2.contains(EnhancementStageId.LOW_LIGHT_ADJUST))
         assertFalse("Clean 4K landscape must NOT include PRE_DENOISE", stageIds2.contains(EnhancementStageId.PRE_DENOISE))
-        assertFalse("Clean 4K landscape must NOT upscale 4K input", stageIds2.contains(EnhancementStageId.STAGE_A_UPSCALE))
         assertFalse("Clean 4K landscape must NOT include STAGE_B_FACE_RESTORE (zero faces)", stageIds2.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Clean 4K landscape must include NATURAL_CLARITY", stageIds2.contains(EnhancementStageId.NATURAL_CLARITY))
+        assertTrue("Clean 4K landscape must include SMART_SHARPEN", stageIds2.contains(EnhancementStageId.SMART_SHARPEN))
     }
 
     @Test

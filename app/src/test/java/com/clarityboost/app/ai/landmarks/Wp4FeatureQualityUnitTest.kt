@@ -159,7 +159,7 @@ class Wp4FeatureQualityUnitTest {
         assertEquals("C2932906CBE2877B70BE9F731DCB2BA1A6494F3C474D9578F128E6EB356BF809", desc?.primarySha256)
         assertEquals("Apache-2.0", desc?.license)
         assertEquals(false, desc?.isCoreBundled)
-        assertEquals(null, desc?.downloadUrl)
+        assertEquals("https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/face_landmarker.task", desc?.downloadUrl)
     }
 
     @Test
