@@ -72,6 +72,7 @@ object EnhancementRegistry {
                 EnhancementStageId.EYE_IRIS_REFINE,
                 EnhancementStageId.TEETH_REFINE,
                 EnhancementStageId.PORTRAIT_RELIGHT,
+                EnhancementStageId.SMART_SHARPEN,
                 EnhancementStageId.OUTPUT_ENCODE
             )
         ),

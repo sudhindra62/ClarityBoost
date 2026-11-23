@@ -116,7 +116,7 @@ class OrtFaceRestorer @Inject constructor(
 
     suspend fun restoreFaces(
         bitmap: Bitmap,
-        enableExperimentalAdaptiveTiers: Boolean = false,
+        enableExperimentalAdaptiveTiers: Boolean = true,
         onFaceProgress: ((currentFace: Int, totalFaces: Int, elapsedFaceMs: Long) -> Unit)? = null
     ): Bitmap? {
         return when (val result = restoreFacesDetailed(bitmap, enableExperimentalAdaptiveTiers, onFaceProgress)) {
@@ -128,7 +128,7 @@ class OrtFaceRestorer @Inject constructor(
 
     suspend fun restoreFacesDetailed(
         bitmap: Bitmap,
-        enableExperimentalAdaptiveTiers: Boolean = false,
+        enableExperimentalAdaptiveTiers: Boolean = true,
         onFaceProgress: ((currentFace: Int, totalFaces: Int, elapsedFaceMs: Long) -> Unit)? = null
     ): FaceRestorationResult = mutex.withLock {
         if (session == null) {
@@ -410,49 +410,58 @@ class OrtFaceRestorer @Inject constructor(
                             mask = Mat(512, 512, CvType.CV_8UC1, Scalar(0.0))
                             Imgproc.ellipse(
                                 mask,
-                                Point(256.0, 275.0),
-                                Size(135.0, 160.0),
+                                Point(256.0, 290.0),
+                                Size(145.0, 175.0),
                                 0.0,
                                 0.0,
                                 360.0,
                                 Scalar(255.0),
                                 -1
                             )
-                            Imgproc.GaussianBlur(mask, mask, Size(25.0, 25.0), 0.0)
+                            Imgproc.GaussianBlur(mask, mask, Size(35.0, 35.0), 0.0)
                             Imgproc.threshold(mask, mask, 8.0, 255.0, Imgproc.THRESH_TOZERO)
                             
                             maskWarped = Mat()
                             Imgproc.warpAffine(mask, maskWarped, roiMatrix, roiSize, Imgproc.INTER_LINEAR, Core.BORDER_CONSTANT)
+
+                            // High-Fidelity 32-bit Floating-Point Direct Alpha Blending on cur.submat(faceRoi)
+                            // Eliminates double-multiplication dark halos and Skia premultiplication edge artifacts
+                            val subCur = cur.submat(faceRoi)
+                            val subFloat = Mat()
+                            subCur.convertTo(subFloat, CvType.CV_32FC4)
+
+                            invFloat = Mat()
+                            inverseWarped.convertTo(invFloat, CvType.CV_32FC4)
 
                             maskFloat = Mat()
                             maskWarped.convertTo(maskFloat, CvType.CV_32FC1, 1.0 / 255.0)
                             mask4c = Mat()
                             Core.merge(listOf(maskFloat, maskFloat, maskFloat, maskFloat), mask4c)
 
-                            // Premultiply inverseWarped RGB by mask for Porter-Duff SRC_OVER compositing
-                            invFloat = Mat()
-                            inverseWarped.convertTo(invFloat, CvType.CV_32FC4)
-                            premulFloat = Mat()
-                            Core.multiply(invFloat, mask4c, premulFloat)
+                            val ones = Mat(mask4c.size(), CvType.CV_32FC4, Scalar(1.0, 1.0, 1.0, 1.0))
+                            val oneMinusMask = Mat()
+                            Core.subtract(ones, mask4c, oneMinusMask)
+                            ones.release()
+
+                            val blendedInv = Mat()
+                            Core.multiply(invFloat, mask4c, blendedInv)
+
+                            val blendedCur = Mat()
+                            Core.multiply(subFloat, oneMinusMask, blendedCur)
+
+                            val blendedTotal = Mat()
+                            Core.add(blendedInv, blendedCur, blendedTotal)
+
                             premul8u = Mat()
-                            premulFloat.convertTo(premul8u, CvType.CV_8UC4)
+                            blendedTotal.convertTo(premul8u, CvType.CV_8UC4)
+                            premul8u.copyTo(subCur)
 
-                            // Put the exact alpha mask into channel 3
-                            Core.split(premul8u, splitChannels)
-                            splitChannels[3].release()
-                            val maskAlpha = maskWarped.clone()
-                            splitChannels[3] = maskAlpha
-                            finalRoiMat = Mat()
-                            Core.merge(splitChannels, finalRoiMat)
-
-                            var roiBitmap: Bitmap? = null
-                            try {
-                                roiBitmap = Bitmap.createBitmap(roiW, roiH, Bitmap.Config.ARGB_8888)
-                                Utils.matToBitmap(finalRoiMat, roiBitmap)
-                                canvas.drawBitmap(roiBitmap, roiX.toFloat(), roiY.toFloat(), null)
-                            } finally {
-                                roiBitmap?.recycle()
-                            }
+                            subCur.release()
+                            subFloat.release()
+                            oneMinusMask.release()
+                            blendedInv.release()
+                            blendedCur.release()
+                            blendedTotal.release()
 
                             restoredFaceCount++
                             val faceDurationMs = System.currentTimeMillis() - faceStartMs
@@ -504,6 +513,7 @@ class OrtFaceRestorer @Inject constructor(
                 return@withLock FaceRestorationResult.InferenceFailed("GFPGAN restored zero faces from ${faces.size} detected faces")
             }
 
+            Utils.matToBitmap(cur, finalBitmap)
             isSuccess = true
             Log.i(aiLogTag, "GFPGAN restored face count=$restoredFaceCount")
             return@withLock FaceRestorationResult.Success(finalBitmap, restoredFaceCount)
@@ -535,7 +545,7 @@ class OrtFaceRestorer @Inject constructor(
     }
 
     companion object {
-        const val DEFAULT_GFPGAN_WEIGHT = 0.50
+        const val DEFAULT_GFPGAN_WEIGHT = 0.85
 
         val CANONICAL_DST_TEMPLATE_POINTS = listOf(
             Pair(192.98138, 239.94708), // viewer-left eye (subject's right)
@@ -590,9 +600,9 @@ class OrtFaceRestorer @Inject constructor(
 
         fun computeScaleAdaptiveWeight(eyeDistance: Double): Double {
             return when {
-                eyeDistance < 40.0 -> 0.75
-                eyeDistance < 80.0 -> 0.60
-                else -> 0.50
+                eyeDistance < 40.0 -> 0.90
+                eyeDistance < 80.0 -> 0.85
+                else -> 0.80
             }
         }
     }

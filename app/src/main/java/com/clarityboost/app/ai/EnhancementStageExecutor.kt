@@ -337,7 +337,10 @@ class StageBFaceRestoreHandler(
 
         try {
             ortFaceRestorer.ensureInitialized()
-            val result = ortFaceRestorer.restoreFacesDetailed(targetInput) { faceIdx, totalFaces, _ ->
+            val result = ortFaceRestorer.restoreFacesDetailed(
+                bitmap = targetInput,
+                enableExperimentalAdaptiveTiers = true
+            ) { faceIdx, totalFaces, _ ->
                 if (context.isCancelled()) {
                     throw CancellationException("Face restoration cancelled during face $faceIdx/$totalFaces")
                 }

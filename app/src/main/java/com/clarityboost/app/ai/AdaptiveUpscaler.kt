@@ -63,7 +63,8 @@ class AdaptiveUpscaler @Inject constructor(
         Log.i(tag, "Resolution: ${width}x${height} (${totalPixels / 1000}k px), App Free RAM: ${freeMemoryMb}MB, System Avail RAM: ${systemAvailMb}MB")
 
         // If input is already >= 1080p (e.g. 1920x1080), 4x neural creates 8K (33MP), which easily triggers OOM
-        if (totalPixels >= 1920 * 1080 || freeMemoryMb < 400 || systemAvailMb < 800) {
+        // Protect bounds: require at least 400MB system available RAM and 64MB JVM free heap
+        if (totalPixels >= 1920 * 1080 || systemAvailMb < 400 || freeMemoryMb < 64) {
             Log.i(tag, "Selecting LANCZOS4_2X strategy to protect memory bounds and guarantee stability.")
             return UpscaleStrategy.LANCZOS4_2X
         }

@@ -30,6 +30,7 @@ competitors/*
 .gradle_clean/
 .gradle_project_clean/
 .gradle_ci/
+.gradle_ci_project/
 build/
 
 # Local configuration file (sdk path, etc)
