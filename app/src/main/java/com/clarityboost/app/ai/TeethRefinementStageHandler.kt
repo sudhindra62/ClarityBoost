@@ -101,11 +101,13 @@ class TeethRefinementStageHandler @Inject constructor(
             val aChannel = planes[1] // Green..Red (128 is neutral, >128 is red/pink)
             val bChannel = planes[2] // Blue..Yellow (128 is neutral, >128 is yellow)
 
-            // Dental Enamel Chroma Segmentation:
-            // High Lightness (L >= 105), neutral-to-low red (a in [115..142]), neutral-to-yellow (b in [122..170])
+            // Dental Enamel Chroma Segmentation (Physiologically Calibrated):
+            // L in [105..240]: protects dark interdental shadows (L < 100) and prevents chalky highlight blowout (L > 240)
+            // a* in [118..136]: neutral-to-low pink/red; strictly excludes gingival gum tissue and inner lips (a* > 140)
+            // b* in [126..165]: targets enamel yellow/cream stains without shifting natural dental translucency
             val enamelMask = Mat().track()
-            val lowerEnamel = Scalar(105.0, 115.0, 122.0)
-            val upperEnamel = Scalar(255.0, 142.0, 170.0)
+            val lowerEnamel = Scalar(105.0, 118.0, 126.0)
+            val upperEnamel = Scalar(240.0, 136.0, 165.0)
             Core.inRange(labMat, lowerEnamel, upperEnamel, enamelMask)
 
             // Intersect with anatomical inner-lip boundary
@@ -126,23 +128,23 @@ class TeethRefinementStageHandler @Inject constructor(
             bChannel.convertTo(bFloat, CvType.CV_32F)
             val bDiff = Mat().track()
             Core.subtract(bFloat, Scalar(128.0), bDiff)
-            // Reduce yellow offset by 30% strictly on enamel
+            // Reduce yellow offset by 25% strictly on enamel
             val bAdjust = Mat().track()
-            Core.multiply(bDiff, Scalar(0.30), bAdjust)
+            Core.multiply(bDiff, Scalar(0.25), bAdjust)
             val bWeightedAdjust = Mat().track()
             Core.multiply(bAdjust, maskFloat, bWeightedAdjust)
             Core.subtract(bFloat, bWeightedAdjust, bFloat)
             bFloat.convertTo(bChannel, CvType.CV_8U)
 
             // 2. Conservative Lightness Boost on L channel:
-            // Lift L by at most +6% without exceeding 245 (prevents blown-out chalky look)
+            // Lift L by at most +10 without exceeding 240 (prevents blown-out chalky look)
             val lFloat = Mat().track()
             lChannel.convertTo(lFloat, CvType.CV_32F)
             val lBoost = Mat().track()
-            Core.multiply(maskFloat, Scalar(14.0), lBoost)
+            Core.multiply(maskFloat, Scalar(10.0), lBoost)
             Core.add(lFloat, lBoost, lFloat)
-            // Clamp to 245
-            val maxL = Mat(height, width, CvType.CV_32F, Scalar(245.0)).track()
+            // Clamp to 240
+            val maxL = Mat(height, width, CvType.CV_32F, Scalar(240.0)).track()
             Core.min(lFloat, maxL, lFloat)
             lFloat.convertTo(lChannel, CvType.CV_8U)
 

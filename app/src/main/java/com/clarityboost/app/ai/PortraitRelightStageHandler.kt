@@ -84,7 +84,9 @@ class PortraitRelightStageHandler @Inject constructor(
         val allocatedMats = mutableListOf<Mat>()
         fun Mat.track(): Mat = apply { allocatedMats.add(this) }
 
-        val faceMask = landmarkProvider.createPolygonMask(width, height, faceOval, featherPx = 8).track()
+        // Dynamically compute edge feathering based on image dimensions (prevents harsh jawline seams)
+        val dynamicFeather = (minOf(width, height) / 50).coerceIn(8, 24)
+        val faceMask = landmarkProvider.createPolygonMask(width, height, faceOval, featherPx = dynamicFeather).track()
 
         try {
             val rgbMat = Mat().track()

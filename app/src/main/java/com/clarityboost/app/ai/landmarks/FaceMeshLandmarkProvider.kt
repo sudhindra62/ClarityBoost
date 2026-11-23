@@ -238,49 +238,18 @@ class FaceMeshLandmarkProvider @Inject constructor(
                     LandmarkPoint3D((pt.x / w).coerceIn(0f, 1f), (pt.y / h).coerceIn(0f, 1f), 0f)
                 }
 
-                // Authentic Ocular Centroids calculated directly from eye contour polygons
-                val leftIrisCenter = if (leftEyePoints.isNotEmpty()) {
-                    LandmarkPoint3D(
-                        leftEyePoints.map { it.x }.average().toFloat(),
-                        leftEyePoints.map { it.y }.average().toFloat(),
-                        0f
-                    )
-                } else null
-
-                val rightIrisCenter = if (rightEyePoints.isNotEmpty()) {
-                    LandmarkPoint3D(
-                        rightEyePoints.map { it.x }.average().toFloat(),
-                        rightEyePoints.map { it.y }.average().toFloat(),
-                        0f
-                    )
-                } else null
-
-                // Compute authentic iris boundary points based on measured eye contour span
-                val irisRadiusX = (bounds.width() / w) * 0.035f
-                val irisRadiusY = (bounds.height() / h) * 0.035f
-
-                val leftIrisBoundary = if (leftIrisCenter != null) {
-                    listOf(
-                        LandmarkPoint3D((leftIrisCenter.x - irisRadiusX).coerceIn(0f, 1f), leftIrisCenter.y, 0f),
-                        LandmarkPoint3D(leftIrisCenter.x, (leftIrisCenter.y - irisRadiusY).coerceIn(0f, 1f), 0f),
-                        LandmarkPoint3D((leftIrisCenter.x + irisRadiusX).coerceIn(0f, 1f), leftIrisCenter.y, 0f),
-                        LandmarkPoint3D(leftIrisCenter.x, (leftIrisCenter.y + irisRadiusY).coerceIn(0f, 1f), 0f)
-                    )
-                } else emptyList()
-
-                val rightIrisBoundary = if (rightIrisCenter != null) {
-                    listOf(
-                        LandmarkPoint3D((rightIrisCenter.x - irisRadiusX).coerceIn(0f, 1f), rightIrisCenter.y, 0f),
-                        LandmarkPoint3D(rightIrisCenter.x, (rightIrisCenter.y - irisRadiusY).coerceIn(0f, 1f), 0f),
-                        LandmarkPoint3D((rightIrisCenter.x + irisRadiusX).coerceIn(0f, 1f), rightIrisCenter.y, 0f),
-                        LandmarkPoint3D(rightIrisCenter.x, (rightIrisCenter.y + irisRadiusY).coerceIn(0f, 1f), 0f)
-                    )
-                } else emptyList()
+                // In ML Kit mode, iris center and iris boundary points are NOT measured.
+                // Truthful: Never claim authentic iris measurement from contour centroid.
+                val leftIrisCenter: LandmarkPoint3D? = null
+                val rightIrisCenter: LandmarkPoint3D? = null
+                val leftIrisBoundary: List<LandmarkPoint3D> = emptyList()
+                val rightIrisBoundary: List<LandmarkPoint3D> = emptyList()
 
                 // 4. Authentic Inner Lip Contour (Exposed teeth/oral cavity)
+                // Correct polygon winding: upperLipBottom (left-to-right) + lowerLipTop.asReversed() (right-to-left)
                 val innerLipRaw = mutableListOf<android.graphics.PointF>()
                 if (upperLipBottom != null) innerLipRaw.addAll(upperLipBottom)
-                if (lowerLipTop != null) innerLipRaw.addAll(lowerLipTop)
+                if (lowerLipTop != null) innerLipRaw.addAll(lowerLipTop.asReversed())
                 val innerLipPoints = innerLipRaw.map { pt ->
                     LandmarkPoint3D((pt.x / w).coerceIn(0f, 1f), (pt.y / h).coerceIn(0f, 1f), 0f)
                 }
@@ -288,7 +257,7 @@ class FaceMeshLandmarkProvider @Inject constructor(
                 // 5. Authentic Outer Lip Contour
                 val outerLipRaw = mutableListOf<android.graphics.PointF>()
                 if (upperLipTop != null) outerLipRaw.addAll(upperLipTop)
-                if (lowerLipBottom != null) outerLipRaw.addAll(lowerLipBottom)
+                if (lowerLipBottom != null) outerLipRaw.addAll(lowerLipBottom.asReversed())
                 val outerLipPoints = outerLipRaw.map { pt ->
                     LandmarkPoint3D((pt.x / w).coerceIn(0f, 1f), (pt.y / h).coerceIn(0f, 1f), 0f)
                 }
