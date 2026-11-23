@@ -33,6 +33,12 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        debug {
+            // Target x86_64 for emulator development to avoid bundling 4 ABIs (eliminates ~240 MB of unused ARM libs)
+            ndk {
+                abiFilters.add("x86_64")
+            }
+        }
     }
 
     androidResources {

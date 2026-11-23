@@ -22,20 +22,52 @@ data class LandmarkPoint3D(
 }
 
 /**
- * Dense 478-point facial mesh tracking result based on MediaPipe Tasks Vision Face Landmarker.
- * Includes dedicated 10-point iris landmarks (5 points per eye: 1 center, 4 boundary).
+ * Explicit capability and fidelity state for facial landmark topologies.
+ * Enforces architectural truthfulness: contour models must never masquerade as dense meshes.
+ */
+enum class LandmarkCapability {
+    AUTHENTIC_478_DENSE_MESH, // Measured 478 dense 3D points from MediaPipe Tasks Vision
+    MLKIT_AUTHENTIC_CONTOURS,  // Discrete measured contours from Google ML Kit (oval, eyes, lips)
+    SYNTHETIC_TEST_MESH,       // Explicitly flagged unit-test-only synthetic mesh
+    UNAVAILABLE                // Landmark detection failed, uninitialized, or rejected
+}
+
+/**
+ * Facial landmark tracking result.
+ * Supports both dense 478-point MediaPipe meshes and truthful ML Kit contour representations.
  */
 data class FaceMeshResult(
-    val landmarks: List<LandmarkPoint3D>,
-    val confidence: Float = 1.0f
+    val landmarks: List<LandmarkPoint3D> = emptyList(),
+    val confidence: Float = 1.0f,
+    val capability: LandmarkCapability = LandmarkCapability.AUTHENTIC_478_DENSE_MESH,
+    val authenticFaceOval: List<LandmarkPoint3D> = emptyList(),
+    val authenticLeftEyeContour: List<LandmarkPoint3D> = emptyList(),
+    val authenticRightEyeContour: List<LandmarkPoint3D> = emptyList(),
+    val authenticInnerLipContour: List<LandmarkPoint3D> = emptyList(),
+    val authenticOuterLipContour: List<LandmarkPoint3D> = emptyList(),
+    val authenticLeftIrisCenter: LandmarkPoint3D? = null,
+    val authenticRightIrisCenter: LandmarkPoint3D? = null,
+    val authenticLeftIrisBoundary: List<LandmarkPoint3D> = emptyList(),
+    val authenticRightIrisBoundary: List<LandmarkPoint3D> = emptyList()
 ) {
     init {
-        require(landmarks.size == 478 || landmarks.isEmpty()) {
-            "FaceMeshResult requires exactly 478 landmarks (or empty for fallback), got: ${landmarks.size}"
+        if (capability == LandmarkCapability.AUTHENTIC_478_DENSE_MESH) {
+            require(landmarks.size == 478 || landmarks.isEmpty()) {
+                "FaceMeshResult requires exactly 478 landmarks (or empty for fallback), got: ${landmarks.size}"
+            }
         }
     }
 
-    val isValid: Boolean get() = landmarks.size == 478
+    val isValid: Boolean get() = when (capability) {
+        LandmarkCapability.AUTHENTIC_478_DENSE_MESH -> landmarks.size == 478
+        LandmarkCapability.MLKIT_AUTHENTIC_CONTOURS -> authenticFaceOval.isNotEmpty() && authenticLeftEyeContour.isNotEmpty() && authenticRightEyeContour.isNotEmpty()
+        LandmarkCapability.SYNTHETIC_TEST_MESH -> landmarks.size == 478
+        LandmarkCapability.UNAVAILABLE -> false
+    }
+
+    val isDenseMesh: Boolean get() = (capability == LandmarkCapability.AUTHENTIC_478_DENSE_MESH || capability == LandmarkCapability.SYNTHETIC_TEST_MESH) && landmarks.size == 478
+    val hasAuthenticIris: Boolean get() = (isDenseMesh) || (authenticLeftIrisCenter != null && authenticRightIrisCenter != null)
+    val hasAuthenticTeethBoundary: Boolean get() = (isDenseMesh) || authenticInnerLipContour.isNotEmpty()
 
     /**
      * Canonical MediaPipe Landmark Indices for Eye and Iris Structures:
@@ -81,20 +113,60 @@ data class FaceMeshResult(
         )
     }
 
-    fun getLeftEyeContour(): List<LandmarkPoint3D> = getSubset(LEFT_EYE_CONTOUR_INDICES)
-    fun getLeftIrisPoints(): List<LandmarkPoint3D> = getSubset(LEFT_IRIS_FULL_INDICES)
-    fun getLeftIrisCenter(): LandmarkPoint3D? = landmarks.getOrNull(LEFT_IRIS_CENTER_INDEX)
+    fun getLeftEyeContour(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) getSubset(LEFT_EYE_CONTOUR_INDICES) else authenticLeftEyeContour
+    }
 
-    fun getRightEyeContour(): List<LandmarkPoint3D> = getSubset(RIGHT_EYE_CONTOUR_INDICES)
-    fun getRightIrisPoints(): List<LandmarkPoint3D> = getSubset(RIGHT_IRIS_FULL_INDICES)
-    fun getRightIrisCenter(): LandmarkPoint3D? = landmarks.getOrNull(RIGHT_IRIS_CENTER_INDEX)
+    fun getLeftIrisPoints(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) {
+            getSubset(LEFT_IRIS_FULL_INDICES)
+        } else if (authenticLeftIrisCenter != null && authenticLeftIrisBoundary.isNotEmpty()) {
+            listOf(authenticLeftIrisCenter) + authenticLeftIrisBoundary
+        } else if (authenticLeftIrisCenter != null) {
+            listOf(authenticLeftIrisCenter)
+        } else {
+            emptyList()
+        }
+    }
 
-    fun getInnerLipContour(): List<LandmarkPoint3D> = getSubset(INNER_LIP_INDICES)
-    fun getOuterLipContour(): List<LandmarkPoint3D> = getSubset(OUTER_LIP_INDICES)
-    fun getFaceOval(): List<LandmarkPoint3D> = getSubset(FACE_OVAL_INDICES)
+    fun getLeftIrisCenter(): LandmarkPoint3D? {
+        return if (isDenseMesh) landmarks.getOrNull(LEFT_IRIS_CENTER_INDEX) else authenticLeftIrisCenter
+    }
+
+    fun getRightEyeContour(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) getSubset(RIGHT_EYE_CONTOUR_INDICES) else authenticRightEyeContour
+    }
+
+    fun getRightIrisPoints(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) {
+            getSubset(RIGHT_IRIS_FULL_INDICES)
+        } else if (authenticRightIrisCenter != null && authenticRightIrisBoundary.isNotEmpty()) {
+            listOf(authenticRightIrisCenter) + authenticRightIrisBoundary
+        } else if (authenticRightIrisCenter != null) {
+            listOf(authenticRightIrisCenter)
+        } else {
+            emptyList()
+        }
+    }
+
+    fun getRightIrisCenter(): LandmarkPoint3D? {
+        return if (isDenseMesh) landmarks.getOrNull(RIGHT_IRIS_CENTER_INDEX) else authenticRightIrisCenter
+    }
+
+    fun getInnerLipContour(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) getSubset(INNER_LIP_INDICES) else authenticInnerLipContour
+    }
+
+    fun getOuterLipContour(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) getSubset(OUTER_LIP_INDICES) else authenticOuterLipContour
+    }
+
+    fun getFaceOval(): List<LandmarkPoint3D> {
+        return if (isDenseMesh) getSubset(FACE_OVAL_INDICES) else authenticFaceOval
+    }
 
     private fun getSubset(indices: List<Int>): List<LandmarkPoint3D> {
-        if (!isValid) return emptyList()
+        if (!isDenseMesh) return emptyList()
         return indices.mapNotNull { idx -> landmarks.getOrNull(idx) }
     }
 }
