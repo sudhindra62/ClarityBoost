@@ -265,7 +265,7 @@ class EnhancementPlannerUnitTest {
 
     @Test
     fun planned_phase6_features_blocked_from_execution() {
-        val plannedIds = listOf("scratch_removal", "ai_colorization")
+        val plannedIds = listOf("ai_colorization")
         for (id in plannedIds) {
             try {
                 EnhancementRegistry.buildPlan(id, 1024, 1024, null)
@@ -303,10 +303,12 @@ class EnhancementPlannerUnitTest {
         assertEquals("AI Colorization must be marked PLANNED_PHASE6", FeatureCapabilityStatus.PLANNED_PHASE6, colorization.status)
 
         val scratch = EnhancementRegistry.FEATURES.getValue("scratch_removal")
-        assertEquals("Scratch Removal must be marked PLANNED_PHASE6", FeatureCapabilityStatus.PLANNED_PHASE6, scratch.status)
+        assertEquals("Scratch Removal is AVAILABLE_NATIVE via OpenCV morphological inpaint", FeatureCapabilityStatus.AVAILABLE_NATIVE, scratch.status)
+        val scratchPlan = EnhancementRegistry.buildPlan("scratch_removal", 512, 512, null)
+        assertTrue(scratchPlan.stages.any { it.stageId == EnhancementStageId.SCRATCH_INPAINT })
 
         val deblur = EnhancementRegistry.FEATURES.getValue("ai_deblur")
-        assertEquals(FeatureCapabilityStatus.PROTOTYPE, deblur.status)
+        assertEquals(FeatureCapabilityStatus.AVAILABLE_NEURAL, deblur.status)
 
         val oldPhoto = EnhancementRegistry.FEATURES.getValue("old_photo_restoration")
         assertEquals(FeatureCapabilityStatus.PROTOTYPE, oldPhoto.status)

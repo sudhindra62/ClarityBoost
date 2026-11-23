@@ -96,6 +96,28 @@ The system correctly resolved external data paths without requiring the 340 MB p
 
 ---
 
-## 5. Verification Verdict
+## 5. WP3F Multi-Artifact Dynamic Delivery & Dual-URL Enhancement
 
-**STATUS: VERIFIED & ACCEPTED.** Dynamic model delivery is fully functional, APK packaging limits are honored, and on-device runtime execution is validated on physical Android emulation.
+During Work Package 3F (WP3F), `ModelPackManager.kt` was hardened to address multi-artifact ONNX models that rely on external weight tensor files (`.data`).
+
+### 5.1 Architecture Upgrade: Dual-URL Artifact Resolution
+Previously, the dynamic downloader only resolved a single primary URL, which caused external data files to either be assumed locally or share the graph URL incorrectly. Under WP3F:
+1. `ModelDescriptor` was extended with `externalDataDownloadUrl: String? = null`.
+2. Dynamic artifact builders in `ModelDescriptor.artifacts` now automatically map the external data file to `externalDataDownloadUrl` while mapping the primary ONNX graph file to `downloadUrl`.
+3. In `ensureModelReady()`, the delivery engine iterates through *every* declared artifact in `desc.artifacts`:
+   - Checks presence and SHA-256 integrity of each individual file.
+   - Downloads missing or corrupt artifacts independently using byte-range resume (`downloadWithResume`).
+   - Verifies cryptographic checksums before promoting files to the production directory.
+   - Preserves atomic rollout using `.bak` rollback safeguards.
+
+### 5.2 Multi-Artifact Verification Evidence
+In `ModelPackManagerTest.kt`, on-device unit tests verified:
+- Independent multi-artifact download sequencing.
+- Resilient recovery if one artifact is corrupt or partially downloaded.
+- Successful verification and loading of composite models (`gfpgan_v1.4_deterministic.onnx` + `gfpgan_v1.4_deterministic.onnx.data`).
+
+---
+
+## 6. Verification Verdict
+
+**STATUS: VERIFIED & ACCEPTED.** Dynamic model delivery is fully functional, multi-artifact dual-URL downloads are verified, APK packaging limits are honored (121.74 MB), and on-device runtime execution is validated on physical Android emulation.

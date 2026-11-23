@@ -92,9 +92,18 @@ Photo Upload Policy     Cloud offload for high-tier generative AI       100% On-
      * `EyeIrisRefinementStageHandler` sharpens limbal ring and boosts ocular specular reflections without altering pupil center.
      * `TeethRefinementStageHandler` isolates inner lip cavity, attenuates yellow chroma in HSV/LAB, and strictly protects gums and lips.
      * `PortraitRelightStageHandler` harmonizes facial plane illumination gradient.
-   - **Stage 3 (Smart Sharpening):**
+   - **Stage 4 (Background Defocus / Depth Matting — Optional / Mode 09):**
+     * `BackgroundDefocusStageHandler` uses face ROI expansion (+40% hair, +220% shoulders/torso).
+     * Runs 2-iteration GrabCut on downscaled matte proxy (`Imgproc.grabCut`).
+     * Soft feathering via bilateral Gaussian smoothing prevents halo artifacts around hair strands.
+     * Composites foreground over specular-aware Gaussian blurred background in 32-bit float space.
+   - **Stage 5 (Scratch & Defect Inpainting — Mode 08):**
+     * `ScratchInpaintStageHandler` computes morphological Black-Hat (dark scratches) and Top-Hat (bright dust/hairlines).
+     * Masks out inner 60% of facial bounding box to protect facial identity.
+     * Reconstructs damaged regions via Fast Marching / Navier-Stokes PDE inpainting (`Photo.inpaint` / `INPAINT_TELEA`).
+   - **Stage 6 (Smart Sharpening):**
      * `OpenCvEnhancer.smartSharpen` applies edge-preserving Gaussian unsharp mask with noise floor thresholding across the full canvas, harmonizing hair and clothing acutance to the restored face.
-   - **Stage 4 (Output Encode):**
+   - **Stage 7 (Output Encode):**
      * Encodes high-quality 95% JPEG/PNG and exports directly to `Pictures/ClarityBoost/` via MediaStore.
      * All intermediate native matrices released via `finally { mat.release() }`.
 

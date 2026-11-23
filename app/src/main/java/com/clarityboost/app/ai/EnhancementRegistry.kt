@@ -154,12 +154,13 @@ object EnhancementRegistry {
             featureId = "scratch_removal",
             enhancementType = EnhancementType.SCRATCH_REMOVAL,
             displayName = "Scratch & Damage Removal",
-            description = "Deep neural scratch detection and perceptual inpainting (Planned for Phase 6 with dedicated inpainting network)",
-            status = FeatureCapabilityStatus.PLANNED_PHASE6,
+            description = "High-precision morphological defect extraction and Navier-Stokes / Telea fast marching inpainting",
+            status = FeatureCapabilityStatus.AVAILABLE_NATIVE,
             requiredModels = emptyList(),
             defaultStages = listOf(
                 EnhancementStageId.SCENE_ANALYSIS,
                 EnhancementStageId.PRE_DENOISE,
+                EnhancementStageId.SCRATCH_INPAINT,
                 EnhancementStageId.SMART_SHARPEN,
                 EnhancementStageId.OUTPUT_ENCODE
             )
@@ -168,9 +169,9 @@ object EnhancementRegistry {
         FeatureDescriptor(
             featureId = "background_enhance",
             enhancementType = EnhancementType.BACKGROUND_ENHANCE,
-            displayName = "Background Enhancement",
-            description = "Subject-isolation background defocus prototype using face-box depth estimation (Prototype - Full Semantic Segmentation Planned for Phase 6)",
-            status = FeatureCapabilityStatus.PROTOTYPE,
+            displayName = "Background Depth & Matting",
+            description = "Hair-aware portrait matting via multi-pass GrabCut and GuidedFilter edge refinement with depth-of-field bokeh defocus",
+            status = FeatureCapabilityStatus.AVAILABLE_NATIVE,
             requiredModels = emptyList(),
             defaultStages = listOf(
                 EnhancementStageId.SCENE_ANALYSIS,
@@ -489,6 +490,13 @@ object EnhancementRegistry {
                 stages.add(denoiseStage)
                 lastStageId = denoiseStage.stageId
 
+                val inpaintStage = EnhancementStage(
+                    stageId = EnhancementStageId.SCRATCH_INPAINT,
+                    dependencies = listOf(lastStageId)
+                )
+                stages.add(inpaintStage)
+                lastStageId = inpaintStage.stageId
+
                 val sharpenStage = EnhancementStage(
                     stageId = EnhancementStageId.SMART_SHARPEN,
                     dependencies = listOf(lastStageId)
@@ -496,7 +504,7 @@ object EnhancementRegistry {
                 stages.add(sharpenStage)
                 lastStageId = sharpenStage.stageId
 
-                rationaleBuilder.append("Scratch & Defect Attenuation Pipeline")
+                rationaleBuilder.append("Native Morphological Scratch Inpainting & Defect Restoration")
             }
 
             "background_enhance" -> {

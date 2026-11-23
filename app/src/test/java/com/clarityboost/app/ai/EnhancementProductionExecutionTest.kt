@@ -81,7 +81,7 @@ class EnhancementProductionExecutionTest {
 
     @Test
     fun feature_identity_planned_features_rejected_pre_flight() {
-        val plannedModes = listOf("scratch_removal", "ai_colorization")
+        val plannedModes = listOf("ai_colorization")
         for (mode in plannedModes) {
             try {
                 EnhancementRegistry.buildPlan(mode, 512, 512, null)
@@ -212,7 +212,7 @@ class EnhancementProductionExecutionTest {
     @Test
     fun progress_computation_bounded_between_zero_and_one() {
         for (feature in EnhancementType.PRIMARY_14_MODES) {
-            if (feature.featureId == "scratch_removal" || feature.featureId == "ai_colorization") continue
+            if (feature.featureId == "ai_colorization") continue
             val plan = EnhancementRegistry.buildPlan(feature.featureId, 640, 480, null)
             for (stage in plan.stages) {
                 val p0 = plan.computeProgress(stage.stageId, 0.0f)

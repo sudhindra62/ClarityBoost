@@ -23,6 +23,7 @@ enum class EnhancementStageId(
     TEETH_REFINE("Teeth & Oral Refinement", "Inner-lip contour and conservative enamel tone correction with gum protection", 0.15f),
     PORTRAIT_RELIGHT("Portrait Relighting & Texture Guard", "Surface normal illumination balancing with authentic pore preservation", 0.15f),
     BACKGROUND_DEFOCUS("Background Optimization", "Refining subject contrast and depth separation", 0.15f),
+    SCRATCH_INPAINT("Scratch & Defect Inpainting", "Morphological defect detection and Navier-Stokes / Telea content inpainting", 0.15f),
     COLOR_CORRECTION("Tone & Color Calibration", "Adaptive histogram equalization (CLAHE) and white-balance correction", 0.10f),
     SMART_SHARPEN("Smart Edge Sharpening", "Edge-preserving unsharp masking with anti-ringing guard", 0.10f),
     OUTPUT_ENCODE("Output Encoding", "Lossless PNG / high-fidelity JPEG compression to gallery cache", 0.05f)

@@ -57,6 +57,7 @@ class ModelPackManager @Inject constructor(
         val externalDataSizeBytes: Long? = null,
         val isCoreBundled: Boolean,
         val downloadUrl: String? = null,
+        val externalDataDownloadUrl: String? = null,
         val requiredForFeatures: List<String>,
         val license: String = "Research / Non-Commercial / Apache-2.0",
         val provenance: String = "",
@@ -83,7 +84,7 @@ class ModelPackManager @Inject constructor(
                             expectedSha256 = externalDataSha256,
                             expectedSizeBytes = externalDataSizeBytes,
                             isExternalData = true,
-                            downloadUrl = null
+                            downloadUrl = externalDataDownloadUrl
                         )
                     )
                 }
@@ -143,7 +144,8 @@ class ModelPackManager @Inject constructor(
             primarySizeBytes = 1_019_490L,
             externalDataSizeBytes = 340_197_376L,
             isCoreBundled = false,
-            downloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/gfpgan_v1.4_deterministic.onnx.data",
+            downloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/gfpgan_v1.4_deterministic.onnx",
+            externalDataDownloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/gfpgan_v1.4_deterministic.onnx.data",
             requiredForFeatures = listOf("ai_face_restoration", "old_photo_restoration", "ai_beautify", "ai_auto_enhance"),
             license = "Apache-2.0",
             provenance = "Tencent ARC Lab GFPGAN Clean Official Export",
@@ -163,7 +165,8 @@ class ModelPackManager @Inject constructor(
             primarySizeBytes = 2_111_143L,
             externalDataSizeBytes = 66_737_664L,
             isCoreBundled = false,
-            downloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/realesrgan_x4.onnx.data",
+            downloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/realesrgan_x4.onnx",
+            externalDataDownloadUrl = "https://github.com/sudhindra62/REA_ClarityBoost-/releases/download/v1.0-models/realesrgan_x4.onnx.data",
             requiredForFeatures = listOf("ai_uhd_upscaling", "ai_auto_enhance"),
             license = "BSD-3-Clause",
             provenance = "Real-ESRGAN Official Release x4 Plus",
@@ -296,7 +299,7 @@ class ModelPackManager @Inject constructor(
             }
         }
         if (dataFile != null && (!dataFile.exists() || dataFile.length() != desc.externalDataSizeBytes)) {
-            return if (!desc.isCoreBundled && desc.downloadUrl == null) {
+            return if (!desc.isCoreBundled && (desc.downloadUrl == null || desc.externalDataDownloadUrl == null)) {
                 ModelState.SourceNotConfigured
             } else {
                 ModelState.NotInstalled
@@ -322,7 +325,7 @@ class ModelPackManager @Inject constructor(
             return ModelState.NotInstalled
         }
 
-        return if (desc.downloadUrl == null) {
+        return if (desc.downloadUrl == null || (dataFile != null && desc.externalDataDownloadUrl == null)) {
             ModelState.SourceNotConfigured
         } else {
             ModelState.Corrupted("Corrupted file on disk")
@@ -454,15 +457,28 @@ class ModelPackManager @Inject constructor(
                 }
             }
 
-            // 3. Dynamic download check
-            val downloadUrl = desc.downloadUrl
-            if (downloadUrl == null) {
-                stateFlow.value = ModelState.SourceNotConfigured
-                throw IllegalStateException("Model source not configured for $modelId")
+            // 3. Dynamic download check: find all artifacts needing download
+            val artifactsToDownload = desc.artifacts.filter { artifact ->
+                val targetFile = File(modelDir, artifact.fileName)
+                !targetFile.exists() || targetFile.length() != artifact.expectedSizeBytes || !verifyFileSha256(targetFile, artifact.expectedSha256)
+            }
+
+            if (artifactsToDownload.isEmpty()) {
+                val resolved = ResolvedModel(modelId, primaryFile, dataFile, desc.primarySha256, desc.version)
+                stateFlow.value = ModelState.Ready(resolved)
+                onProgress?.invoke(1.0f)
+                return@withContext resolved
+            }
+
+            for (artifact in artifactsToDownload) {
+                if (artifact.downloadUrl == null) {
+                    stateFlow.value = ModelState.SourceNotConfigured
+                    throw IllegalStateException("Model artifact source not configured for ${artifact.fileName}")
+                }
             }
 
             // 4. Check disk space before downloading
-            val requiredBytes = desc.primarySizeBytes + (desc.externalDataSizeBytes ?: 0L)
+            val requiredBytes = artifactsToDownload.sumOf { it.expectedSizeBytes }
             val availableBytes = getAvailableStorageBytes()
             if (availableBytes < requiredBytes + (100 * 1024 * 1024L)) {
                 val msg = "Insufficient disk space: need ${requiredBytes / 1024 / 1024} MB, have ${availableBytes / 1024 / 1024} MB"
@@ -470,19 +486,29 @@ class ModelPackManager @Inject constructor(
                 throw IllegalStateException(msg)
             }
 
-            // 5. Download model
+            // 5. Download model artifacts sequentially with resume and SHA-256 verification
             stateFlow.value = ModelState.Downloading(0.0f, 0L, requiredBytes)
-            val downloadedFile = try {
-                downloadWithResume(
-                    url = downloadUrl,
-                    destination = primaryFile,
-                    expectedSha256 = desc.primarySha256,
-                    totalBytes = desc.primarySizeBytes,
-                    onProgress = { progress, downloaded, total ->
-                        stateFlow.value = ModelState.Downloading(progress, downloaded, total)
-                        onProgress?.invoke(progress)
-                    }
-                )
+            var totalDownloadedSoFar = 0L
+
+            try {
+                for (artifact in artifactsToDownload) {
+                    val targetFile = File(modelDir, artifact.fileName)
+                    val artifactUrl = artifact.downloadUrl!!
+
+                    downloadWithResume(
+                        url = artifactUrl,
+                        destination = targetFile,
+                        expectedSha256 = artifact.expectedSha256,
+                        totalBytes = artifact.expectedSizeBytes,
+                        onProgress = { _, currentDownloaded, _ ->
+                            val currentTotal = totalDownloadedSoFar + currentDownloaded
+                            val progress = if (requiredBytes > 0L) (currentTotal.toFloat() / requiredBytes.toFloat()).coerceIn(0.0f, 1.0f) else 1.0f
+                            stateFlow.value = ModelState.Downloading(progress, currentTotal, requiredBytes)
+                            onProgress?.invoke(progress)
+                        }
+                    )
+                    totalDownloadedSoFar += artifact.expectedSizeBytes
+                }
             } catch (e: CancellationException) {
                 stateFlow.value = ModelState.Cancelled
                 throw e
@@ -491,8 +517,9 @@ class ModelPackManager @Inject constructor(
                 throw e
             }
 
-            val resolved = ResolvedModel(modelId, downloadedFile, dataFile, desc.primarySha256, desc.version)
+            val resolved = ResolvedModel(modelId, primaryFile, dataFile, desc.primarySha256, desc.version)
             stateFlow.value = ModelState.Ready(resolved)
+            onProgress?.invoke(1.0f)
             return@withContext resolved
         }
     }

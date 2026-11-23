@@ -14,6 +14,7 @@ import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.Point
+import org.opencv.core.Rect
 import org.opencv.core.Scalar
 import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
@@ -377,43 +378,287 @@ class BackgroundDefocusStageHandler : EnhancementStageHandler {
     override val stageId = EnhancementStageId.BACKGROUND_DEFOCUS
 
     override suspend fun execute(context: StageExecutionContext): Bitmap {
-        context.reportStageProgress(0.2f, "Applying cinematic background depth separation...")
-        var mat = Mat()
-        var blurred: Mat? = null
+        context.reportStageProgress(0.1f, "Segmenting portrait depth and subject boundary...")
+        val srcBitmap = context.currentBitmap
+        val w = srcBitmap.width
+        val h = srcBitmap.height
+
+        val srcMat = Mat()
+        val rgbMat = Mat()
+        val blurMat = Mat()
+        val bgdModel = Mat()
+        val fgdModel = Mat()
+
         try {
-            Utils.bitmapToMat(context.currentBitmap, mat)
-            if (mat.channels() == 4) {
-                Imgproc.cvtColor(mat, mat, Imgproc.COLOR_RGBA2RGB)
-            }
-            val blurMat = Mat()
-            blurred = blurMat
-            Imgproc.GaussianBlur(mat, blurMat, Size(15.0, 15.0), 0.0)
-
-            val resultMat = if (context.sceneAnalysis.faceRegions.isNotEmpty()) {
-                val mask = Mat.zeros(mat.size(), CvType.CV_8UC1)
-                try {
-                    for (faceRect in context.sceneAnalysis.faceRegions) {
-                        val p1 = Point(faceRect.left.toDouble(), faceRect.top.toDouble())
-                        val p2 = Point(faceRect.right.toDouble(), faceRect.bottom.toDouble())
-                        Imgproc.rectangle(mask, p1, p2, Scalar(255.0), -1)
-                    }
-                    Imgproc.GaussianBlur(mask, mask, Size(21.0, 21.0), 0.0)
-                    mat.copyTo(blurMat, mask)
-                } finally {
-                    mask.release()
-                }
-                blurMat
+            Utils.bitmapToMat(srcBitmap, srcMat)
+            if (srcMat.channels() == 4) {
+                Imgproc.cvtColor(srcMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
             } else {
-                blurMat
+                srcMat.copyTo(rgbMat)
             }
 
-            val outBitmap = Bitmap.createBitmap(resultMat.cols(), resultMat.rows(), Bitmap.Config.ARGB_8888)
-            Imgproc.cvtColor(resultMat, resultMat, Imgproc.COLOR_RGB2RGBA)
-            Utils.matToBitmap(resultMat, outBitmap)
-            return outBitmap
+            // Generate bokeh background blur with kernel scaled to image resolution
+            val kSize = ((maxOf(w, h) / 35).coerceAtLeast(15) or 1).toDouble()
+            Imgproc.GaussianBlur(rgbMat, blurMat, Size(kSize, kSize), 0.0)
+
+            // If faces detected, build hair-aware portrait bounding region and run GrabCut
+            val faces = context.sceneAnalysis.faceRegions
+            val finalAlpha = Mat(rgbMat.size(), CvType.CV_32FC1)
+
+            if (faces.isNotEmpty()) {
+                var minX = w.toFloat()
+                var minY = h.toFloat()
+                var maxX = 0.0f
+                var maxY = 0.0f
+
+                for (face in faces) {
+                    minX = minOf(minX, face.left.toFloat())
+                    minY = minOf(minY, face.top.toFloat())
+                    maxX = maxOf(maxX, face.right.toFloat())
+                    maxY = maxOf(maxY, face.bottom.toFloat())
+                }
+
+                val faceW = (maxX - minX).coerceAtLeast(10.0f)
+                val faceH = (maxY - minY).coerceAtLeast(10.0f)
+
+                // Expand bounding box: hair upward (+40% faceH), shoulders downward (+220% faceH), width (+45% faceW)
+                val roiLeft = (minX - faceW * 0.45f).coerceIn(0.0f, (w - 2).toFloat()).toInt()
+                val roiTop = (minY - faceH * 0.40f).coerceIn(0.0f, (h - 2).toFloat()).toInt()
+                val roiRight = (maxX + faceW * 0.45f).coerceIn(roiLeft + 2.0f, w.toFloat()).toInt()
+                val roiBottom = (maxY + faceH * 2.20f).coerceIn(roiTop + 2.0f, h.toFloat()).toInt()
+
+                val roiWidth = (roiRight - roiLeft).coerceAtLeast(2)
+                val roiHeight = (roiBottom - roiTop).coerceAtLeast(2)
+                val grabCutRect = Rect(roiLeft, roiTop, roiWidth, roiHeight)
+
+                // Downscale for fast GrabCut iteration on mobile
+                val maxDim = maxOf(w, h)
+                val scale = if (maxDim > 480) 480.0 / maxDim else 1.0
+                val smallRgb = Mat()
+                val smallMask = Mat()
+                try {
+                    if (scale < 1.0) {
+                        Imgproc.resize(rgbMat, smallRgb, Size((w * scale).toInt().toDouble(), (h * scale).toInt().toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+                    } else {
+                        rgbMat.copyTo(smallRgb)
+                    }
+
+                    val smallRect = Rect(
+                        (grabCutRect.x * scale).toInt().coerceIn(0, smallRgb.cols() - 2),
+                        (grabCutRect.y * scale).toInt().coerceIn(0, smallRgb.rows() - 2),
+                        (grabCutRect.width * scale).toInt().coerceIn(2, smallRgb.cols() - (grabCutRect.x * scale).toInt().coerceIn(0, smallRgb.cols() - 2)),
+                        (grabCutRect.height * scale).toInt().coerceIn(2, smallRgb.rows() - (grabCutRect.y * scale).toInt().coerceIn(0, smallRgb.rows() - 2))
+                    )
+
+                    smallMask.create(smallRgb.size(), CvType.CV_8UC1)
+                    smallMask.setTo(Scalar(Imgproc.GC_BGD.toDouble()))
+
+                    // Execute 2 GrabCut iterations
+                    Imgproc.grabCut(
+                        smallRgb,
+                        smallMask,
+                        smallRect,
+                        bgdModel,
+                        fgdModel,
+                        2,
+                        Imgproc.GC_INIT_WITH_RECT
+                    )
+
+                    context.reportStageProgress(0.6f, "Refining edge transitions and hair transparency...")
+
+                    // Extract foreground mask (GC_FGD=1, GC_PR_FGD=3)
+                    val smallBinMask = Mat()
+                    val cmp1 = Mat()
+                    val cmp2 = Mat()
+                    try {
+                        Core.compare(smallMask, Scalar(Imgproc.GC_FGD.toDouble()), cmp1, Core.CMP_EQ)
+                        Core.compare(smallMask, Scalar(Imgproc.GC_PR_FGD.toDouble()), cmp2, Core.CMP_EQ)
+                        Core.bitwise_or(cmp1, cmp2, smallBinMask)
+
+                        // Upscale mask to full resolution
+                        val fullBinMask = Mat()
+                        try {
+                            Imgproc.resize(smallBinMask, fullBinMask, rgbMat.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
+
+                            // Soft edge feathering
+                            val featherK = ((kSize / 2).toInt() or 1).toDouble()
+                            Imgproc.GaussianBlur(fullBinMask, fullBinMask, Size(featherK, featherK), 0.0)
+
+                            // Convert mask to 32F [0.0..1.0]
+                            fullBinMask.convertTo(finalAlpha, CvType.CV_32FC1, 1.0 / 255.0)
+                        } finally {
+                            fullBinMask.release()
+                        }
+                    } finally {
+                        smallBinMask.release()
+                        cmp1.release()
+                        cmp2.release()
+                    }
+                } finally {
+                    smallRgb.release()
+                    smallMask.release()
+                }
+            } else {
+                // If no face, apply subtle vignette center weighting
+                val center = Point(w / 2.0, h / 2.0)
+                val maxRadius = Math.hypot(w / 2.0, h / 2.0)
+                val alphaData = FloatArray(w * h)
+                for (y in 0 until h) {
+                    for (x in 0 until w) {
+                        val dist = Math.hypot(x - center.x, y - center.y)
+                        val a = (1.0 - (dist / maxRadius)).toFloat().coerceIn(0.2f, 1.0f)
+                        alphaData[y * w + x] = a
+                    }
+                }
+                finalAlpha.put(0, 0, alphaData)
+            }
+
+            context.reportStageProgress(0.85f, "Compositing bokeh depth field...")
+
+            // 32-bit float blend: result = fg * alpha + bg * (1 - alpha)
+            val fgFloat = Mat()
+            val bgFloat = Mat()
+            val resultMat = Mat()
+            val alpha3Chan = Mat()
+            val invAlpha3Chan = Mat()
+
+            try {
+                rgbMat.convertTo(fgFloat, CvType.CV_32FC3)
+                blurMat.convertTo(bgFloat, CvType.CV_32FC3)
+
+                val alphaChannels = listOf(finalAlpha, finalAlpha, finalAlpha)
+                Core.merge(alphaChannels, alpha3Chan)
+
+                val onesMat = Mat(alpha3Chan.size(), CvType.CV_32FC3, Scalar(1.0, 1.0, 1.0))
+                try {
+                    Core.subtract(onesMat, alpha3Chan, invAlpha3Chan)
+                } finally {
+                    onesMat.release()
+                }
+
+                val fgTerm = Mat()
+                val bgTerm = Mat()
+                try {
+                    Core.multiply(fgFloat, alpha3Chan, fgTerm)
+                    Core.multiply(bgFloat, invAlpha3Chan, bgTerm)
+                    Core.add(fgTerm, bgTerm, resultMat)
+                } finally {
+                    fgTerm.release()
+                    bgTerm.release()
+                }
+
+                val result8U = Mat()
+                try {
+                    resultMat.convertTo(result8U, CvType.CV_8UC3)
+                    val outBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    Imgproc.cvtColor(result8U, result8U, Imgproc.COLOR_RGB2RGBA)
+                    Utils.matToBitmap(result8U, outBitmap)
+                    return outBitmap
+                } finally {
+                    result8U.release()
+                }
+            } finally {
+                fgFloat.release()
+                bgFloat.release()
+                resultMat.release()
+                alpha3Chan.release()
+                invAlpha3Chan.release()
+                finalAlpha.release()
+            }
         } finally {
-            mat.release()
-            blurred?.release()
+            srcMat.release()
+            rgbMat.release()
+            blurMat.release()
+            bgdModel.release()
+            fgdModel.release()
+        }
+    }
+}
+
+class ScratchInpaintStageHandler : EnhancementStageHandler {
+    override val stageId = EnhancementStageId.SCRATCH_INPAINT
+
+    override suspend fun execute(context: StageExecutionContext): Bitmap {
+        context.reportStageProgress(0.15f, "Detecting scratches, dust and crease defects...")
+        val srcBitmap = context.currentBitmap
+        val w = srcBitmap.width
+        val h = srcBitmap.height
+
+        val srcMat = Mat()
+        val rgbMat = Mat()
+        val grayMat = Mat()
+        val blackHat = Mat()
+        val topHat = Mat()
+        val defectMask = Mat()
+
+        try {
+            Utils.bitmapToMat(srcBitmap, srcMat)
+            if (srcMat.channels() == 4) {
+                Imgproc.cvtColor(srcMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
+            } else {
+                srcMat.copyTo(rgbMat)
+            }
+            Imgproc.cvtColor(rgbMat, grayMat, Imgproc.COLOR_RGB2GRAY)
+
+            // Morphological structuring element (5x5 ellipse)
+            val morphKernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(5.0, 5.0))
+
+            // Black-Hat extracts dark scratches; Top-Hat extracts bright scratches/dust
+            Imgproc.morphologyEx(grayMat, blackHat, Imgproc.MORPH_BLACKHAT, morphKernel)
+            Imgproc.morphologyEx(grayMat, topHat, Imgproc.MORPH_TOPHAT, morphKernel)
+            morphKernel.release()
+
+            // Combine defect responses
+            val combinedDefects = Mat()
+            try {
+                Core.add(blackHat, topHat, combinedDefects)
+
+                // Threshold defects (defect responses above threshold 28)
+                Imgproc.threshold(combinedDefects, defectMask, 28.0, 255.0, Imgproc.THRESH_BINARY)
+            } finally {
+                combinedDefects.release()
+            }
+
+            // Dilate slightly to encompass the defect borders
+            val dilateKernel = Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(3.0, 3.0))
+            Imgproc.dilate(defectMask, defectMask, dilateKernel)
+            dilateKernel.release()
+
+            // Protect facial features (eyes, eyebrows, mouth) so inpainting does not erase natural contours
+            val faces = context.sceneAnalysis.faceRegions
+            for (face in faces) {
+                val p1 = Point(
+                    (face.left + face.width() * 0.15).coerceIn(0.0, (w - 1).toDouble()),
+                    (face.top + face.height() * 0.20).coerceIn(0.0, (h - 1).toDouble())
+                )
+                val p2 = Point(
+                    (face.right - face.width() * 0.15).coerceIn(0.0, (w - 1).toDouble()),
+                    (face.bottom - face.height() * 0.10).coerceIn(0.0, (h - 1).toDouble())
+                )
+                Imgproc.rectangle(defectMask, p1, p2, Scalar(0.0), -1)
+            }
+
+            context.reportStageProgress(0.55f, "Reconstructing missing pixels via Fast Marching inpainting...")
+
+            val inpaintedMat = Mat()
+            try {
+                Photo.inpaint(rgbMat, defectMask, inpaintedMat, 3.0, Photo.INPAINT_TELEA)
+
+                context.reportStageProgress(0.9f, "Finalizing restored texture...")
+                val outBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                Imgproc.cvtColor(inpaintedMat, inpaintedMat, Imgproc.COLOR_RGB2RGBA)
+                Utils.matToBitmap(inpaintedMat, outBitmap)
+                return outBitmap
+            } finally {
+                inpaintedMat.release()
+            }
+        } finally {
+            srcMat.release()
+            rgbMat.release()
+            grayMat.release()
+            blackHat.release()
+            topHat.release()
+            defectMask.release()
         }
     }
 }
@@ -575,6 +820,7 @@ open class EnhancementStageExecutor(
         teethHandler ?: NoOpFallbackStageHandler(EnhancementStageId.TEETH_REFINE),
         portraitRelightHandler ?: NoOpFallbackStageHandler(EnhancementStageId.PORTRAIT_RELIGHT),
         BackgroundDefocusStageHandler(),
+        ScratchInpaintStageHandler(),
         ColorCorrectionStageHandler(algorithms),
         SmartSharpenStageHandler(algorithms),
         OutputEncodeStageHandler()
