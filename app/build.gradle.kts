@@ -6,7 +6,7 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
-layout.buildDirectory.set(file("build_ci"))
+layout.buildDirectory.set(file(project.findProperty("customBuildDir") as? String ?: "build_wp3h"))
 
 android {
     namespace = "com.clarityboost.app"

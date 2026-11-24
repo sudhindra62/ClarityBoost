@@ -291,6 +291,52 @@ Hypic (`com.xt.retouchoversea`) is ByteDance's flagship computer-vision and AI p
 
 ---
 
+### HY-FEAT-12: Adaptive Natural AI Clarity Refinement Profiles
+* **Feature ID:** `HY-FEAT-12`
+* **Feature Name:** Adaptive Natural AI Clarity Refinement (LIGHT, NATURAL, STRONG)
+* **Access Tier:** Free (Standard) / VIP (Pro Clarity)
+* **User Workflow:** Edit $\to$ "Clarity" $\to$ Profile selector [LIGHT, NATURAL, STRONG].
+* **Input:** RGB image bitmap ($W \times H$).
+* **Output:** Edge-enhanced RGB image with strictly zero color shift and anchored luminance.
+* **Processing Mode:** On-Device (CIE $L^*a^*b^*$ bilateral frequency decomposition).
+* **Runtime:** OpenCV native C++ acceleration via JNI.
+* **Mathematical Invariants:** $\Delta E_{a^*} = 0.00, \Delta E_{b^*} = 0.00$; mean luminance drift $\le 3.0\%$.
+* **Profiles:** LIGHT ($\beta = 1.15, \gamma = 0.15, 70/30$), NATURAL ($\beta = 1.30, \gamma = 0.25, 85/15$), STRONG ($\beta = 1.50, \gamma = 0.35, 90/10$).
+* **Gating Policy:** Selective GFPGAN gating: sharp faces ($\text{sharpness} \ge 0.65$) bypass generative restoration to preserve natural pores and unique identity.
+* **ClarityBoost Mapping:** `ai_auto_enhance` (Canonical ID 01) & `NATURAL_CLARITY` stage handler.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
+### HY-FEAT-13: True 3-Band Trimap Hair Matting & Boundary Color Decontamination
+* **Feature ID:** `HY-FEAT-13`
+* **Feature Name:** True Hair-Aware Portrait Matting & Color Decontamination
+* **Access Tier:** Free (Cutout) / VIP (Hair Strand Studio)
+* **User Workflow:** Edit $\to$ "Cutout" $\to$ Generates continuous alpha matte, transparent PNG cutout, and bokeh defocus.
+* **Input:** RGB portrait image ($W \times H$).
+* **Output:** Continuous alpha matte $[0..255]$ ($>3,200$ transition px) + transparent cutout + decontaminated bokeh composite.
+* **Processing Mode:** On-Device (3-Band Morphological Trimap + Guided Filter with full-res RGB guide).
+* **Runtime:** OpenCV native C++ acceleration via JNI.
+* **Quality Findings:** Zero boundary halos around hair strands due to local color decontamination: $C_{\text{decontam}} = (C_{\text{obs}} - (1 - \alpha) C_{\text{bg}}) / \alpha$.
+* **ClarityBoost Mapping:** `background_enhance` (Canonical ID 09) & `BACKGROUND_DEFOCUS` stage handler.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
+### HY-FEAT-14: Interactive Smart Eraser with Facial/Eye Protection Guard
+* **Feature ID:** `HY-FEAT-14`
+* **Feature Name:** Interactive Smart Eraser & Defect Inpainting
+* **Access Tier:** Free (Brush Removal) / VIP (Generative Object Fill)
+* **User Workflow:** Edit $\to$ "Erase" $\to$ Brush over unwanted objects or blemishes $\to$ Instant seamless blend.
+* **Input:** RGB image + user brush mask bitmap (or automated Top-Hat / Black-Hat scratch detection).
+* **Output:** Inpainted image with seamless $3\times 3$ Gaussian feathered boundary transitions.
+* **Safety Mechanism:** Active Face & Eye Protection Guard: automatically blocks user brush strokes from erasing eyes, eyebrows, or lips unless explicitly confirmed via `allow_face_erasure`.
+* **Adaptive Engine:** Navier-Stokes PDE ($>25,000$ px clusters) vs. Telea Fast Marching (hairlines).
+* **ClarityBoost Mapping:** `scratch_removal` (Canonical ID 08) & `SCRATCH_INPAINT` stage handler.
+* **Implementation Status:** **ACCEPTED & INTEGRATED**.
+
+---
+
 ## 3. Entitlement & Paywall Analysis
 
 | Feature | Free Tier Limits | VIP Entitlement Benefit | Paywall Enforcement Method | ClarityBoost Policy |

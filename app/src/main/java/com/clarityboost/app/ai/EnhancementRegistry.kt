@@ -283,6 +283,13 @@ object EnhancementRegistry {
             "ai_auto_enhance" -> {
                 rationaleBuilder.append("Natural AI Clarity Orchestration: ")
                 if (analysis != null) {
+                    // 1. Adaptive Profile Selection
+                    val clarityProfile = when {
+                        analysis.sharpness >= 0.70f -> NaturalClarityProfile.LIGHT
+                        analysis.isSoft || analysis.blurScore > 0.60f -> NaturalClarityProfile.STRONG
+                        else -> NaturalClarityProfile.NATURAL
+                    }
+
                     // Stage 1: Noise / Compression artifact suppression (gentle edge-preserving denoise)
                     if (analysis.hasCompressionArtifacts || analysis.isHighNoise) {
                         val stage = EnhancementStage(
@@ -294,8 +301,14 @@ object EnhancementRegistry {
                         rationaleBuilder.append("[Denoise: artifacts/noise detected (noiseLevel=${analysis.noiseLevel})] ")
                     }
 
-                    // Stage 2: Facial Restoration (GFPGAN on-device when faces are present, scale-adaptive fidelity)
-                    if (analysis.faceCount > 0) {
+                    // Stage 2: Selective GFPGAN Gating
+                    // Do NOT apply GFPGAN automatically to every detected face.
+                    // Apply GFPGAN only when face quality analysis indicates genuine need (soft/degraded face < 0.65 sharpness or small scale or isSoft).
+                    // If face is already sharp (>= 0.65), do NOT add STAGE_B_FACE_RESTORE to prevent identity alteration and plastic skin.
+                    val shouldRestoreFace = analysis.faceCount > 0 &&
+                        (analysis.sharpness < 0.65f || analysis.isSoft || analysis.faceScaleCategory == com.clarityboost.app.data.enhancement.FaceScaleCategory.SMALL)
+
+                    if (shouldRestoreFace) {
                         val stage = EnhancementStage(
                             stageId = EnhancementStageId.STAGE_B_FACE_RESTORE,
                             requiredModels = listOf(MODEL_GFPGAN),
@@ -303,17 +316,20 @@ object EnhancementRegistry {
                         )
                         stages.add(stage)
                         lastStageId = stage.stageId
-                        rationaleBuilder.append("[Face Restore: ${analysis.faceCount} face(s) detected] ")
+                        rationaleBuilder.append("[Face Restore: ${analysis.faceCount} face(s) need restoration (sharpness=${analysis.sharpness})] ")
+                    } else if (analysis.faceCount > 0) {
+                        rationaleBuilder.append("[Face Restore Gated: face is already sharp (sharpness=${analysis.sharpness} >= 0.65), preserving authentic identity] ")
                     }
 
-                    // Stage 3: Natural Clarity (Dedicated CIELAB luminance detail reconstruction, 0 color shift, 0 exposure change)
+                    // Stage 3: Natural Clarity (Dedicated CIELAB luminance detail reconstruction with adaptive profile)
                     val clarityStage = EnhancementStage(
                         stageId = EnhancementStageId.NATURAL_CLARITY,
-                        dependencies = listOf(lastStageId)
+                        dependencies = listOf(lastStageId),
+                        parameters = mapOf("profile" to clarityProfile)
                     )
                     stages.add(clarityStage)
                     lastStageId = clarityStage.stageId
-                    rationaleBuilder.append("[Natural Clarity: Edge-preserving luminance texture reconstruction] ")
+                    rationaleBuilder.append("[Natural Clarity Profile=${clarityProfile.displayName}: boost=${clarityProfile.boostFactor}] ")
 
                     // Stage 4: Smart Sharpening (Edge-adaptive acutance with anti-ringing guard)
                     val stage = EnhancementStage(
@@ -326,7 +342,8 @@ object EnhancementRegistry {
                 } else {
                     val clarityStage = EnhancementStage(
                         stageId = EnhancementStageId.NATURAL_CLARITY,
-                        dependencies = listOf(lastStageId)
+                        dependencies = listOf(lastStageId),
+                        parameters = mapOf("profile" to NaturalClarityProfile.NATURAL)
                     )
                     stages.add(clarityStage)
                     lastStageId = clarityStage.stageId

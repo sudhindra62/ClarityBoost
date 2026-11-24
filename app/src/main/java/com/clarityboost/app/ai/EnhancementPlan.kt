@@ -31,6 +31,32 @@ enum class EnhancementStageId(
 }
 
 /**
+ * Internal Tuning Profiles for Natural AI Clarity Refinement (Feature 1).
+ *
+ * LIGHT: Subtle edge acutance, gentle micro-contrast, zero risk of oversharpening.
+ * NATURAL (Default): Balanced texture reconstruction, optimal for standard portraits and landscapes.
+ * STRONG: Aggressive detail recovery for soft, degraded, or out-of-focus imagery.
+ */
+enum class NaturalClarityProfile(
+    val id: String,
+    val displayName: String,
+    val boostFactor: Double,
+    val unsharpStrength: Double,
+    val enhancedBlendWeight: Double,
+    val originalBlendWeight: Double
+) {
+    LIGHT("light", "Light Clarity", 1.15, 0.15, 0.70, 0.30),
+    NATURAL("natural", "Natural Clarity", 1.30, 0.25, 0.85, 0.15),
+    STRONG("strong", "Strong Restoration", 1.50, 0.35, 0.90, 0.10);
+
+    companion object {
+        fun fromId(id: String?): NaturalClarityProfile {
+            return values().firstOrNull { it.id.equals(id, ignoreCase = true) } ?: NATURAL
+        }
+    }
+}
+
+/**
  * A discrete executable stage within an [EnhancementPlan].
  */
 data class EnhancementStage(

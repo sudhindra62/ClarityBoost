@@ -207,6 +207,48 @@ class EnhancementPlannerUnitTest {
     }
 
     @Test
+    fun selective_gfpgan_gating_gates_face_restoration_when_face_is_already_sharp() {
+        // High-quality, sharp portrait (sharpness >= 0.65, not soft)
+        val sharpFaceAnalysis = createSyntheticSceneAnalysis(
+            brightness = 0.55f,
+            sharpness = 0.82f,
+            isSoft = false,
+            faceCount = 1
+        )
+        val plan = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 1080, 1920, sharpFaceAnalysis)
+        val stageIds = plan.stages.map { it.stageId }
+
+        // Must gate GFPGAN: do NOT restore faces that are already sharp, preventing synthetic identity alteration
+        assertFalse("Sharp face (sharpness >= 0.65) must NOT invoke STAGE_B_FACE_RESTORE", stageIds.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Sharp face portrait must still apply NATURAL_CLARITY", stageIds.contains(EnhancementStageId.NATURAL_CLARITY))
+
+        // Check clarity profile selected is LIGHT for high-sharpness input
+        val clarityStage = plan.stages.first { it.stageId == EnhancementStageId.NATURAL_CLARITY }
+        assertEquals(NaturalClarityProfile.LIGHT, clarityStage.parameters["profile"])
+    }
+
+    @Test
+    fun selective_gfpgan_gating_invokes_face_restoration_when_face_is_soft_or_degraded() {
+        // Low-quality / degraded portrait (sharpness < 0.65 or isSoft=true)
+        val softFaceAnalysis = createSyntheticSceneAnalysis(
+            brightness = 0.40f,
+            sharpness = 0.45f,
+            isSoft = true,
+            faceCount = 1
+        )
+        val plan = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 640, 480, softFaceAnalysis)
+        val stageIds = plan.stages.map { it.stageId }
+
+        // Must invoke GFPGAN: soft/degraded face genuinely requires restoration
+        assertTrue("Soft face (sharpness < 0.65) must invoke STAGE_B_FACE_RESTORE", stageIds.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue(stageIds.contains(EnhancementStageId.NATURAL_CLARITY))
+
+        // Check clarity profile selected is STRONG for soft input
+        val clarityStage = plan.stages.first { it.stageId == EnhancementStageId.NATURAL_CLARITY }
+        assertEquals(NaturalClarityProfile.STRONG, clarityStage.parameters["profile"])
+    }
+
+    @Test
     fun enhancement_plan_progress_and_cancellation() {
         val plan = EnhancementPlan(
             feature = EnhancementType.AUTO,

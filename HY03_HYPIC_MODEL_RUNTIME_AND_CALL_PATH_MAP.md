@@ -86,8 +86,8 @@ Photo Upload Policy     Cloud offload for high-tier generative AI       100% On-
 4. Orchestrator executes planned stage pipeline:
    - **Pipeline A: Natural AI Clarity (`ai_auto_enhance` — Canonical ID 01):**
      * **Step 1 (Pre-Denoise):** Fast NLM / bilateral noise reduction if high noise/compression detected.
-     * **Step 2 (Face Restoration):** Scale-adaptive GFPGAN v1.4 if faces present, restoring authentic facial landmarks, eyes, and teeth.
-     * **Step 3 (Natural AI Clarity):** `NaturalClarityStageHandler` transforms image to CIELAB color space. Computes bilateral decomposition of $L^*$ ($L^* = L_{\text{base}} + L_{\text{detail}}$). Boosts high-frequency texture with $\beta=1.30$. Applies Hypic-inspired acutance sharpening on luminance. Anchors mean luminance within 3% of source. Preserves $a^*$ and $b^*$ chrominance channels untouched ($\Delta E_{a^*} = 0, \Delta E_{b^*} = 0$, strictly zero color shift). Alpha blends 85% enhanced with 15% original.
+     * **Step 2 (Selective GFPGAN Gating):** Only invokes GFPGAN v1.4 if face quality analysis indicates genuine degradation ($\text{sharpness} < 0.65$ or $\text{isSoft} == \text{true}$). If face is already sharp, skips generative restoration to prevent synthetic facial distortion and waxy skin.
+     * **Step 3 (Natural AI Clarity):** `NaturalClarityStageHandler` transforms image to CIELAB color space. Computes bilateral decomposition of $L^*$ ($L^* = L_{\text{base}} + L_{\text{detail}}$). Applies adaptive profile scheduling (LIGHT with $\beta=1.15, \gamma=0.15, 70/30$; NATURAL with $\beta=1.30, \gamma=0.25, 85/15$; STRONG with $\beta=1.50, \gamma=0.35, 90/10$). Anchors mean luminance within $\le 3.0\%$ of source. Preserves $a^*$ and $b^*$ chrominance channels untouched ($\Delta E_{a^*} = 0, \Delta E_{b^*} = 0$, strictly zero color shift).
      * **Step 4 (Smart Sharpening):** Anti-ringing unsharp masking on final canvas.
      * **Step 5 (Output Encode):** Lossless PNG / 95% JPEG export directly to `Pictures/ClarityBoost/`.
    - **Pipeline B: Portrait Master (`ai_face_restoration` — Canonical ID 02):**
@@ -96,16 +96,18 @@ Photo Upload Policy     Cloud offload for high-tier generative AI       100% On-
      * Compositing executed in OpenCV 32-bit linear floating point (`CvType.CV_32FC4`) using centered portrait ellipse $(256, 290)$, radius $(145, 175)$, $\sigma = 35$ Gaussian feathering.
      * `EyeIrisRefinementStageHandler` sharpens limbal ring and boosts ocular specular reflections without altering pupil center.
      * `TeethRefinementStageHandler` isolates inner lip cavity, attenuates yellow chroma in HSV/LAB, and strictly protects gums and lips.
-     * `PortraitRelightStageHandler` harmonizes facial plane illumination gradient.
+     * `PortraitRelightStageHandler` harmonizes facial plane illumination gradient, applying physiological YCbCr skin locus and frequency separation pore retention ($1.10\times$).
    - **Pipeline C: Background Defocus / Depth Matting (`background_enhance` — Canonical ID 09):**
-     * `BackgroundDefocusStageHandler` computes foreground trimap via GrabCut proxy.
-     * Executes `EnhancementAlgorithms.guidedFilter` ($r=16, \epsilon=10^{-4}$) using the original full-resolution RGB image as guide.
-     * Transfers subpixel hair flyaways and clothing contours into continuous alpha matte ($[0..255]$).
-     * Composites foreground over specular-aware Gaussian blurred background in 32-bit float space.
-   - **Pipeline D: Scratch & Defect Inpainting (`scratch_removal` — Canonical ID 08):**
-     * `ScratchInpaintStageHandler` computes morphological Black-Hat and Top-Hat filtering to identify hairline defects.
-     * Masks out inner 60% of facial bounding box to protect facial identity.
+     * `BackgroundDefocusStageHandler` constructs a 3-Band Morphological Trimap (Foreground 255, Background 0, Unknown Hair Band 128).
+     * Executes `EnhancementAlgorithms.guidedFilter` ($r=12, \epsilon=10^{-4}$) using the original full-resolution RGB image as guide.
+     * Transfers subpixel hair flyaways into continuous alpha matte ($[0..255]$ with $>3,200$ transition pixels).
+     * Applies boundary color decontamination to eliminate halos around semi-transparent hair: $C_{\text{decontam}} = (C_{\text{obs}} - (1 - \alpha) C_{\text{bg}}) / \alpha$.
+     * Exports Alpha Matte, Transparent Cutout, and Bokeh Defocus directly to `Pictures/ClarityBoost/`.
+   - **Pipeline D: Scratch & Defect Inpainting / Smart Eraser (`scratch_removal` — Canonical ID 08):**
+     * `ScratchInpaintStageHandler` accepts user-provided manual mask bitmap, or computes morphological Black-Hat and Top-Hat filtering to identify hairline defects.
+     * Enforces active Face & Eye Protection Guard to prevent user brush strokes from destroying facial features.
      * Selects fluid dynamics Navier-Stokes (`Photo.INPAINT_NS`) for large defect clusters ($> 25,000\text{ px}$), or Telea fast marching (`Photo.INPAINT_TELEA`) for fine scratches.
+     * Applies $3\times 3$ Gaussian boundary feathering on defect mask edges to eliminate hard seam lines.
    - **Pipeline E: Output Encode:**
      * Encodes high-quality 95% JPEG/PNG and exports directly to `Pictures/ClarityBoost/` via MediaStore.
      * All intermediate native matrices released via `finally { mat.release() }`. Bounded memory $< 576\text{ MB}$.

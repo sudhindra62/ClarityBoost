@@ -61,7 +61,7 @@ class PortraitRelightStageHandler @Inject constructor(
 
                 val faceOval = face.getFaceOval()
                 if (faceOval.size >= 10) {
-                    relightFaceGeometry(destMat, width, height, faceOval)
+                    relightFaceGeometry(destMat, width, height, face)
                 }
             }
 
@@ -79,8 +79,9 @@ class PortraitRelightStageHandler @Inject constructor(
         imageMat: Mat,
         width: Int,
         height: Int,
-        faceOval: List<LandmarkPoint3D>
+        face: com.clarityboost.app.ai.landmarks.FaceMeshResult
     ) {
+        val faceOval = face.getFaceOval()
         val allocatedMats = mutableListOf<Mat>()
         fun Mat.track(): Mat = apply { allocatedMats.add(this) }
 
@@ -88,9 +89,47 @@ class PortraitRelightStageHandler @Inject constructor(
         val dynamicFeather = (minOf(width, height) / 50).coerceIn(8, 24)
         val faceMask = landmarkProvider.createPolygonMask(width, height, faceOval, featherPx = dynamicFeather).track()
 
+        // Landmark exclusion zones: eyes and lips are excluded from skin smoothing (Feature 4)
+        val leftEye = face.getLeftEyeContour()
+        if (leftEye.isNotEmpty()) {
+            val eyeMask = landmarkProvider.createPolygonMask(width, height, leftEye, featherPx = 4).track()
+            Core.subtract(faceMask, eyeMask, faceMask)
+        }
+        val rightEye = face.getRightEyeContour()
+        if (rightEye.isNotEmpty()) {
+            val eyeMask = landmarkProvider.createPolygonMask(width, height, rightEye, featherPx = 4).track()
+            Core.subtract(faceMask, eyeMask, faceMask)
+        }
+        val lips = face.getOuterLipContour()
+        if (lips.isNotEmpty()) {
+            val lipsMask = landmarkProvider.createPolygonMask(width, height, lips, featherPx = 4).track()
+            Core.subtract(faceMask, lipsMask, faceMask)
+        }
+
         try {
             val rgbMat = Mat().track()
             Imgproc.cvtColor(imageMat, rgbMat, Imgproc.COLOR_RGBA2RGB)
+
+            // Physiological YCbCr/YCrCb skin locus detection (Hypic tt_skin_seg clean-room equivalent):
+            // Normal skin locus: 133 <= Cr <= 175 and 77 <= Cb <= 130
+            val ycrcb = Mat().track()
+            Imgproc.cvtColor(rgbMat, ycrcb, Imgproc.COLOR_RGB2YCrCb)
+            val ycrcbPlanes = ArrayList<Mat>(3)
+            Core.split(ycrcb, ycrcbPlanes)
+            ycrcbPlanes.forEach { it.track() }
+            val crMat = ycrcbPlanes[1]
+            val cbMat = ycrcbPlanes[2]
+
+            val crInRange = Mat().track()
+            val cbInRange = Mat().track()
+            val skinLocus = Mat().track()
+            Core.inRange(crMat, Scalar(133.0), Scalar(175.0), crInRange)
+            Core.inRange(cbMat, Scalar(77.0), Scalar(130.0), cbInRange)
+            Core.bitwise_and(crInRange, cbInRange, skinLocus)
+
+            // Intersect anatomical face polygon mask with physiological skin locus
+            Core.bitwise_and(faceMask, skinLocus, faceMask)
+
             val labMat = Mat().track()
             Imgproc.cvtColor(rgbMat, labMat, Imgproc.COLOR_RGB2Lab)
 
