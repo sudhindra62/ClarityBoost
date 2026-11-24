@@ -59,3 +59,12 @@ Reverse engineering of DEX classes and Lynx configuration in `PACKAGE_DUMPSYS.tx
 ## 4. Summary & Strategic Alignment
 
 Hypic gatekeeps its highest-quality features behind paywalls and cloud offloading. ClarityBoost delivers the exact equivalent functionality—including neural upscaling, HDR tone mapping, dense face alignment, and high-frequency pore retention—as an open, 100% on-device, free utility.
+
+---
+
+## 5. Master References & Extended Inventory
+For the comprehensive 18-category inventory and on-device architecture, refer to:
+- **`HY21_HYPIC_LOCAL_RESILIENCE_AND_RESOURCE_ARCHITECTURE.md`**
+- **`HY22_HYPIC_FINAL_FEATURE_INVENTORY_AND_COMPLETENESS.md`**
+- **`WP3I_FINAL_ACCEPTANCE_REPORT.md`**
+

@@ -280,7 +280,7 @@ class ImageEnhancementWorker @AssistedInject constructor(
                 return@withContext Result.failure(workDataOf("error" to errorMsg, "creditRefunded" to refunded))
             }
         } catch (e: CancellationException) {
-            val reason = try { stopReason } catch (_: Throwable) { -256 }
+            val reason = getSafeStopReason()
             if ((reason == androidx.work.WorkInfo.STOP_REASON_CANCELLED_BY_APP || reason == androidx.work.WorkInfo.STOP_REASON_USER)) {
                 android.util.Log.w(aiLogTag, "Worker explicitly cancelled by user jobId=$jobId")
                 try {
@@ -326,8 +326,18 @@ class ImageEnhancementWorker @AssistedInject constructor(
         }
     }
 
+    private fun getSafeStopReason(): Int {
+        return try {
+            androidx.work.ListenableWorker::class.java.methods
+                .firstOrNull { it.name == "getStopReason" }
+                ?.invoke(this) as? Int ?: -256
+        } catch (_: Throwable) {
+            -256
+        }
+    }
+
     private fun checkAndHandleStopped(jobId: String) {
-        val reason = try { stopReason } catch (_: Throwable) { -256 }
+        val reason = getSafeStopReason()
         val isExplicitCancellation = (reason == androidx.work.WorkInfo.STOP_REASON_CANCELLED_BY_APP || reason == androidx.work.WorkInfo.STOP_REASON_USER)
         if (isExplicitCancellation) {
             throw CancellationException("Enhancement cancelled by user")

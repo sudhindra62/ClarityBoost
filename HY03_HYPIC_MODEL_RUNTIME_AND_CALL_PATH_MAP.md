@@ -118,3 +118,12 @@ Photo Upload Policy     Cloud offload for high-tier generative AI       100% On-
 
 1. **Zero Intellectual Property Infringement:** No ByteDance models (`.model`), shaders (`.zip`), or compiled binaries (`.so`) are used or incorporated into ClarityBoost.
 2. **Architectural Superiority:** ClarityBoost provides 100% on-device execution for features Hypic delegates to cloud endpoints, guaranteeing absolute privacy and zero subscription paywalls.
+
+---
+
+## 5. Master Architectural References & WP3I Hardening
+For detailed specifications on the bounded execution queue, device resource throttling, and final 18-category inventory, refer to:
+- **`HY21_HYPIC_LOCAL_RESILIENCE_AND_RESOURCE_ARCHITECTURE.md`**
+- **`HY22_HYPIC_FINAL_FEATURE_INVENTORY_AND_COMPLETENESS.md`**
+- **`WP3I_FINAL_ACCEPTANCE_REPORT.md`**
+

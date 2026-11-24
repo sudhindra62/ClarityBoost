@@ -66,6 +66,16 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+
+    lint {
+        abortOnError = true
+        textReport = true
+        textOutput = file("stdout")
+        htmlReport = true
+        xmlReport = true
+        checkTestSources = false
+        ignoreTestSources = true
+    }
 }
 
 dependencies {

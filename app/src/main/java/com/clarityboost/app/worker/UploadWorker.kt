@@ -37,9 +37,8 @@ class UploadWorker @AssistedInject constructor(
         val storagePath = "originals/$userId/$jobId/original.$extension"
 
         return try {
-            val uploadNotificationManager = com.clarityboost.app.notification.UploadProgressNotificationManager(applicationContext)
-            val notification = uploadNotificationManager.buildUploadProgressNotification(0f, "Image_$jobId")
-            setForeground(androidx.work.ForegroundInfo(id.hashCode(), notification))
+            val notifId = (jobId.hashCode() and 0x7FFFFFFF) % 100000 + 2000
+            setForeground(createForegroundInfo("Uploading original image...", notifId))
             setProgress(workDataOf("progress" to 0f))
             
             // Limit enforcement logic - fails work if limit exceeded
@@ -112,6 +111,22 @@ class UploadWorker @AssistedInject constructor(
                 "createdAt" to com.google.firebase.Timestamp.now()
             )
             firestore.collection("jobs").document(jobId).set(jobData).await()
+        }
+    }
+
+    override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
+        val jobId = inputData.getString("jobId") ?: "default"
+        val notifId = (jobId.hashCode() and 0x7FFFFFFF) % 100000 + 2000
+        return createForegroundInfo("Uploading original image...", notifId)
+    }
+
+    private fun createForegroundInfo(text: String, notifId: Int): androidx.work.ForegroundInfo {
+        val uploadNotificationManager = com.clarityboost.app.notification.UploadProgressNotificationManager(applicationContext)
+        val notification = uploadNotificationManager.buildUploadProgressNotification(0f, text)
+        return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            androidx.work.ForegroundInfo(notifId, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            androidx.work.ForegroundInfo(notifId, notification)
         }
     }
 }

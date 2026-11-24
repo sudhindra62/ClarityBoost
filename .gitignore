@@ -42,6 +42,10 @@ app/build_ci/
 app/build_recovery/
 build_wp3h/
 app/build_wp3h/
+build_wp3i/
+app/build_wp3i/
+temp_old_builds/
+app/stdout
 .kotlin/
 
 # Local configuration file (sdk path, etc)
