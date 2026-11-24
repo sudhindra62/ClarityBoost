@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import timber.log.Timber
@@ -157,17 +156,8 @@ private fun FeedbackDialog(screenshot: Bitmap?, onDismiss: () -> Unit) {
 
 private suspend fun submitFeedback(text: String, screenshot: Bitmap?, context: Context) {
     try {
-        var screenshotUrl: String? = null
-        if (screenshot != null) {
-            val baos = ByteArrayOutputStream()
-            screenshot.compress(Bitmap.CompressFormat.JPEG, 80, baos)
-            val data = baos.toByteArray()
-            
-            val filename = "feedback_${UUID.randomUUID()}.jpg"
-            val storageRef = FirebaseStorage.getInstance().reference.child("beta_feedback/$filename")
-            storageRef.putBytes(data).await()
-            screenshotUrl = storageRef.downloadUrl.await().toString()
-        }
+        // Zero-Image-Egress Policy: User screenshots are never uploaded to remote storage
+        val screenshotUrl: String? = null
 
         val auth = FirebaseAuth.getInstance()
         val db = FirebaseFirestore.getInstance()

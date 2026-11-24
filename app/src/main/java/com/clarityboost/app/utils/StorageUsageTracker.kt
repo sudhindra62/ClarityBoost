@@ -36,17 +36,14 @@ class StorageUsageTracker @Inject constructor(
     }
 
     fun getCloudStorageUsed(userId: String): Flow<Long> = callbackFlow {
-        val listener = firestore.collection("users").document(userId)
-            .addSnapshotListener { snapshot, _ ->
-                val usedBytes = snapshot?.getLong("storageUsedBytes") ?: 0L
-                trySend(usedBytes)
-            }
-        awaitClose { listener.remove() }
+        // Zero-Image-Egress Policy: User media is never uploaded to cloud storage (0 bytes used)
+        trySend(0L)
+        awaitClose {}
     }
 
     suspend fun getCloudStorageUsedOnce(userId: String): Long {
-        val snapshot = firestore.collection("users").document(userId).get().await()
-        return snapshot.getLong("storageUsedBytes") ?: 0L
+        // Zero-Image-Egress Policy: Always 0 bytes
+        return 0L
     }
 
     fun getCacheSizeFormatted(): String {
@@ -59,11 +56,6 @@ class StorageUsageTracker @Inject constructor(
     }
 
     suspend fun updateCloudStorageUsed(userId: String, bytesAdded: Long) {
-        val docRef = firestore.collection("users").document(userId)
-        firestore.runTransaction { transaction ->
-            val snapshot = transaction.get(docRef)
-            val current = snapshot.getLong("storageUsedBytes") ?: 0L
-            transaction.update(docRef, "storageUsedBytes", current + bytesAdded)
-        }.await()
+        // Zero-Image-Egress Policy: No-op; media is never stored in the cloud
     }
 }

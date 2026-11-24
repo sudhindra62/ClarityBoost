@@ -75,40 +75,8 @@ class StorageViewModel @Inject constructor(
     }
 
     private fun fetchStoredFiles(userId: String) {
-        viewModelScope.launch {
-            try {
-                val snapshot: com.google.firebase.firestore.QuerySnapshot = firestore.collection("jobs")
-                    .whereEqualTo("userId", userId)
-                    .whereEqualTo("softDeleted", false)
-                    .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
-                    .limit(50)
-                    .get().await()
-                
-                val files = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    val formatter = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
-                    snapshot.documents.mapNotNull { doc ->
-                        val url = doc.getString("originalUrl")
-                        if (url == null) null
-                        else {
-                            val ts = doc.getTimestamp("createdAt")
-                            val date = ts?.toDate()
-                            val dateStr = if (date != null) formatter.format(date) else "Unknown"
-                            val size = doc.getLong("originalSizeBytes") ?: 0L
-                            StoredFile(
-                                id = doc.id,
-                                name = "File_${doc.id.take(6)}",
-                                size = size,
-                                date = dateStr,
-                                storagePath = "originals/$userId/${doc.id}/original.jpg" // Simplified
-                            )
-                        }
-                    }
-                }
-                _storedFiles.value = files
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        // Zero-Image-Egress Policy: User files are processed strictly on-device; no cloud storage files exist
+        _storedFiles.value = emptyList()
     }
 
     private fun fetchAutoDeleteSetting(userId: String) {
@@ -141,49 +109,13 @@ class StorageViewModel @Inject constructor(
     }
 
     fun deleteCloudFile(jobId: String) {
-        viewModelScope.launch {
-            val userId = auth.currentUser?.uid ?: return@launch
-            try {
-                // We'll mark as soft deleted and try to remove from storage
-                val jobRef = firestore.collection("jobs").document(jobId)
-                jobRef.update("softDeleted", true).await()
-                
-                // Try deleting from cloud storage
-                // Not perfectly robust if we support videos, but adequate for demo
-                try {
-                    firebaseStorage.reference.child("originals/$userId/$jobId/original.jpg").delete().await()
-                } catch(e: Exception) {
-                    try {
-                        firebaseStorage.reference.child("originals/$userId/$jobId/original.mp4").delete().await()
-                    } catch (e2: Exception) {}
-                }
-                
-                fetchStoredFiles(userId)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        // Zero-Image-Egress Policy: No cloud media to delete
+        _storedFiles.value = emptyList()
     }
 
     fun deleteAllCloudFiles() {
-        viewModelScope.launch {
-            val userId = auth.currentUser?.uid ?: return@launch
-            try {
-                for (file in _storedFiles.value) {
-                    val jobRef = firestore.collection("jobs").document(file.id)
-                    jobRef.update("softDeleted", true)
-                    try {
-                        firebaseStorage.reference.child(file.storagePath).delete()
-                    } catch (e: Exception) {}
-                }
-                
-                // wait slight time to let promises resolve
-                kotlinx.coroutines.delay(1000)
-                fetchStoredFiles(userId)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        // Zero-Image-Egress Policy: No cloud media to delete
+        _storedFiles.value = emptyList()
     }
 
     fun formatSize(bytes: Long): String {

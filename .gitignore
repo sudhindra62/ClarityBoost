@@ -44,6 +44,10 @@ build_wp3h/
 app/build_wp3h/
 build_wp3i/
 app/build_wp3i/
+build_wp3j/
+app/build_wp3j/
+build_wp3*/
+app/build_wp3*/
 temp_old_builds/
 app/stdout
 .kotlin/

@@ -11,7 +11,7 @@ import android.widget.Toast
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import com.clarityboost.app.worker.UploadWorker
+import com.clarityboost.app.worker.ImageEnhancementWorker
 
 class NotificationActionReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
@@ -33,11 +33,11 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     "jobId" to jobId
                 )
                 
-                val uploadWorkRequest = OneTimeWorkRequestBuilder<UploadWorker>()
+                val retryWorkRequest = OneTimeWorkRequestBuilder<ImageEnhancementWorker>()
                     .setInputData(inputData)
                     .build()
                 
-                WorkManager.getInstance(context).enqueue(uploadWorkRequest)
+                WorkManager.getInstance(context).enqueue(retryWorkRequest)
                 Toast.makeText(context, "Retrying job $jobId", Toast.LENGTH_SHORT).show()
                 
                 val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)

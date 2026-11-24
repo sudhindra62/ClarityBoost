@@ -73,8 +73,8 @@ android {
         textOutput = file("stdout")
         htmlReport = true
         xmlReport = true
-        checkTestSources = false
-        ignoreTestSources = true
+        checkTestSources = true
+        ignoreTestSources = false
     }
 }
 

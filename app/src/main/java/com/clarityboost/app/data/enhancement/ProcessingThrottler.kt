@@ -209,9 +209,10 @@ class ProcessingThrottler @Inject constructor(
     }
 
     /**
-     * Legacy compatibility method: awaits thermal cooldown using the bounded admission loop.
+     * Bounded thermal admission method: awaits thermal cooldown using the bounded admission loop.
+     * @return true if admitted for processing, false if timed out under severe thermal stress
      */
-    suspend fun waitIfTooHot() {
-        waitForThermalAdmission(maxWaitMs = 15000L, checkIntervalMs = 2000L)
+    suspend fun waitIfTooHot(): Boolean {
+        return waitForThermalAdmission(maxWaitMs = 15000L, checkIntervalMs = 2000L)
     }
 }

@@ -86,23 +86,23 @@ class DeviceCapabilityManager @Inject constructor(
     }
 
     // SECTION 4 — Thermal state detection:
-    enum class ThermalState { COOL, WARM, HOT, SEVERE }
+    enum class ThermalState { COOL, WARM, HOT, SEVERE, UNKNOWN }
 
     fun getThermalState(): ThermalState = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             val headroom = powerManager.getThermalHeadroom(5)
             when {
-                headroom < 0f -> ThermalState.COOL     // Negative = no data = assume ok
+                headroom < 0f -> ThermalState.UNKNOWN // Negative = no data = safe unknown
                 headroom < 0.2f -> ThermalState.SEVERE
                 headroom < 0.4f -> ThermalState.HOT
                 headroom < 0.65f -> ThermalState.WARM
                 else -> ThermalState.COOL
             }
         } else {
-            ThermalState.COOL  // Pre-Q: cannot measure, assume cool
+            ThermalState.UNKNOWN  // Pre-R: cannot measure, represent unknown safely
         }
-    } catch (e: Exception) { ThermalState.COOL } // Safe default: assume cool
+    } catch (e: Exception) { ThermalState.UNKNOWN } // Safe default: represent unknown safely
 
     // SECTION 5 — Battery level detection:
     private fun getBatteryPercent(): Int = try {
@@ -156,6 +156,7 @@ class DeviceCapabilityManager @Inject constructor(
                 else -> tier  // Keep MID and LOW
             }
             ThermalState.COOL -> tier
+            ThermalState.UNKNOWN -> tier // Safe neutral handling without unearned assumptions
         }
         // Battery downgrade
         if (battery in 1..19) {
@@ -270,22 +271,44 @@ class DeviceCapabilityManager @Inject constructor(
         "selected_tier" to getCurrentTier().name
     )
 
+    fun getSafeThermalProfile(): ProcessingProfile {
+        return buildProfile(DeviceTier.LOW_END).copy(
+            imageResolutionLimit = 1080,
+            useParallelProcessing = false,
+            maxThreads = 1,
+            frequencySeparationEnabled = false,
+            laplacianLevels = 1,
+            tierLabel = "Thermal-Safe"
+        )
+    }
+
     private var thermalThrottleCount = 0
+    private var thermalExecutor: java.util.concurrent.ExecutorService? = null
+    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
 
     fun getThermalThrottleCount(): Int = thermalThrottleCount
 
     @RequiresApi(Build.VERSION_CODES.R)
+    @Synchronized
     fun registerThermalListener() {
+        if (thermalListener != null) {
+            android.util.Log.d("DeviceCapabilityManager", "Thermal listener already registered")
+            return
+        }
         try {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            powerManager.addThermalStatusListener(java.util.concurrent.Executors.newSingleThreadExecutor()) { status ->
+            val executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+                Thread(r, "CB-ThermalMonitor").apply { isDaemon = true }
+            }
+            val listener = PowerManager.OnThermalStatusChangedListener { status ->
                 val newThermal = when (status) {
                     PowerManager.THERMAL_STATUS_SEVERE,
                     PowerManager.THERMAL_STATUS_CRITICAL,
                     PowerManager.THERMAL_STATUS_EMERGENCY -> ThermalState.SEVERE
                     PowerManager.THERMAL_STATUS_MODERATE -> ThermalState.HOT
                     PowerManager.THERMAL_STATUS_LIGHT -> ThermalState.WARM
-                    else -> ThermalState.COOL
+                    PowerManager.THERMAL_STATUS_NONE -> ThermalState.COOL
+                    else -> ThermalState.UNKNOWN
                 }
                 if (newThermal == ThermalState.HOT || newThermal == ThermalState.SEVERE) {
                     thermalThrottleCount++
@@ -293,8 +316,28 @@ class DeviceCapabilityManager @Inject constructor(
                     android.util.Log.i("DeviceCapabilityManager", "Thermal state changed to $newThermal — cache invalidated")
                 }
             }
+            powerManager.addThermalStatusListener(executor, listener)
+            thermalExecutor = executor
+            thermalListener = listener
+            android.util.Log.i("DeviceCapabilityManager", "Thermal listener registered successfully")
         } catch (e: Exception) {
             android.util.Log.e("DeviceCapabilityManager", "Thermal listener registration failed", e)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    @Synchronized
+    fun unregisterThermalListener() {
+        val listener = thermalListener ?: return
+        try {
+            val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            powerManager.removeThermalStatusListener(listener)
+            thermalExecutor?.shutdown()
+            thermalExecutor = null
+            thermalListener = null
+            android.util.Log.i("DeviceCapabilityManager", "Thermal listener unregistered successfully")
+        } catch (e: Exception) {
+            android.util.Log.e("DeviceCapabilityManager", "Thermal listener unregistration failed", e)
         }
     }
 
@@ -320,6 +363,7 @@ class DeviceCapabilityManager @Inject constructor(
                 else -> tier
             }
             ThermalState.COOL -> tier
+            ThermalState.UNKNOWN -> tier
         }
         if (batteryPercent in 1..19) {
             tier = when (tier) {

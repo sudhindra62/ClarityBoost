@@ -43,49 +43,9 @@ class UploadManager @Inject constructor(
     }
 
     suspend fun uploadFile(jobId: String, localUri: Uri, storagePath: String, onProgress: (Float) -> Unit): Result<String> {
-        // FUTURE PREMIUM: enable cloudStorageForMedia for cross-device sync
-        if (com.clarityboost.app.utils.AppFeatureFlags.cloudStorageForMedia) {
-            val trace = performanceTracker.startTrace("file_upload_time")
-            val startTime = System.currentTimeMillis()
-            return try {
-                val storageRef = firebaseStorage.reference.child(storagePath)
-                
-                // Check file size for chunked upload vs direct
-                val file = File(localUri.path ?: "")
-                if (file.exists()) {
-                    val size = file.length()
-                    performanceTracker.incrementMetric(trace, "file_size_bytes", size)
-                }
-                // Note: Firebase Storage Android SDK handles chunked resumes internally for large files
-                // when using putFile. It uses resumable uploads by default.
-                
-                val uploadTask = storageRef.putFile(localUri)
-                activeUploads[jobId] = uploadTask
-                
-                uploadTask.addOnProgressListener { taskSnapshot ->
-                    val progress = (100.0 * taskSnapshot.bytesTransferred) / taskSnapshot.totalByteCount
-                    onProgress(progress.toFloat() / 100f)
-                }
-                
-                uploadTask.await()
-                val downloadUrl = storageRef.downloadUrl.await().toString()
-                
-                activeUploads.remove(jobId)
-
-                val durationMs = System.currentTimeMillis() - startTime
-                val kbps = if (durationMs > 0 && file.exists()) ((file.length() / 1024f) / (durationMs / 1000f)).toLong() else 0L
-                performanceTracker.incrementMetric(trace, "upload_speed_kbps", kbps)
-                performanceTracker.stopTrace(trace)
-                
-                Result.success(downloadUrl)
-            } catch (e: Exception) {
-                activeUploads.remove(jobId)
-                performanceTracker.stopTrace(trace)
-                Result.failure(e)
-            }
-        } else {
-            return Result.success(localUri.toString())
-        }
+        // Zero-Image-Egress Policy: All cloud media uploads are permanently blocked.
+        android.util.Log.e("UploadManager", "uploadFile rejected: Media upload is permanently decommissioned under Zero-Image-Egress architecture (jobId=$jobId)")
+        return Result.failure(UnsupportedOperationException("Media upload is permanently decommissioned under Zero-Image-Egress architecture"))
     }
 
     fun pauseUpload(jobId: String) {

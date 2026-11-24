@@ -199,4 +199,18 @@ class ProcessingThrottlerUnitTest {
 
         assertTrue("Expected waitForThermalAdmission to handle coroutine cancellation", waitCancelled)
     }
+
+    @Test
+    fun `waitIfTooHot returns true when cool and false on timeout`() = runBlocking {
+        throttler.thermalHeadroomProvider = { 0.20f }
+        val admittedCool = throttler.waitIfTooHot()
+        assertTrue("Cool device should be immediately admitted", admittedCool)
+
+        var currentTime = 1000L
+        throttler.timeProvider = { currentTime }
+        throttler.thermalHeadroomProvider = { 1.50f } // Critical
+        // Fast test of timeout without real delay
+        val admittedTimeout = throttler.waitForThermalAdmission(maxWaitMs = 500L, checkIntervalMs = 100L)
+        assertFalse("Thermal wait should return false on timeout", admittedTimeout)
+    }
 }

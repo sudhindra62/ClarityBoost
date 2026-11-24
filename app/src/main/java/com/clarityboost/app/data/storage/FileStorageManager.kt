@@ -26,67 +26,22 @@ class FileStorageManager @Inject constructor(
      * Uploads the raw file to `originals/{userId}/{jobId}/original.{ext}`
      */
     suspend fun uploadOriginalFile(jobId: String, uri: Uri, extension: String = "jpg"): String {
-        val userId = getUserId()
-        val path = "originals/$userId/$jobId/original.$extension"
-        val storageRef = firebaseStorage.reference.child(path)
-        
-        val metadata = StorageMetadata.Builder()
-            .setContentType(if (extension == "mp4") "video/mp4" else "image/jpeg")
-            .build()
-            
-        storageRef.putFile(uri, metadata).await()
-        return storageRef.downloadUrl.await().toString()
+        throw UnsupportedOperationException("Media upload is permanently decommissioned under Zero-Image-Egress architecture")
     }
 
-    /**
-     * Gets the download URL for the enhanced file which is written by Cloud Functions.
-     * Path: `enhanced/{userId}/{jobId}/enhanced.{ext}`
-     */
     suspend fun getEnhancedFileUrl(jobId: String, extension: String = "jpg"): String {
-        val userId = getUserId()
-        val path = "enhanced/$userId/$jobId/enhanced.$extension"
-        val storageRef = firebaseStorage.reference.child(path)
-        
-        return storageRef.downloadUrl.await().toString()
+        throw UnsupportedOperationException("Remote media storage is permanently decommissioned under Zero-Image-Egress architecture")
     }
 
-    /**
-     * Gets the download URL for the generated thumbnail.
-     * Path: `thumbnails/{userId}/{jobId}/thumb.jpg`
-     */
     suspend fun getThumbnailUrl(jobId: String): String {
-        val userId = getUserId()
-        val path = "thumbnails/$userId/$jobId/thumb.jpg"
-        val storageRef = firebaseStorage.reference.child(path)
-        
-        return storageRef.downloadUrl.await().toString()
+        throw UnsupportedOperationException("Remote media storage is permanently decommissioned under Zero-Image-Egress architecture")
     }
 
-    /**
-     * Uploads user profile photo to `avatars/{userId}/avatar.jpg`
-     */
     suspend fun uploadAvatar(uri: Uri): String {
-        val userId = getUserId()
-        val path = "avatars/$userId/avatar.jpg"
-        val storageRef = firebaseStorage.reference.child(path)
-        
-        val metadata = StorageMetadata.Builder()
-            .setContentType("image/jpeg")
-            .build()
-            
-        storageRef.putFile(uri, metadata).await()
-        return storageRef.downloadUrl.await().toString()
+        throw UnsupportedOperationException("Remote media storage is permanently decommissioned under Zero-Image-Egress architecture")
     }
 
-    /**
-     * Simulates a chunked upload using temp paths.
-     * Path: `temp/{userId}/{sessionId}/chunk_{index}`
-     */
     suspend fun uploadChunk(sessionId: String, chunkIndex: Int, chunk: ByteArray) {
-        val userId = getUserId()
-        val path = "temp/$userId/$sessionId/chunk_$chunkIndex"
-        val storageRef = firebaseStorage.reference.child(path)
-        
-        storageRef.putBytes(chunk).await()
+        throw UnsupportedOperationException("Remote media storage is permanently decommissioned under Zero-Image-Egress architecture")
     }
 }

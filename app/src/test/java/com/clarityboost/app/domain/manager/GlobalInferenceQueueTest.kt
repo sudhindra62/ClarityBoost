@@ -214,4 +214,117 @@ class GlobalInferenceQueueTest {
         assertEquals(listOf("done_1", "done_2", "done_3", "done_4", "done_5"), results)
         assertFalse("Queue must not be locked after sequential executions", queue.isLocked())
     }
+
+    @Test
+    fun boundedCapacity_rejectsExcessRequestsWithBusyException() = runTest {
+        val activeStarted = CompletableDeferred<Unit>()
+        val activeCanFinish = CompletableDeferred<Unit>()
+
+        // 1 active job
+        val activeJob = launch {
+            queue.withInferenceLock("active_job") {
+                activeStarted.complete(Unit)
+                activeCanFinish.await()
+            }
+        }
+        activeStarted.await()
+        assertEquals("active_job", queue.getActiveJobId())
+        assertEquals(0, queue.getPendingCount())
+
+        // 3 pending jobs (filling MAX_PENDING capacity)
+        val pending1 = launch { queue.withInferenceLock("pending_1") { } }
+        val pending2 = launch { queue.withInferenceLock("pending_2") { } }
+        val pending3 = launch { queue.withInferenceLock("pending_3") { } }
+        testScheduler.runCurrent()
+
+        assertEquals(3, queue.getPendingCount())
+        assertEquals(listOf("pending_1", "pending_2", "pending_3"), queue.getPendingJobIds())
+
+        // 4th pending request exceeds MAX_PENDING -> must immediately throw InferenceQueueBusyException
+        var busyThrown = false
+        try {
+            queue.withInferenceLock("overflow_job") { }
+        } catch (e: InferenceQueueBusyException) {
+            busyThrown = true
+            assertTrue(e.message!!.contains("saturated") || e.message!!.contains("busy"))
+        }
+
+        assertTrue("Excess request beyond capacity must throw InferenceQueueBusyException", busyThrown)
+        assertEquals(3, queue.getPendingCount()) // Capacity remains bounded at 3
+
+        // Complete active job and let queue drain
+        activeCanFinish.complete(Unit)
+        activeJob.join()
+        pending1.join()
+        pending2.join()
+        pending3.join()
+
+        assertEquals(0, queue.getPendingCount())
+        assertFalse(queue.isLocked())
+    }
+
+    @Test
+    fun cancellationWhileQueued_removesJobWithoutSlotLeak() = runTest {
+        val activeStarted = CompletableDeferred<Unit>()
+        val activeCanFinish = CompletableDeferred<Unit>()
+
+        val activeJob = launch {
+            queue.withInferenceLock("active_blocker") {
+                activeStarted.complete(Unit)
+                activeCanFinish.await()
+            }
+        }
+        activeStarted.await()
+
+        val queuedJob = launch {
+            queue.withInferenceLock("queued_to_cancel") { }
+        }
+        testScheduler.runCurrent()
+
+        assertEquals(1, queue.getPendingCount())
+        assertEquals(listOf("queued_to_cancel"), queue.getPendingJobIds())
+
+        // Cancel waiting coroutine
+        queuedJob.cancel()
+        queuedJob.join()
+
+        // Waiting slot is freed immediately upon cancellation
+        assertEquals(0, queue.getPendingCount())
+        assertTrue(queue.getPendingJobIds().isEmpty())
+
+        activeCanFinish.complete(Unit)
+        activeJob.join()
+        assertFalse(queue.isLocked())
+    }
+
+    @Test
+    fun fifoExecutionOrder_isStrictlyPreserved() = runTest {
+        val activeStarted = CompletableDeferred<Unit>()
+        val activeCanFinish = CompletableDeferred<Unit>()
+        val executionOrder = mutableListOf<String>()
+
+        val activeJob = launch {
+            queue.withInferenceLock("job_first") {
+                executionOrder.add("job_first")
+                activeStarted.complete(Unit)
+                activeCanFinish.await()
+            }
+        }
+        activeStarted.await()
+
+        val j1 = launch { queue.withInferenceLock("fifo_1") { executionOrder.add("fifo_1") } }
+        val j2 = launch { queue.withInferenceLock("fifo_2") { executionOrder.add("fifo_2") } }
+        val j3 = launch { queue.withInferenceLock("fifo_3") { executionOrder.add("fifo_3") } }
+        testScheduler.runCurrent()
+
+        assertEquals(listOf("fifo_1", "fifo_2", "fifo_3"), queue.getPendingJobIds())
+
+        activeCanFinish.complete(Unit)
+        activeJob.join()
+        j1.join()
+        j2.join()
+        j3.join()
+
+        assertEquals(listOf("job_first", "fifo_1", "fifo_2", "fifo_3"), executionOrder)
+    }
 }

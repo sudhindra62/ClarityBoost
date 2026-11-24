@@ -151,9 +151,14 @@ open class LocalImageEnhancer @Inject constructor(
                     android.util.Log.i(aiLogTag, "input received uri=$inputUri jobId=$jobId type=${type.name} featureId=$effectiveFeatureId")
                     android.util.Log.i(aiLogTag, "Enhancement started jobId=$jobId type=${type.name} featureId=$effectiveFeatureId")
                     onProgress?.invoke(5, "Preparing AI models...")
-                    throttler.waitIfTooHot()
+                    val thermalAdmitted = throttler.waitIfTooHot()
                     val config = qualitySelector.selectConfig()
-                    val profile = deviceCapabilityManager.getProfile()
+                    val profile = if (thermalAdmitted) {
+                        deviceCapabilityManager.getProfile()
+                    } else {
+                        android.util.Log.w(aiLogTag, "Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=$jobId")
+                        deviceCapabilityManager.getSafeThermalProfile()
+                    }
                     FirebaseAnalytics.getInstance(context).logEvent("processing_quality_tier", bundleOf("tier" to config.description))
 
                     val decodeStartMs = System.currentTimeMillis()

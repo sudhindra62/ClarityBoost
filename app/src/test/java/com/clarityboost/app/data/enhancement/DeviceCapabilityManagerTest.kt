@@ -122,4 +122,24 @@ class DeviceCapabilityManagerTest {
         }.awaitAll()
         assertTrue(results.all { it.tier in DeviceTier.values() })
     }
+
+    @Test
+    fun unknown_thermal_state_handled_safely() {
+        val tier = manager.applyAdjustmentsForTest(
+            baseTier = DeviceTier.MID_RANGE,
+            thermalState = DeviceCapabilityManager.ThermalState.UNKNOWN,
+            batteryPercent = 80
+        )
+        assertEquals(DeviceTier.MID_RANGE, tier)
+    }
+
+    @Test
+    fun safe_thermal_profile_has_conservative_parameters() {
+        val safeProfile = manager.getSafeThermalProfile()
+        assertEquals(DeviceTier.LOW_END, safeProfile.tier)
+        assertEquals("Thermal-Safe", safeProfile.tierLabel)
+        assertEquals(1, safeProfile.maxThreads)
+        assertFalse(safeProfile.useParallelProcessing)
+        assertTrue(safeProfile.imageResolutionLimit <= 1080)
+    }
 }
