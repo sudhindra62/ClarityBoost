@@ -46,7 +46,12 @@ class VideoEnhancementWorker @AssistedInject constructor(
                 return@withContext Result.failure(workDataOf("error" to "Device critical thermal state"))
             }
         }
-        throttler.waitIfTooHot()
+        val admitted = throttler.waitIfTooHot()
+        if (!admitted) {
+            android.util.Log.w("VideoEnhancementWorker", "Thermal admission timed out for video jobId=$jobId; rejecting with refund")
+            localProcessingPipeline.onJobFailed(jobId, "Device too hot, credit refunded")
+            return@withContext Result.failure(workDataOf("error" to "Device severe thermal state timed out"))
+        }
         val threads = throttler.getProcessingThreadCount()
 
         val enhancementTypeStr = inputData.getString("videoEnhancementType") ?: inputData.getString("enhancementType") ?: "AUTO"

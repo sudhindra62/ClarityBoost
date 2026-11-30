@@ -15,6 +15,10 @@ bin/
 gen/
 out/
 
+# Competitor APKs and extracted packages (Strictly Prohibited from Git)
+competitors/
+competitors/*
+
 # Gradle files
 .gradle/
 .gradle_cache/
@@ -25,7 +29,28 @@ out/
 .gradle_runner/
 .gradle_clean/
 .gradle_project_clean/
+.gradle_ci/
+.gradle_ci_project/
+.gradle_ci_home/
+.gradle_isolated_home/
+.gradle_isolated_project/
+.gradle_home_wp3h/
+.gradle_proj_wp3h/
 build/
+build_ci/
+app/build_ci/
+app/build_recovery/
+build_wp3h/
+app/build_wp3h/
+build_wp3i/
+app/build_wp3i/
+build_wp3j/
+app/build_wp3j/
+build_wp3*/
+app/build_wp3*/
+temp_old_builds/
+app/stdout
+.kotlin/
 
 # Local configuration file (sdk path, etc)
 local.properties

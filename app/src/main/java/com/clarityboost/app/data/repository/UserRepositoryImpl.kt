@@ -25,7 +25,7 @@ class UserRepositoryImpl @Inject constructor(
     private val remoteConfigManager: RemoteConfigManager
 ) : UserRepository {
 
-    private val usersCollection = firestore.collection(Constants.FIREBASE_USERS_COLLECTION)
+    private val usersCollection by lazy { firestore.collection(Constants.FIREBASE_USERS_COLLECTION) }
     
     // Batching states
     private var pendingTotalEnhancements = 0L

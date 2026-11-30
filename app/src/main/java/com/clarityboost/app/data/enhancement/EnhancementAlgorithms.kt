@@ -619,29 +619,38 @@ object EnhancementAlgorithms {
     }
 
     fun applyWhiteBalanceCorrection(mat: Mat, wbInfo: WhiteBalanceInfo): Mat {
+        val matFloat = Mat()
         val channels = ArrayList<Mat>()
-        Core.split(mat, channels)
-        
-        Core.multiply(channels[0], Scalar(wbInfo.redGain.toDouble()), channels[0])
-        Core.multiply(channels[1], Scalar(wbInfo.greenGain.toDouble()), channels[1])
-        Core.multiply(channels[2], Scalar(wbInfo.blueGain.toDouble()), channels[2])
-        
-        val result = Mat()
-        Core.merge(channels, result)
-        Core.normalize(result, result, 0.0, 255.0, Core.NORM_MINMAX)
-        
-        channels.forEach { it.release() }
-        
-        return result
+        val mergedFloat = Mat()
+        val clamped = Mat()
+        try {
+            mat.convertTo(matFloat, CvType.CV_32F)
+            Core.split(matFloat, channels)
+            val rGain = wbInfo.redGain.toDouble().coerceIn(0.85, 1.18)
+            val gGain = wbInfo.greenGain.toDouble().coerceIn(0.85, 1.18)
+            val bGain = wbInfo.blueGain.toDouble().coerceIn(0.85, 1.18)
+            Core.multiply(channels[0], Scalar(rGain), channels[0])
+            Core.multiply(channels[1], Scalar(gGain), channels[1])
+            Core.multiply(channels[2], Scalar(bGain), channels[2])
+            Core.merge(channels, mergedFloat)
+            mergedFloat.convertTo(clamped, CvType.CV_8U)
+            return clamped.clone()
+        } finally {
+            matFloat.release()
+            channels.forEach { it.release() }
+            mergedFloat.release()
+            clamped.release()
+        }
     }
     fun applyToneMapping(mat: Mat, shadowLift: Float = 0.08f, highlightRecovery: Float = 0.12f, contrast: Float = 1.1f): Mat {
         val lut = MatOfByte()
         val lutData = ByteArray(256)
+        val thresh = 1.0 - highlightRecovery
         for (i in 0..255) {
             val normalized = i / 255.0
             val lifted = normalized * (1.0 - shadowLift) + shadowLift
-            val recovered = if (lifted > (1.0 - highlightRecovery)) {
-                1.0 - (1.0 - lifted) * 0.5
+            val recovered = if (lifted > thresh) {
+                thresh + (lifted - thresh) * 0.5
             } else lifted
             val sCurve = 0.5 + (recovered - 0.5) * contrast
             lutData[i] = (sCurve.coerceIn(0.0, 1.0) * 255).toInt().toByte()

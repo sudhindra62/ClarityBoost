@@ -144,6 +144,70 @@ Do not make a failed production AI pipeline appear successful.
 Do not silently substitute another enhancement algorithm.
 
 ============================================================
+40-MINUTE EXECUTION LIMIT AND PROACTIVE RECOVERY PROTOCOL
+============================================================
+
+1. Absolute 40-Minute Universal Limit:
+   No individual command, script, shell process, background process,
+   build, test, task, job, or executable operation may run
+   continuously for more than 40 minutes.
+   This applies universally across command types, languages, OS, shells,
+   foreground/background, waiting, scanning, compiling, or processing.
+   Permanent exemptions:
+   - Android Emulator process (emulator-5554 / emulator.exe)
+   - Persistent ADB server daemon (adb server)
+   No other permanent exceptions are permitted under any circumstances.
+
+2. Scope of Application:
+   Applies strictly to future tasks, existing workflows, agent commands,
+   background execution, build/test workflows, repository operations,
+   research/reverse-engineering, file processing, and ClarityBoost
+   Android development.
+
+3. Proactive 35-Minute Checkpoint:
+   Do not wait until 40 minutes. At ~35 minutes, actively inspect status,
+   save logs/outputs/artifacts, record a continuation checkpoint, and
+   safely terminate the execution before 40m. Follow shorter timeouts
+   if enforced by the environment.
+
+4. Mandatory Alternative Execution Strategy (No Task Abandonment):
+   Stopping an execution is NOT task cancellation. Tasks are never
+   abandoned or timed out. Execute the 9-step alternative protocol:
+   (1) Determine original objective;
+   (2) Audit completed vs remaining work;
+   (3) Preserve useful results and current progress;
+   (4) Stop affected execution safely before 40m;
+   (5) Decompose remaining work into smaller, independent tasks;
+   (6) Execute via multiple shorter commands or background processes;
+   (7) Use checkpoints and resumable processing;
+   (8) If unsuitable, select another technically valid method;
+   (9) Continue until original instruction is fully completed and verified.
+   Preserve meaning, functionality, quality, safety, and acceptance criteria.
+
+5. No Unbounded Background Processes:
+   Every background process must have a defined execution deadline (<= 40m)
+   and active status monitoring. Never launch and forget. Child processes,
+   subprocesses, workers, scripts, or detached tasks must not outlive the
+   deadline simply because the parent exited.
+
+6. No Blind Command Restarts:
+   Never repeatedly restart the same command using the same unsuitable
+   approach. Do not duplicate background processes or leave attempts running.
+   Analyze root causes and use smaller scopes, resumable stages, or
+   alternative implementations.
+
+7. Task Completion & Durable Ledger:
+   Maintain a durable task ledger throughout execution (objective, completed
+   stages with evidence, remaining stages, PID/task ID, checkpoints, next action,
+   final verification). Complete every task fully; never hang indefinitely.
+
+8. Manual Owner Exception Only:
+   Only the project owner typing an explicit manual authorization may permit
+   a specific execution to exceed the limit. Never infer permission from task
+   importance, command difficulty, previous exceptions, agent recommendations,
+   skill defaults, or necessity.
+
+============================================================
 AUTOMATIC STOP CONDITIONS
 ============================================================
 

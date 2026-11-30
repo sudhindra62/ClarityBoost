@@ -6,12 +6,11 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Data
-import androidx.work.ForegroundUpdater
-import androidx.work.ProgressUpdater
+import androidx.work.ListenableWorker
 import androidx.work.WorkInfo
+import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
-import androidx.work.impl.utils.taskexecutor.SerialExecutor
-import androidx.work.impl.utils.taskexecutor.TaskExecutor
+import androidx.work.testing.TestListenableWorkerBuilder
 import com.clarityboost.app.analytics.AnalyticsManager
 import com.clarityboost.app.data.enhancement.DeviceCapabilityManager
 import com.clarityboost.app.data.enhancement.DeviceTier
@@ -21,7 +20,6 @@ import com.clarityboost.app.domain.manager.GlobalInferenceQueue
 import com.clarityboost.app.domain.model.EnhancementType
 import com.clarityboost.app.notification.NotificationBuilder
 import com.clarityboost.app.pipeline.LocalProcessingPipeline
-import com.google.common.util.concurrent.Futures
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -42,8 +40,6 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import java.io.File
-import java.util.UUID
-import java.util.concurrent.Executor
 
 @RunWith(RobolectricTestRunner::class)
 class ImageEnhancementWorkerStagingTest {
@@ -58,19 +54,6 @@ class ImageEnhancementWorkerStagingTest {
     private val deviceCapabilityManager = mock<DeviceCapabilityManager>()
     private val analyticsManager = mock<AnalyticsManager>()
     private val globalInferenceQueue = GlobalInferenceQueue()
-
-    private val progressUpdater = mock<ProgressUpdater>()
-    private val foregroundUpdater = mock<ForegroundUpdater>()
-
-    private val directExecutor = Executor { it.run() }
-    private val serialExecutor = object : SerialExecutor {
-        override fun execute(command: Runnable) { command.run() }
-        override fun hasPendingTasks(): Boolean = false
-    }
-    private val taskExecutor = object : TaskExecutor {
-        override fun getMainThreadExecutor(): Executor = directExecutor
-        override fun getSerialTaskExecutor(): SerialExecutor = serialExecutor
-    }
 
     @Before
     fun setUp() {
@@ -98,8 +81,6 @@ class ImageEnhancementWorkerStagingTest {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .build()
         whenever(notificationBuilder.buildUploadProgressNotification(any(), any())).thenReturn(dummyNotif)
-        whenever(foregroundUpdater.setForegroundAsync(any(), any(), any())).thenReturn(Futures.immediateFuture(null))
-        whenever(progressUpdater.updateProgress(any(), any(), any())).thenReturn(Futures.immediateFuture(null))
 
         runBlocking {
             whenever(localProcessingPipeline.onJobStarted(any())).thenReturn(Unit)
@@ -109,16 +90,26 @@ class ImageEnhancementWorkerStagingTest {
         }
     }
 
-    private fun createWorkerParams(inputData: Data): WorkerParameters {
-        val workerParams = mock<WorkerParameters>()
-        whenever(workerParams.id).thenReturn(UUID.randomUUID())
-        whenever(workerParams.inputData).thenReturn(inputData)
-        whenever(workerParams.tags).thenReturn(setOf("enhancement_test"))
-        whenever(workerParams.runAttemptCount).thenReturn(0)
-        whenever(workerParams.taskExecutor).thenReturn(taskExecutor)
-        whenever(workerParams.progressUpdater).thenReturn(progressUpdater)
-        whenever(workerParams.foregroundUpdater).thenReturn(foregroundUpdater)
-        return workerParams
+    private fun buildWorker(inputData: Data): ImageEnhancementWorker {
+        return TestListenableWorkerBuilder.from(context, ImageEnhancementWorker::class.java)
+            .setInputData(inputData)
+            .setWorkerFactory(object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters
+                ): ListenableWorker = ImageEnhancementWorker(
+                    appContext,
+                    workerParameters,
+                    localImageEnhancer,
+                    localProcessingPipeline,
+                    notificationBuilder,
+                    deviceCapabilityManager,
+                    analyticsManager,
+                    globalInferenceQueue
+                )
+            })
+            .build()
     }
 
     @Test
@@ -143,20 +134,11 @@ class ImageEnhancementWorkerStagingTest {
             .putString("enhancementType", "AUTO")
             .build()
 
-        val worker = ImageEnhancementWorker(
-            context,
-            createWorkerParams(inputData),
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
+        val worker = buildWorker(inputData)
 
         val result = worker.doWork()
 
-        assertTrue("Expected Result.Success, got $result", result is androidx.work.ListenableWorker.Result.Success)
+        assertEquals(ListenableWorker.Result.success(result.outputData), result)
         verify(localProcessingPipeline).onImageComplete(eq("job_success"), eq(outputFile), anyOrNull())
         // Staged input is cleanly deleted AFTER verified completion
         assertFalse("Staged input should be deleted after successful gallery persistence", stagedFile.exists())
@@ -168,7 +150,7 @@ class ImageEnhancementWorkerStagingTest {
             writeBytes(ByteArray(100) { 0x0C })
         }
 
-        val workerParams = createWorkerParams(
+        val worker = buildWorker(
             Data.Builder()
                 .putString("jobId", "job_retry")
                 .putString("inputUri", "content://media/picker/0/2")
@@ -176,19 +158,8 @@ class ImageEnhancementWorkerStagingTest {
                 .putString("enhancementType", "AUTO")
                 .build()
         )
-
-        val worker = ImageEnhancementWorker(
-            context,
-            workerParams,
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
         // Mark worker stopped by system (preemption / timeout)
-        worker.stop(WorkInfo.STOP_REASON_PREEMPT)
+        worker.testStopReasonOverride = WorkInfo.STOP_REASON_PREEMPT
 
         try {
             worker.doWork()
@@ -215,20 +186,11 @@ class ImageEnhancementWorkerStagingTest {
             .putString("enhancementType", "AUTO")
             .build()
 
-        val worker = ImageEnhancementWorker(
-            context,
-            createWorkerParams(inputData),
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
+        val worker = buildWorker(inputData)
 
         val result = worker.doWork()
 
-        assertTrue("Missing staged input must return Result.failure", result is androidx.work.ListenableWorker.Result.Failure)
+        assertEquals(ListenableWorker.Result.failure(result.outputData), result)
         verify(localImageEnhancer, never()).enhance(any(), any(), any(), anyOrNull(), any(), anyOrNull())
         verify(localProcessingPipeline).onJobFailed(eq("job_missing_staged"), org.mockito.kotlin.check {
             assertTrue("Error message must report missing staged file", it.contains("missing, invalid"))
@@ -248,20 +210,11 @@ class ImageEnhancementWorkerStagingTest {
             .putString("enhancementType", "AUTO")
             .build()
 
-        val worker = ImageEnhancementWorker(
-            context,
-            createWorkerParams(inputData),
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
+        val worker = buildWorker(inputData)
 
         val result = worker.doWork()
 
-        assertTrue("Incomplete .part file must return Result.failure", result is androidx.work.ListenableWorker.Result.Failure)
+        assertEquals(ListenableWorker.Result.failure(result.outputData), result)
         verify(localImageEnhancer, never()).enhance(any(), any(), any(), anyOrNull(), any(), anyOrNull())
     }
 
@@ -271,7 +224,7 @@ class ImageEnhancementWorkerStagingTest {
             writeBytes(ByteArray(100) { 0x0D })
         }
 
-        val workerParams = createWorkerParams(
+        val worker = buildWorker(
             Data.Builder()
                 .putString("jobId", "job_cancel_user")
                 .putString("inputUri", "content://media/picker/0/3")
@@ -279,18 +232,7 @@ class ImageEnhancementWorkerStagingTest {
                 .putString("enhancementType", "AUTO")
                 .build()
         )
-
-        val worker = ImageEnhancementWorker(
-            context,
-            workerParams,
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
-        worker.stop(WorkInfo.STOP_REASON_CANCELLED_BY_APP)
+        worker.testStopReasonOverride = WorkInfo.STOP_REASON_CANCELLED_BY_APP
 
         try {
             worker.doWork()
@@ -314,7 +256,7 @@ class ImageEnhancementWorkerStagingTest {
         whenever(localImageEnhancer.enhance(any(), any(), any(), anyOrNull(), any(), anyOrNull())).thenReturn(Result.success(outputFile))
         whenever(localProcessingPipeline.onImageComplete(any(), any(), anyOrNull())).thenThrow(java.lang.RuntimeException("Database persist error"))
 
-        val workerParams = createWorkerParams(
+        val worker = buildWorker(
             Data.Builder()
                 .putString("jobId", "job_db_retry")
                 .putString("inputUri", "content://media/picker/0/5")
@@ -322,20 +264,10 @@ class ImageEnhancementWorkerStagingTest {
                 .putString("enhancementType", "AUTO")
                 .build()
         )
-        val worker = ImageEnhancementWorker(
-            context,
-            workerParams,
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
 
         val result = worker.doWork()
 
-        assertTrue("Failure during finalization on attempt 0 must return Result.retry()", result is androidx.work.ListenableWorker.Result.Retry)
+        assertEquals(ListenableWorker.Result.retry(), result)
         assertTrue("Staged input file must be preserved for retry", stagedFile.exists())
         verify(localProcessingPipeline, never()).onJobFailed(any(), any())
     }
@@ -357,7 +289,7 @@ class ImageEnhancementWorkerStagingTest {
         whenever(localProcessingPipeline.onImageComplete(eq("job_resume_skip"), eq(existingCachedFile), anyOrNull()))
             .thenReturn(expectedUri)
 
-        val workerParams = createWorkerParams(
+        val worker = buildWorker(
             Data.Builder()
                 .putString("jobId", "job_resume_skip")
                 .putString("inputUri", "content://media/picker/0/6")
@@ -365,20 +297,10 @@ class ImageEnhancementWorkerStagingTest {
                 .putString("enhancementType", "AUTO")
                 .build()
         )
-        val worker = ImageEnhancementWorker(
-            context,
-            workerParams,
-            localImageEnhancer,
-            localProcessingPipeline,
-            notificationBuilder,
-            deviceCapabilityManager,
-            analyticsManager,
-            globalInferenceQueue
-        )
 
         val result = worker.doWork()
 
-        assertTrue("Resuming from existing output must succeed", result is androidx.work.ListenableWorker.Result.Success)
+        assertEquals(ListenableWorker.Result.success(result.outputData), result)
         verify(localImageEnhancer, never()).enhance(any(), any(), any(), anyOrNull(), any(), anyOrNull())
         verify(localProcessingPipeline).onImageComplete(eq("job_resume_skip"), eq(existingCachedFile), anyOrNull())
         assertFalse("Staged input file must be deleted after successful completion", stagedFile.exists())

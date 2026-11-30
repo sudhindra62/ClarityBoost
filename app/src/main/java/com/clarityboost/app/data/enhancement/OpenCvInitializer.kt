@@ -5,6 +5,7 @@ import androidx.startup.Initializer
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import org.opencv.android.OpenCVLoader
 
+@Suppress("EnsureInitializerMetadata")
 class OpenCvInitializer : Initializer<Boolean> {
     override fun create(context: Context): Boolean {
         val loaded = try {

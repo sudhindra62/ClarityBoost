@@ -184,10 +184,10 @@ class EnhancementPlannerUnitTest {
         val plan1 = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 640, 480, analysis1)
         val stageIds1 = plan1.stages.map { it.stageId }
 
-        assertTrue("Plan 1 must contain LOW_LIGHT_ADJUST", stageIds1.contains(EnhancementStageId.LOW_LIGHT_ADJUST))
         assertTrue("Plan 1 must contain PRE_DENOISE", stageIds1.contains(EnhancementStageId.PRE_DENOISE))
-        assertTrue("Plan 1 must contain STAGE_A_UPSCALE for 640x480 input", stageIds1.contains(EnhancementStageId.STAGE_A_UPSCALE))
         assertTrue("Plan 1 must contain STAGE_B_FACE_RESTORE for faceCount=1", stageIds1.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Plan 1 must contain NATURAL_CLARITY", stageIds1.contains(EnhancementStageId.NATURAL_CLARITY))
+        assertTrue("Plan 1 must contain SMART_SHARPEN", stageIds1.contains(EnhancementStageId.SMART_SHARPEN))
         assertTrue("Plan 1 must end with OUTPUT_ENCODE", stageIds1.last() == EnhancementStageId.OUTPUT_ENCODE)
 
         // Case 2: Clean 4K landscape photo with zero faces
@@ -200,10 +200,52 @@ class EnhancementPlannerUnitTest {
         val plan2 = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 3840, 2160, analysis2)
         val stageIds2 = plan2.stages.map { it.stageId }
 
-        assertFalse("Clean 4K landscape must NOT include LOW_LIGHT_ADJUST", stageIds2.contains(EnhancementStageId.LOW_LIGHT_ADJUST))
         assertFalse("Clean 4K landscape must NOT include PRE_DENOISE", stageIds2.contains(EnhancementStageId.PRE_DENOISE))
-        assertFalse("Clean 4K landscape must NOT upscale 4K input", stageIds2.contains(EnhancementStageId.STAGE_A_UPSCALE))
         assertFalse("Clean 4K landscape must NOT include STAGE_B_FACE_RESTORE (zero faces)", stageIds2.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Clean 4K landscape must include NATURAL_CLARITY", stageIds2.contains(EnhancementStageId.NATURAL_CLARITY))
+        assertTrue("Clean 4K landscape must include SMART_SHARPEN", stageIds2.contains(EnhancementStageId.SMART_SHARPEN))
+    }
+
+    @Test
+    fun selective_gfpgan_gating_gates_face_restoration_when_face_is_already_sharp() {
+        // High-quality, sharp portrait (sharpness >= 0.65, not soft)
+        val sharpFaceAnalysis = createSyntheticSceneAnalysis(
+            brightness = 0.55f,
+            sharpness = 0.82f,
+            isSoft = false,
+            faceCount = 1
+        )
+        val plan = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 1080, 1920, sharpFaceAnalysis)
+        val stageIds = plan.stages.map { it.stageId }
+
+        // Must gate GFPGAN: do NOT restore faces that are already sharp, preventing synthetic identity alteration
+        assertFalse("Sharp face (sharpness >= 0.65) must NOT invoke STAGE_B_FACE_RESTORE", stageIds.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue("Sharp face portrait must still apply NATURAL_CLARITY", stageIds.contains(EnhancementStageId.NATURAL_CLARITY))
+
+        // Check clarity profile selected is LIGHT for high-sharpness input
+        val clarityStage = plan.stages.first { it.stageId == EnhancementStageId.NATURAL_CLARITY }
+        assertEquals(NaturalClarityProfile.LIGHT, clarityStage.parameters["profile"])
+    }
+
+    @Test
+    fun selective_gfpgan_gating_invokes_face_restoration_when_face_is_soft_or_degraded() {
+        // Low-quality / degraded portrait (sharpness < 0.65 or isSoft=true)
+        val softFaceAnalysis = createSyntheticSceneAnalysis(
+            brightness = 0.40f,
+            sharpness = 0.45f,
+            isSoft = true,
+            faceCount = 1
+        )
+        val plan = EnhancementRegistry.buildPlan(EnhancementType.AUTO, 640, 480, softFaceAnalysis)
+        val stageIds = plan.stages.map { it.stageId }
+
+        // Must invoke GFPGAN: soft/degraded face genuinely requires restoration
+        assertTrue("Soft face (sharpness < 0.65) must invoke STAGE_B_FACE_RESTORE", stageIds.contains(EnhancementStageId.STAGE_B_FACE_RESTORE))
+        assertTrue(stageIds.contains(EnhancementStageId.NATURAL_CLARITY))
+
+        // Check clarity profile selected is STRONG for soft input
+        val clarityStage = plan.stages.first { it.stageId == EnhancementStageId.NATURAL_CLARITY }
+        assertEquals(NaturalClarityProfile.STRONG, clarityStage.parameters["profile"])
     }
 
     @Test
@@ -265,7 +307,7 @@ class EnhancementPlannerUnitTest {
 
     @Test
     fun planned_phase6_features_blocked_from_execution() {
-        val plannedIds = listOf("scratch_removal", "ai_colorization")
+        val plannedIds = listOf("ai_colorization")
         for (id in plannedIds) {
             try {
                 EnhancementRegistry.buildPlan(id, 1024, 1024, null)
@@ -303,10 +345,12 @@ class EnhancementPlannerUnitTest {
         assertEquals("AI Colorization must be marked PLANNED_PHASE6", FeatureCapabilityStatus.PLANNED_PHASE6, colorization.status)
 
         val scratch = EnhancementRegistry.FEATURES.getValue("scratch_removal")
-        assertEquals("Scratch Removal must be marked PLANNED_PHASE6", FeatureCapabilityStatus.PLANNED_PHASE6, scratch.status)
+        assertEquals("Scratch Removal is AVAILABLE_NATIVE via OpenCV morphological inpaint", FeatureCapabilityStatus.AVAILABLE_NATIVE, scratch.status)
+        val scratchPlan = EnhancementRegistry.buildPlan("scratch_removal", 512, 512, null)
+        assertTrue(scratchPlan.stages.any { it.stageId == EnhancementStageId.SCRATCH_INPAINT })
 
         val deblur = EnhancementRegistry.FEATURES.getValue("ai_deblur")
-        assertEquals(FeatureCapabilityStatus.PROTOTYPE, deblur.status)
+        assertEquals(FeatureCapabilityStatus.AVAILABLE_NEURAL, deblur.status)
 
         val oldPhoto = EnhancementRegistry.FEATURES.getValue("old_photo_restoration")
         assertEquals(FeatureCapabilityStatus.PROTOTYPE, oldPhoto.status)

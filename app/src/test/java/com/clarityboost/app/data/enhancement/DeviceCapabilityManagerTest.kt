@@ -122,4 +122,39 @@ class DeviceCapabilityManagerTest {
         }.awaitAll()
         assertTrue(results.all { it.tier in DeviceTier.values() })
     }
+
+    @Test
+    fun unknown_thermal_state_handled_safely() {
+        val midTier = manager.applyAdjustmentsForTest(
+            baseTier = DeviceTier.MID_RANGE,
+            thermalState = DeviceCapabilityManager.ThermalState.UNKNOWN,
+            batteryPercent = 80
+        )
+        assertEquals(DeviceTier.MID_RANGE, midTier)
+
+        val cappedHighTier = manager.applyAdjustmentsForTest(
+            baseTier = DeviceTier.HIGH_END,
+            thermalState = DeviceCapabilityManager.ThermalState.UNKNOWN,
+            batteryPercent = 80
+        )
+        assertEquals("HIGH_END must conservatively cap to MID_RANGE when thermal sensor is UNKNOWN", DeviceTier.MID_RANGE, cappedHighTier)
+    }
+
+    @Test
+    fun diagnostics_accuratelyReportCpuOnnxExecutionAndGles31() {
+        val diag = manager.getDiagnostics()
+        assertEquals("CPU", diag["onnx_execution_provider"])
+        assertTrue(diag.containsKey("has_gles_3_1"))
+        assertFalse("Diagnostics must not claim generic GPU ONNX acceleration", diag.containsKey("has_gpu"))
+    }
+
+    @Test
+    fun safe_thermal_profile_has_conservative_parameters() {
+        val safeProfile = manager.getSafeThermalProfile()
+        assertEquals(DeviceTier.LOW_END, safeProfile.tier)
+        assertEquals("Thermal-Safe", safeProfile.tierLabel)
+        assertEquals(1, safeProfile.maxThreads)
+        assertFalse(safeProfile.useParallelProcessing)
+        assertTrue(safeProfile.imageResolutionLimit <= 1080)
+    }
 }

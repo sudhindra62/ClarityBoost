@@ -62,12 +62,12 @@ class RatingPromptManager @Inject constructor(
             val totalEnhancements = docInfo.getLong("totalEnhancements") ?: 0L
 
             if (totalEnhancements >= 5) {
-                // Never show during active upload or processing
+                // Never show during active processing
                 val workManager = androidx.work.WorkManager.getInstance(context)
-                val uploadWorkInfos = withContext(Dispatchers.IO) { workManager.getWorkInfosByTag("com.clarityboost.app.worker.UploadWorker").get() }
-                val isUploading = uploadWorkInfos.any { it.state == androidx.work.WorkInfo.State.RUNNING || it.state == androidx.work.WorkInfo.State.ENQUEUED }
+                val enhancementWorkInfos = withContext(Dispatchers.IO) { workManager.getWorkInfosByTag("com.clarityboost.app.worker.ImageEnhancementWorker").get() }
+                val isProcessing = enhancementWorkInfos.any { it.state == androidx.work.WorkInfo.State.RUNNING || it.state == androidx.work.WorkInfo.State.ENQUEUED }
                 
-                if (!isUploading) {
+                if (!isProcessing) {
                     showInAppReview(activity)
                 }
             }

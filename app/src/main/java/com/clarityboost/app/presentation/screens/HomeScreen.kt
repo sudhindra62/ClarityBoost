@@ -529,7 +529,7 @@ fun HomeScreen(
                                     .clickable { navController.navigate("history_screen") }
                             ) {
                                 coil.compose.SubcomposeAsyncImage(
-                                    model = job.enhancedFileUrl ?: job.originalFileUrl,
+                                    model = job.localEnhancedPath ?: job.originalLocalUri,
                                     contentDescription = "Enhanced photo thumbnail",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),

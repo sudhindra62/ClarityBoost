@@ -44,7 +44,7 @@ class ModelPackManagerTest {
     @Test
     fun test01_ExactCatalogueMetadata() {
         val descriptors = modelPackManager.getAllDescriptors()
-        assertEquals("Catalog must contain exactly 3 production models", 3, descriptors.size)
+        assertEquals("Catalog must contain exactly 4 production models", 4, descriptors.size)
 
         val gfpgan = modelPackManager.getModelDescriptor("gfpgan_v1.4")
         assertNotNull("GFPGAN descriptor must exist", gfpgan)
@@ -54,8 +54,9 @@ class ModelPackManagerTest {
         assertEquals("B36605EE150B4AA5C191CE6ED8036B0E63C57388E16C55E6D548E0BA4677225D", gfpgan.externalDataSha256)
         assertEquals(1_019_490L, gfpgan.primarySizeBytes)
         assertEquals(340_197_376L, gfpgan.externalDataSizeBytes)
-        assertTrue(gfpgan.isCoreBundled)
-        assertNull(gfpgan.downloadUrl)
+        assertFalse(gfpgan.isCoreBundled)
+        assertNotNull(gfpgan.downloadUrl)
+        assertNotNull(gfpgan.externalDataDownloadUrl)
         assertEquals("1.4.0", gfpgan.version)
 
         val realesrgan = modelPackManager.getModelDescriptor("realesrgan_x4")
@@ -66,8 +67,9 @@ class ModelPackManagerTest {
         assertEquals("E4D71FFA437370EC1256FD59C67CD317DD6D6BE875B1DBF838C8035459AD2444", realesrgan.externalDataSha256)
         assertEquals(2_111_143L, realesrgan.primarySizeBytes)
         assertEquals(66_737_664L, realesrgan.externalDataSizeBytes)
-        assertTrue(realesrgan.isCoreBundled)
-        assertNull(realesrgan.downloadUrl)
+        assertFalse(realesrgan.isCoreBundled)
+        assertNotNull(realesrgan.downloadUrl)
+        assertNotNull(realesrgan.externalDataDownloadUrl)
 
         val nafnet = modelPackManager.getModelDescriptor("nafnet_gopro")
         assertNotNull("NAFNet descriptor must exist", nafnet)
@@ -76,8 +78,16 @@ class ModelPackManagerTest {
         assertEquals("F953E84B85F753776E9D8FB0768512CD0BD794B4814409BEF2E88CC4E07F11A5", nafnet.primarySha256)
         assertNull(nafnet.externalDataSha256)
         assertEquals(70_405_487L, nafnet.primarySizeBytes)
-        assertTrue(nafnet.isCoreBundled)
-        assertNull(nafnet.downloadUrl)
+        assertFalse(nafnet.isCoreBundled)
+        assertNotNull(nafnet.downloadUrl)
+
+        val faceLandmarker = modelPackManager.getModelDescriptor("face_landmarker")
+        assertNotNull("FaceLandmarker descriptor must exist", faceLandmarker)
+        assertEquals("face_landmarker.task", faceLandmarker!!.primaryFileName)
+        assertNull(faceLandmarker.externalDataFileName)
+        assertEquals("C2932906CBE2877B70BE9F731DCB2BA1A6494F3C474D9578F128E6EB356BF809", faceLandmarker.primarySha256)
+        assertFalse(faceLandmarker.isCoreBundled)
+        assertNotNull(faceLandmarker.downloadUrl)
 
         assertNull("Invalid placeholder ddcolor_tiny must NOT exist in catalog", modelPackManager.getModelDescriptor("ddcolor_tiny"))
     }
@@ -144,8 +154,12 @@ class ModelPackManagerTest {
 
     @Test
     fun test06_CoreBundledProtectedFromDeletion() {
-        val deleted = modelPackManager.deleteOptionalModel("gfpgan_v1.4")
-        assertFalse("Core bundled models must never be deleted", deleted)
+        val desc = modelPackManager.getModelDescriptor("gfpgan_v1.4")
+        assertNotNull(desc)
+        // With dynamic delivery, models are optional downloaded packs; verify deletion protection during active lease
+        assertTrue(modelPackManager.acquireModelLease("gfpgan_v1.4"))
+        assertFalse("Model with active inference lease must not be deleted", modelPackManager.deleteOptionalModel("gfpgan_v1.4"))
+        modelPackManager.releaseModelLease("gfpgan_v1.4")
     }
 
     @Test

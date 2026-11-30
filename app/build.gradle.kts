@@ -6,7 +6,7 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
-layout.buildDirectory.set(file("build_recovery"))
+layout.buildDirectory.set(file(project.findProperty("customBuildDir") as? String ?: "build_wp3h"))
 
 android {
     namespace = "com.clarityboost.app"
@@ -23,7 +23,7 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
         buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
-        buildConfigField("boolean", "CLOUD_AI_ENABLED", "true")
+        buildConfigField("boolean", "CLOUD_AI_ENABLED", "false")
         buildConfigField("boolean", "LOCAL_AI_ENABLED", "true")
         buildConfigField("boolean", "CLOUD_STORAGE_FOR_MEDIA", "false")
     }
@@ -33,11 +33,19 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        debug {
+            // Target x86_64 for emulator development to avoid bundling 4 ABIs (eliminates ~240 MB of unused ARM libs)
+            ndk {
+                abiFilters.add("x86_64")
+            }
+        }
     }
 
     androidResources {
-        // Crucial: Ensures your 4 ONNX & data files are not compressed, preventing runtime crashes.
-        noCompress += listOf("part", "onnx", "tflite", "data")
+        // Uncompressed extensions for mmap/direct loading
+        noCompress += listOf("part", "onnx", "tflite", "data", "task")
+        // Exclude heavy dynamic model packs (340 MB GFPGAN data, 67 MB Real-ESRGAN data, 70 MB NAFNet) and test PNGs from base APK packaging
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:*.data:nafnet_gopro_width32.onnx:clarityboost_production_gfpgan.png"
     }
 
     buildFeatures {
@@ -53,6 +61,20 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
+    lint {
+        abortOnError = true
+        textReport = true
+        textOutput = file("stdout")
+        htmlReport = true
+        xmlReport = true
+        checkTestSources = true
+        ignoreTestSources = false
     }
 }
 
@@ -90,6 +112,7 @@ dependencies {
     ksp("androidx.hilt:hilt-compiler:1.2.0")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+    testImplementation("androidx.work:work-testing:2.9.0")
     implementation("androidx.navigation:navigation-compose:2.8.3")
 
     // Coil
@@ -114,7 +137,6 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-perf")
     implementation("com.google.firebase:firebase-config")
-    implementation("com.google.firebase:firebase-storage")
 
     // Auth Credentials
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
@@ -130,6 +152,9 @@ dependencies {
 
     // ONNX Runtime Android
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
+
+    // MediaPipe Tasks Vision (Dense 478 3D Landmarks & Iris Tracking)
+    implementation("com.google.mediapipe:tasks-vision:0.10.14")
 
     // OpenCV
     implementation("org.opencv:opencv:4.9.0")

@@ -84,10 +84,10 @@ class MediaStoreSaver @Inject constructor(
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AIEnhancer")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ClarityBoost")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 } else {
-                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "AIEnhancer")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "ClarityBoost")
                     if (!dir.exists()) dir.mkdirs()
                     put(MediaStore.MediaColumns.DATA, File(dir, displayName).absolutePath)
                 }
@@ -99,22 +99,34 @@ class MediaStoreSaver @Inject constructor(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI
             }
 
-            val uri = resolver.insert(collection, contentValues) ?: throw Exception("Failed to create MediaStore entry")
+            var insertedUri: Uri? = null
+            try {
+                val uri = resolver.insert(collection, contentValues) ?: throw Exception("Failed to create MediaStore entry")
+                insertedUri = uri
 
-            resolver.openOutputStream(uri)?.use { out ->
-                FileInputStream(file).use { input ->
-                    input.copyTo(out)
+                resolver.openOutputStream(uri)?.use { out ->
+                    FileInputStream(file).use { input ->
+                        input.copyTo(out)
+                    }
+                } ?: throw Exception("Failed to open output stream for MediaStore uri=$uri")
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    contentValues.clear()
+                    contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    resolver.update(uri, contentValues, null, null)
                 }
-            }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                contentValues.clear()
-                contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, contentValues, null, null)
+                android.util.Log.i("ClarityBoostAI", "MediaStore save completed uri=$uri displayName=$displayName")
+                Result.success(uri)
+            } catch (writeErr: Exception) {
+                if (insertedUri != null) {
+                    try {
+                        resolver.delete(insertedUri, null, null)
+                        android.util.Log.w("ClarityBoostAI", "Cleaned up partial MediaStore entry $insertedUri after failure")
+                    } catch (_: Throwable) {}
+                }
+                throw writeErr
             }
-
-            android.util.Log.i("ClarityBoostAI", "MediaStore save completed uri=$uri displayName=$displayName")
-            Result.success(uri)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -134,10 +146,10 @@ class MediaStoreSaver @Inject constructor(
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/AIEnhancer")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/ClarityBoost")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 } else {
-                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "AIEnhancer")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "ClarityBoost")
                     if (!dir.exists()) dir.mkdirs()
                     put(MediaStore.MediaColumns.DATA, File(dir, displayName).absolutePath)
                 }
@@ -149,21 +161,33 @@ class MediaStoreSaver @Inject constructor(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             }
 
-            val uri = resolver.insert(collection, contentValues) ?: throw Exception("Failed to create MediaStore entry")
+            var insertedUri: Uri? = null
+            try {
+                val uri = resolver.insert(collection, contentValues) ?: throw Exception("Failed to create MediaStore entry")
+                insertedUri = uri
 
-            resolver.openOutputStream(uri)?.use { out ->
-                FileInputStream(file).use { input ->
-                    input.copyTo(out)
+                resolver.openOutputStream(uri)?.use { out ->
+                    FileInputStream(file).use { input ->
+                        input.copyTo(out)
+                    }
+                } ?: throw Exception("Failed to open output stream for MediaStore uri=$uri")
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    contentValues.clear()
+                    contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    resolver.update(uri, contentValues, null, null)
                 }
-            }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                contentValues.clear()
-                contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, contentValues, null, null)
+                Result.success(uri)
+            } catch (writeErr: Exception) {
+                if (insertedUri != null) {
+                    try {
+                        resolver.delete(insertedUri, null, null)
+                        android.util.Log.w("ClarityBoostAI", "Cleaned up partial MediaStore video entry $insertedUri after failure")
+                    } catch (_: Throwable) {}
+                }
+                throw writeErr
             }
-
-            Result.success(uri)
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -36,29 +36,30 @@ class ProcessingHistoryRepositoryImpl @Inject constructor(
             enhancementJobDao.insertJob(entity)
             Timber.d("Local Room job created: %s", generatedJobId)
 
-            // Step 2: Asynchronous optional cloud backup for authenticated users only
+            // Step 2: Zero-Image-Egress minimal operational metadata sync for authenticated users only
+            // Excludes originalFileUrl, localEnhancedPath, content:// URIs, and remote processing queues
             if (job.userId.isNotBlank() && job.userId != "guest" && job.userId != "guest_user") {
                 repositoryScope.launch {
                     try {
                         withTimeout(2500L) {
                             val historyDoc = firestore.collection("processing_history").document(generatedJobId)
-                            val queueDoc = firestore.collection("processing_queue").document(generatedJobId)
-                            val queueItem = ProcessingQueue(
-                                jobId = generatedJobId,
-                                userId = job.userId,
-                                fileUrl = job.originalFileUrl,
-                                fileType = job.fileType,
-                                enhancementType = job.enhancementType,
-                                priority = 2,
-                                retryCount = 0,
-                                createdAt = job.createdAt
+                            val rawMetadata = mutableMapOf<String, Any>(
+                                "jobId" to generatedJobId,
+                                "userId" to job.userId,
+                                "enhancementType" to job.enhancementType,
+                                "fileType" to job.fileType,
+                                "status" to job.status,
+                                "createdAt" to (job.createdAt ?: com.google.firebase.Timestamp.now()),
+                                "creditsUsed" to job.creditsUsed,
+                                "isFavorited" to job.isFavorited,
+                                "isDeleted" to job.isDeleted,
+                                "isLocalJob" to job.isLocalJob
                             )
-                            firestore.runBatch { batch ->
-                                batch.set(historyDoc, jobWithId, com.google.firebase.firestore.SetOptions.merge())
-                                batch.set(queueDoc, queueItem)
-                            }.await()
+                            job.creditBucket?.let { rawMetadata["creditBucket"] = it }
+                            val sanitizedMetadata = FirestoreMetadataSanitizer.sanitizeJobMap(rawMetadata)
+                            historyDoc.set(sanitizedMetadata, com.google.firebase.firestore.SetOptions.merge()).await()
                             enhancementJobDao.markSynced(generatedJobId)
-                            Timber.d("Firestore sync completed for job: %s", generatedJobId)
+                            Timber.d("Firestore minimal metadata sync completed for job: %s", generatedJobId)
                         }
                     } catch (e: Exception) {
                         Timber.w(e, "Optional cloud sync skipped or timed out for job: %s", generatedJobId)
@@ -152,8 +153,12 @@ class ProcessingHistoryRepositoryImpl @Inject constructor(
             repositoryScope.launch {
                 try {
                     withTimeout(2000L) {
-                        firestore.collection("processing_history").document(jobId)
-                            .update(updates).await()
+                        // Zero-Image-Egress: Enforce strict explicit field allowlist (never blocklist)
+                        val sanitizedUpdates = FirestoreMetadataSanitizer.sanitizeJobMap(updates)
+                        if (sanitizedUpdates.isNotEmpty()) {
+                            firestore.collection("processing_history").document(jobId)
+                                .update(sanitizedUpdates).await()
+                        }
                     }
                 } catch (e: Exception) {
                     Timber.w("Optional Firestore updateJob skipped: %s", e.message)
@@ -183,11 +188,14 @@ class ProcessingHistoryRepositoryImpl @Inject constructor(
             repositoryScope.launch {
                 try {
                     withTimeout(2000L) {
-                        val updates = mutableMapOf<String, Any>("status" to status)
-                        if (localEnhancedPath != null) updates["localEnhancedPath"] = localEnhancedPath
-                        if (errorMessage != null) updates["errorMessage"] = errorMessage
-                        if (completedAt != null) updates["completedAt"] = com.google.firebase.Timestamp.now()
-                        firestore.collection("processing_history").document(jobId).update(updates).await()
+                        // Zero-Image-Egress: Enforce strict allowlist on status updates
+                        val rawUpdates = mutableMapOf<String, Any>("status" to status)
+                        if (errorMessage != null) rawUpdates["errorMessage"] = errorMessage
+                        if (completedAt != null) rawUpdates["completedAt"] = com.google.firebase.Timestamp.now()
+                        val updates = FirestoreMetadataSanitizer.sanitizeJobMap(rawUpdates)
+                        if (updates.isNotEmpty()) {
+                            firestore.collection("processing_history").document(jobId).update(updates).await()
+                        }
                     }
                 } catch (e: Exception) {
                     Timber.w("Optional Firestore updateJobStatus skipped: %s", e.message)
@@ -231,18 +239,18 @@ class ProcessingHistoryRepositoryImpl @Inject constructor(
             repositoryScope.launch {
                 try {
                     withTimeout(2000L) {
-                        val updates = mutableMapOf<String, Any>(
+                        // Zero-Image-Egress: Enforce strict allowlist; omit localEnhancedPath and image dimensions
+                        val rawUpdates = mutableMapOf<String, Any>(
                             "status" to "completed",
                             "progress" to 100,
-                            "completedAt" to com.google.firebase.Timestamp(java.util.Date(completedAt)),
-                            "localEnhancedPath" to localEnhancedPath
+                            "completedAt" to com.google.firebase.Timestamp(java.util.Date(completedAt))
                         )
-                        resultWidth?.let { updates["resultWidth"] = it }
-                        resultHeight?.let { updates["resultHeight"] = it }
-                        resultFileSizeBytes?.let { updates["resultFileSizeBytes"] = it }
-                        processingTimeMs?.let { updates["processingTimeMs"] = it }
+                        processingTimeMs?.let { rawUpdates["processingTimeMs"] = it }
+                        val updates = FirestoreMetadataSanitizer.sanitizeJobMap(rawUpdates)
 
-                        firestore.collection("processing_history").document(jobId).update(updates).await()
+                        if (updates.isNotEmpty()) {
+                            firestore.collection("processing_history").document(jobId).update(updates).await()
+                        }
                     }
                 } catch (e: Exception) {
                     Timber.w("Optional Firestore markJobCompleted skipped: %s", e.message)

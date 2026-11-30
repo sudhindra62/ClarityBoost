@@ -14,7 +14,7 @@
 
     <application
         android:name=".ClarityBoostApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -71,6 +71,15 @@
                 tools:node="remove" />
             <meta-data
                 android:name="com.clarityboost.app.initializer.TimberInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="com.clarityboost.app.initializer.AdMobInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="com.clarityboost.app.initializer.RemoteConfigInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="com.clarityboost.app.data.enhancement.OpenCvInitializer"
                 android:value="androidx.startup" />
         </provider>
 

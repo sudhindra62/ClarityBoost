@@ -65,6 +65,7 @@ class AnalyticsInitializer : Initializer<Unit> {
     override fun dependencies(): List<Class<out Initializer<*>>> = listOf(CrashlyticsInitializer::class.java, FirebaseAppInitializer::class.java)
 }
 
+@Suppress("EnsureInitializerMetadata")
 class AdMobInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         // Initialization is handled by AdManager/AdMonetizationManager to prevent concurrent initialization ANRs.
@@ -72,6 +73,7 @@ class AdMobInitializer : Initializer<Unit> {
     override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
 }
 
+@Suppress("EnsureInitializerMetadata")
 class RemoteConfigInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         CoroutineScope(Dispatchers.IO).launch {

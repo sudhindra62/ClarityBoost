@@ -72,8 +72,14 @@ class ProcessingThrottler @Inject constructor(
 
         val apiLevel = apiLevelProvider()
 
+        val isRealEmulatorVirtualHal = thermalHeadroomProvider == null &&
+            currentThermalStatusProvider == null &&
+            (Build.HARDWARE.contains("ranchu", ignoreCase = true) ||
+                Build.PRODUCT.contains("sdk_gphone", ignoreCase = true) ||
+                Build.FINGERPRINT.contains("generic", ignoreCase = true))
+
         // 1. API 30+ (Android R): Thermal Headroom
-        if (apiLevel >= Build.VERSION_CODES.R) {
+        if (apiLevel >= Build.VERSION_CODES.R && !isRealEmulatorVirtualHal) {
             try {
                 val headroom = thermalHeadroomProvider?.invoke(5) ?: powerManager.getThermalHeadroom(5)
                 if (!headroom.isNaN() && headroom >= 0.0f) {
@@ -173,7 +179,7 @@ class ProcessingThrottler @Inject constructor(
         return when {
             cores == 1 -> 1
             thermal == ThermalStatus.CRITICAL || thermal == ThermalStatus.HOT -> 1
-            thermal == ThermalStatus.WARM || availableRam < 300L -> if (cores < 2) cores else 2
+            thermal == ThermalStatus.WARM || thermal == ThermalStatus.UNKNOWN || availableRam < 300L -> if (cores < 2) cores else 2
             else -> cores.coerceIn(1, 4)
         }
     }
@@ -188,6 +194,8 @@ class ProcessingThrottler @Inject constructor(
         maxWaitMs: Long = DEFAULT_MAX_WAIT_MS,
         checkIntervalMs: Long = DEFAULT_CHECK_INTERVAL_MS
     ): Boolean {
+        val safeIntervalMs = checkIntervalMs.coerceAtLeast(10L)
+        val safeMaxWaitMs = maxWaitMs.coerceAtLeast(0L)
         val startTime = timeProvider()
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -198,20 +206,21 @@ class ProcessingThrottler @Inject constructor(
             }
 
             val elapsed = timeProvider() - startTime
-            if (elapsed >= maxWaitMs) {
+            if (elapsed >= safeMaxWaitMs) {
                 Log.w(TAG, "Thermal wait timed out after ${elapsed}ms (status=$status). Proceeding under bounded fallback.")
                 return false
             }
 
-            Log.i(TAG, "Device thermal pressure is $status; pausing for ${checkIntervalMs}ms cooldown (elapsed=${elapsed}ms)")
-            delay(checkIntervalMs)
+            Log.i(TAG, "Device thermal pressure is $status; pausing for ${safeIntervalMs}ms cooldown (elapsed=${elapsed}ms)")
+            delay(safeIntervalMs)
         }
     }
 
     /**
-     * Legacy compatibility method: awaits thermal cooldown using the bounded admission loop.
+     * Bounded thermal admission method: awaits thermal cooldown using the bounded admission loop.
+     * @return true if admitted for processing, false if timed out under severe thermal stress
      */
-    suspend fun waitIfTooHot() {
-        waitForThermalAdmission(maxWaitMs = 15000L, checkIntervalMs = 2000L)
+    suspend fun waitIfTooHot(): Boolean {
+        return waitForThermalAdmission(maxWaitMs = 15000L, checkIntervalMs = 2000L)
     }
 }

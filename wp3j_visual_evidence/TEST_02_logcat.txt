@@ -1,0 +1,589 @@
+﻿--------- beginning of main
+11-27 11:12:26.024  4980  5045 I ClarityBoostWP3J: EXPERIMENT_INPUT prefix=TEST_02 file=TEST_02_Male_Low_Quality_Input.jpeg dims=720x1344 sha256=7d7a28d3beab2c5eec94089b0cafbb854913c598978e480f385be2f6156ae132 sharpness=0.047750022 noise=0.05941673 faces=1
+11-27 11:12:27.588  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/70 displayName=WP3J_TEST_02_Clarity_light.png
+11-27 11:12:27.728  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/70 for displayName=WP3J_TEST_02_Clarity_light.png
+11-27 11:12:27.729  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Clarity_light.png uri=content://media/external_primary/images/media/70 size=608909 dims=720x1344 sha256=e7568456771e1668f3d09ac3d33df5ffdc6757d89d8e5857b14c579ba870dba5
+11-27 11:12:27.729  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=NATURAL_CLARITY_light engine=Classical_CIELAB_Bilateral elapsedMs=476
+11-27 11:12:28.916  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/71 displayName=WP3J_TEST_02_Clarity_natural.png
+11-27 11:12:29.043  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/71 for displayName=WP3J_TEST_02_Clarity_natural.png
+11-27 11:12:29.044  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Clarity_natural.png uri=content://media/external_primary/images/media/71 size=672193 dims=720x1344 sha256=1b13aa226f28b95cb35f2c6a6eb42fd74e1713a20eb4c000d4430694144a08b7
+11-27 11:12:29.044  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=NATURAL_CLARITY_natural engine=Classical_CIELAB_Bilateral elapsedMs=343
+11-27 11:12:30.350  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/72 displayName=WP3J_TEST_02_Clarity_strong.png
+11-27 11:12:30.458  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/72 for displayName=WP3J_TEST_02_Clarity_strong.png
+11-27 11:12:30.459  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Clarity_strong.png uri=content://media/external_primary/images/media/72 size=771056 dims=720x1344 sha256=64946ceaad8122390bc508375e663523470af4463327785a8d9f34425425bc6f
+11-27 11:12:30.459  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=NATURAL_CLARITY_strong engine=Classical_CIELAB_Bilateral elapsedMs=301
+11-27 11:12:30.468  4980  5032 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_AdaptiveAuto type=AUTO featureId=ai_auto_enhance
+11-27 11:12:30.469  4980  5032 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_AdaptiveAuto type=AUTO featureId=ai_auto_enhance
+11-27 11:12:30.473  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=3ms)
+11-27 11:12:32.477  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2007ms)
+11-27 11:12:34.482  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4013ms)
+11-27 11:12:36.490  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6021ms)
+11-27 11:12:38.497  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8028ms)
+11-27 11:12:40.503  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10034ms)
+11-27 11:12:42.507  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12038ms)
+11-27 11:12:44.514  4980  5032 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14045ms)
+11-27 11:12:46.519  4980  5032 W ProcessingThrottler: Thermal wait timed out after 16050ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:12:46.520  4980  5032 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_AdaptiveAuto
+11-27 11:12:46.520  4980  5032 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:12:46.547  4980  5032 I ClarityBoostAI: STAGE_TIMING decodeMs=27 width=720 height=1344
+11-27 11:12:46.548  4980  5032 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:12:46.548  4980  5032 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:12:48.240  4980  5032 I ClarityBoostAI: STAGE_TIMING analysisMs=1692 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:12:48.250  4980  5032 I ClarityBoostAI: Executing EnhancementPlan: id=27e0c9ee-326c-4e1f-826a-98d6a3b44b64 feature=ai_auto_enhance stages=[SCENE_ANALYSIS, STAGE_B_FACE_RESTORE, NATURAL_CLARITY, SMART_SHARPEN, OUTPUT_ENCODE] rationale='Natural AI Clarity Orchestration: [Face Restore: 1 face(s) need restoration (sharpness=0.047750022)] [Natural Clarity Profile=Strong Restoration: boost=1.5] [Smart Sharpen: acutance finish]'
+11-27 11:12:48.252  4980  5032 I ClarityBoostAI: Beginning execution of Plan 27e0c9ee-326c-4e1f-826a-98d6a3b44b64 for feature=ai_auto_enhance with 5 stages
+11-27 11:12:48.252  4980  5032 I ClarityBoostAI: Executing stage [1/5]: SCENE_ANALYSIS
+11-27 11:12:48.252  4980  5032 I ClarityBoostAI: Executing stage [2/5]: STAGE_B_FACE_RESTORE
+11-27 11:12:48.253  4980  5032 I ClarityBoostAI: Executing STAGE_B_FACE_RESTORE featureId=ai_auto_enhance
+11-27 11:12:49.514  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:12:49.514  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:12:49.514  4980  5057 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:12:49.514  4980  5057 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:12:50.776  4980  5057 I ClarityBoostAI: GFPGAN configuring stable bounded CPU execution (threads=4)
+11-27 11:12:51.588  4980  5057 I ClarityBoostAI: GFPGAN input name=input
+11-27 11:12:51.589  4980  5057 I ClarityBoostAI: GFPGAN session creation succeeded with active lease
+11-27 11:12:53.735  4980  5057 I ClarityBoostAI: face detection completed count=1
+11-27 11:12:53.735  4980  5057 I ClarityBoostAI: ML Kit face count=1
+11-27 11:12:53.806  4980  5057 I ClarityBoostAI: face eyeDistance=493.59975318325314, gfpganWeight=0.8 (adaptiveTiers=true)
+11-27 11:12:53.863  4980  5057 I ClarityBoostAI: face alignment angleDeg=0.6134882705681152, inliers=4
+11-27 11:12:54.271  4980  5057 I ClarityBoostAI: GFPGAN inference started for face
+11-27 11:13:00.213  4980  5057 I ClarityBoostAI: GFPGAN inference executed for face
+11-27 11:13:01.242  4980  5057 I ClarityBoostAI: reintegration completed faceIndex=1 in 7440ms
+11-27 11:13:01.242  4980  5057 I ClarityBoostAI: GFPGAN face reintegration completed
+11-27 11:13:01.249  4980  5057 I ClarityBoostAI: GFPGAN restored face count=1
+11-27 11:13:01.253  4980  5057 I ClarityBoostAI: Face restoration succeeded: restored 1 faces
+11-27 11:13:01.405  4980  5057 I ClarityBoostAI: Executing stage [3/5]: NATURAL_CLARITY
+11-27 11:13:01.704  4980  5057 I ClarityBoostAI: Executing stage [4/5]: SMART_SHARPEN
+11-27 11:13:02.248  4980  5057 I ClarityBoostAI: Executing stage [5/5]: OUTPUT_ENCODE
+11-27 11:13:03.872  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=1622 totalMs=33403
+11-27 11:13:03.872  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_AdaptiveAuto.png width=720 height=1344
+11-27 11:13:03.872  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:13:03.872  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_AdaptiveAuto durationMs=33403
+11-27 11:13:05.278  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/73 displayName=WP3J_TEST_02_AdaptiveAuto.png
+11-27 11:13:05.375  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/73 for displayName=WP3J_TEST_02_AdaptiveAuto.png
+11-27 11:13:05.376  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_AdaptiveAuto.png uri=content://media/external_primary/images/media/73 size=1054814 dims=720x1344 sha256=d26b24dca0c0f8095110e3e55f64ec38e188829151d4fce2b18c1c847468e25d
+11-27 11:13:05.378  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=AUTO label=AdaptiveAuto elapsedMs=33411
+11-27 11:13:05.379  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_Denoise type=DENOISE featureId=ai_denoise
+11-27 11:13:05.379  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_Denoise type=DENOISE featureId=ai_denoise
+11-27 11:13:05.382  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=3ms)
+11-27 11:13:07.387  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2008ms)
+11-27 11:13:09.393  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4014ms)
+11-27 11:13:11.400  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6021ms)
+11-27 11:13:13.405  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8026ms)
+11-27 11:13:15.411  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10032ms)
+11-27 11:13:17.415  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12036ms)
+11-27 11:13:19.424  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14045ms)
+11-27 11:13:21.430  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16051ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:13:21.432  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_Denoise
+11-27 11:13:21.432  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:13:21.450  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=17 width=720 height=1344
+11-27 11:13:21.450  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:13:21.450  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:13:23.104  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1653 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:13:23.105  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=290e05a4-44ca-497b-9861-1d57e8322825 feature=ai_denoise stages=[SCENE_ANALYSIS, PRE_DENOISE, OUTPUT_ENCODE] rationale='Dedicated Edge-Preserving Denoise Filter'
+11-27 11:13:23.106  4980  5057 I ClarityBoostAI: Beginning execution of Plan 290e05a4-44ca-497b-9861-1d57e8322825 for feature=ai_denoise with 3 stages
+11-27 11:13:23.106  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:13:23.107  4980  5057 I ClarityBoostAI: Executing stage [2/3]: PRE_DENOISE
+11-27 11:13:23.790  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:13:24.508  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=711 totalMs=19129
+11-27 11:13:24.508  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_Denoise.png width=720 height=1344
+11-27 11:13:24.508  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:13:24.508  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_Denoise durationMs=19129
+11-27 11:13:25.463  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/74 displayName=WP3J_TEST_02_Denoise.png
+11-27 11:13:25.567  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/74 for displayName=WP3J_TEST_02_Denoise.png
+11-27 11:13:25.569  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Denoise.png uri=content://media/external_primary/images/media/74 size=503476 dims=720x1344 sha256=314839abf774a65042e515a8c2aef97ebebd412119c4b5825f9b70de5db86b73
+11-27 11:13:25.572  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=DENOISE label=Denoise elapsedMs=19133
+11-27 11:13:25.573  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_ColorCorrection type=COLOR_CORRECTION featureId=color_correction
+11-27 11:13:25.573  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_ColorCorrection type=COLOR_CORRECTION featureId=color_correction
+11-27 11:13:25.574  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=1ms)
+11-27 11:13:27.580  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2007ms)
+11-27 11:13:29.591  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4018ms)
+11-27 11:13:31.596  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6023ms)
+11-27 11:13:33.602  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8029ms)
+11-27 11:13:35.608  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10035ms)
+11-27 11:13:37.614  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12041ms)
+11-27 11:13:39.619  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14046ms)
+11-27 11:13:41.625  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16052ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:13:41.627  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_ColorCorrection
+11-27 11:13:41.627  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:13:41.654  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=27 width=720 height=1344
+11-27 11:13:41.654  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:13:41.654  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:13:43.534  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1879 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:13:43.534  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=609b78ec-fadd-4e5a-bba6-b53186341d30 feature=color_correction stages=[SCENE_ANALYSIS, COLOR_CORRECTION, OUTPUT_ENCODE] rationale='Dedicated Tone & Color Balance Optimization'
+11-27 11:13:43.534  4980  5057 I ClarityBoostAI: Beginning execution of Plan 609b78ec-fadd-4e5a-bba6-b53186341d30 for feature=color_correction with 3 stages
+11-27 11:13:43.534  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:13:43.535  4980  5057 I ClarityBoostAI: Executing stage [2/3]: COLOR_CORRECTION
+11-27 11:13:44.029  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:13:44.671  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=634 totalMs=19097
+11-27 11:13:44.671  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_ColorCorrection.png width=720 height=1344
+11-27 11:13:44.671  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:13:44.671  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_ColorCorrection durationMs=19097
+11-27 11:13:45.569  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/75 displayName=WP3J_TEST_02_ColorCorrection.png
+11-27 11:13:45.700  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/75 for displayName=WP3J_TEST_02_ColorCorrection.png
+11-27 11:13:45.701  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_ColorCorrection.png uri=content://media/external_primary/images/media/75 size=611055 dims=720x1344 sha256=65bf2c29600542d3a1aa26b7cf97438a5d512f0b25a1493598d59f3e5881b529
+11-27 11:13:45.704  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=COLOR_CORRECTION label=ColorCorrection elapsedMs=19101
+11-27 11:13:45.705  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_LowLight type=LOW_LIGHT featureId=low_light_enhancement
+11-27 11:13:45.705  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_LowLight type=LOW_LIGHT featureId=low_light_enhancement
+11-27 11:13:45.709  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4ms)
+11-27 11:13:47.715  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2010ms)
+11-27 11:13:49.720  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4015ms)
+11-27 11:13:51.727  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6021ms)
+11-27 11:13:53.732  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8026ms)
+11-27 11:13:55.737  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10032ms)
+11-27 11:13:57.742  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12037ms)
+11-27 11:13:59.750  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14045ms)
+11-27 11:14:01.755  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16050ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:14:01.758  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_LowLight
+11-27 11:14:01.758  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:14:01.783  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=25 width=720 height=1344
+11-27 11:14:01.783  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:14:01.787  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:14:03.631  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1844 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:14:03.633  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=cddd8cc1-c251-423a-9588-345e89dabb6d feature=low_light_enhancement stages=[SCENE_ANALYSIS, LOW_LIGHT_ADJUST, COLOR_CORRECTION, OUTPUT_ENCODE] rationale='Dedicated Low-Light Dynamic Range Expansion & Tone Balancing'
+11-27 11:14:03.634  4980  5057 I ClarityBoostAI: Beginning execution of Plan cddd8cc1-c251-423a-9588-345e89dabb6d for feature=low_light_enhancement with 4 stages
+11-27 11:14:03.635  4980  5057 I ClarityBoostAI: Executing stage [1/4]: SCENE_ANALYSIS
+11-27 11:14:03.636  4980  5057 I ClarityBoostAI: Executing stage [2/4]: LOW_LIGHT_ADJUST
+11-27 11:14:03.950  4980  5057 I ClarityBoostAI: Executing stage [3/4]: COLOR_CORRECTION
+11-27 11:14:04.230  4980  5057 I ClarityBoostAI: Executing stage [4/4]: OUTPUT_ENCODE
+11-27 11:14:05.104  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=873 totalMs=19399
+11-27 11:14:05.104  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_LowLight.png width=720 height=1344
+11-27 11:14:05.104  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:14:05.104  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_LowLight durationMs=19399
+11-27 11:14:06.189  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/76 displayName=WP3J_TEST_02_LowLight.png
+11-27 11:14:06.322  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/76 for displayName=WP3J_TEST_02_LowLight.png
+11-27 11:14:06.324  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_LowLight.png uri=content://media/external_primary/images/media/76 size=890656 dims=720x1344 sha256=152439e9631975accdec2c534c3004d5ac665999358b767e53c15e48944768b8
+11-27 11:14:06.327  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=LOW_LIGHT label=LowLight elapsedMs=19404
+11-27 11:14:06.328  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_SmartSharpen type=SHARPEN featureId=smart_sharpening
+11-27 11:14:06.328  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_SmartSharpen type=SHARPEN featureId=smart_sharpening
+11-27 11:14:06.330  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2ms)
+11-27 11:14:08.339  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2011ms)
+11-27 11:14:10.345  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4017ms)
+11-27 11:14:12.359  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6031ms)
+11-27 11:14:14.365  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8037ms)
+11-27 11:14:16.374  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10045ms)
+11-27 11:14:18.381  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12052ms)
+11-27 11:14:20.386  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14058ms)
+11-27 11:14:22.391  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16063ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:14:22.393  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_SmartSharpen
+11-27 11:14:22.393  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:14:22.416  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=23 width=720 height=1344
+11-27 11:14:22.416  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:14:22.416  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:14:24.401  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1985 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:14:24.402  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=c540ba3f-af31-4e84-8f0e-093ca91d6df5 feature=smart_sharpening stages=[SCENE_ANALYSIS, SMART_SHARPEN, OUTPUT_ENCODE] rationale='Dedicated Edge-Adaptive Smart Sharpening'
+11-27 11:14:24.402  4980  5057 I ClarityBoostAI: Beginning execution of Plan c540ba3f-af31-4e84-8f0e-093ca91d6df5 for feature=smart_sharpening with 3 stages
+11-27 11:14:24.403  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:14:24.403  4980  5057 I ClarityBoostAI: Executing stage [2/3]: SMART_SHARPEN
+11-27 11:14:25.139  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:14:25.735  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=587 totalMs=19407
+11-27 11:14:25.735  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_SmartSharpen.png width=720 height=1344
+11-27 11:14:25.735  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:14:25.735  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_SmartSharpen durationMs=19407
+11-27 11:14:26.800  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/77 displayName=WP3J_TEST_02_SmartSharpen.png
+11-27 11:14:26.959  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/77 for displayName=WP3J_TEST_02_SmartSharpen.png
+11-27 11:14:26.960  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_SmartSharpen.png uri=content://media/external_primary/images/media/77 size=469802 dims=720x1344 sha256=bd51edd8c374cd432e25fcc591d8c2155c954f9f172066077a43c468831b7c1a
+11-27 11:14:26.962  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=SHARPEN label=SmartSharpen elapsedMs=19416
+11-27 11:14:26.963  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_BackgroundMatteBokeh type=BACKGROUND_ENHANCE featureId=background_enhance
+11-27 11:14:26.964  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_BackgroundMatteBokeh type=BACKGROUND_ENHANCE featureId=background_enhance
+11-27 11:14:26.969  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=5ms)
+11-27 11:14:28.975  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2011ms)
+11-27 11:14:30.981  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4017ms)
+11-27 11:14:32.988  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6024ms)
+11-27 11:14:34.995  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8031ms)
+11-27 11:14:37.005  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10041ms)
+11-27 11:14:39.011  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12047ms)
+11-27 11:14:41.018  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14054ms)
+11-27 11:14:43.026  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16062ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:14:43.029  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_BackgroundMatteBokeh
+11-27 11:14:43.029  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:14:43.055  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=25 width=720 height=1344
+11-27 11:14:43.055  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:14:43.055  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:14:44.879  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1824 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:14:44.880  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=7abce496-d844-4f73-b72d-bbc2594d90da feature=background_enhance stages=[SCENE_ANALYSIS, BACKGROUND_DEFOCUS, OUTPUT_ENCODE] rationale='Dedicated Background Depth & Defocus Optimization'
+11-27 11:14:44.881  4980  5057 I ClarityBoostAI: Beginning execution of Plan 7abce496-d844-4f73-b72d-bbc2594d90da for feature=background_enhance with 3 stages
+11-27 11:14:44.883  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:14:44.884  4980  5057 I ClarityBoostAI: Executing stage [2/3]: BACKGROUND_DEFOCUS
+11-27 11:14:49.981  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:14:50.564  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=566 totalMs=23601
+11-27 11:14:50.564  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_BackgroundMatteBokeh.png width=720 height=1344
+11-27 11:14:50.564  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:14:50.564  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_BackgroundMatteBokeh durationMs=23601
+11-27 11:14:51.229  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/78 displayName=WP3J_TEST_02_BackgroundMatteBokeh.png
+11-27 11:14:51.329  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/78 for displayName=WP3J_TEST_02_BackgroundMatteBokeh.png
+11-27 11:14:51.330  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_BackgroundMatteBokeh.png uri=content://media/external_primary/images/media/78 size=496204 dims=720x1344 sha256=529b8189126dea24ac42a98ab6bcaeb474f202f8e573517b530394a3d394edc3
+11-27 11:14:51.332  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=BACKGROUND_ENHANCE label=BackgroundMatteBokeh elapsedMs=23604
+11-27 11:14:51.334  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_ScratchInpaint type=SCRATCH_REMOVAL featureId=scratch_removal
+11-27 11:14:51.334  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_ScratchInpaint type=SCRATCH_REMOVAL featureId=scratch_removal
+11-27 11:14:51.337  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2ms)
+11-27 11:14:53.342  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2008ms)
+11-27 11:14:55.349  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4014ms)
+11-27 11:14:57.354  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6020ms)
+11-27 11:14:59.359  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8025ms)
+11-27 11:15:01.365  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10030ms)
+11-27 11:15:03.371  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12037ms)
+11-27 11:15:05.378  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14044ms)
+11-27 11:15:07.385  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16051ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:15:07.387  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_ScratchInpaint
+11-27 11:15:07.387  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:15:07.413  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=26 width=720 height=1344
+11-27 11:15:07.414  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:15:07.414  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:15:09.124  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1710 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:15:09.125  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=0e9554a4-4025-41d6-96f6-846bcb642156 feature=scratch_removal stages=[SCENE_ANALYSIS, PRE_DENOISE, SCRATCH_INPAINT, SMART_SHARPEN, OUTPUT_ENCODE] rationale='Native Morphological Scratch Inpainting & Defect Restoration'
+11-27 11:15:09.125  4980  5057 I ClarityBoostAI: Beginning execution of Plan 0e9554a4-4025-41d6-96f6-846bcb642156 for feature=scratch_removal with 5 stages
+11-27 11:15:09.126  4980  5057 I ClarityBoostAI: Executing stage [1/5]: SCENE_ANALYSIS
+11-27 11:15:09.128  4980  5057 I ClarityBoostAI: Executing stage [2/5]: PRE_DENOISE
+11-27 11:15:09.884  4980  5057 I ClarityBoostAI: Executing stage [3/5]: SCRATCH_INPAINT
+11-27 11:15:10.492  4980  5057 I ClarityBoostAI: Executing stage [4/5]: SMART_SHARPEN
+11-27 11:15:10.846  4980  5057 I ClarityBoostAI: Executing stage [5/5]: OUTPUT_ENCODE
+11-27 11:15:11.631  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=784 totalMs=20297
+11-27 11:15:11.631  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_ScratchInpaint.png width=720 height=1344
+11-27 11:15:11.631  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:15:11.632  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_ScratchInpaint durationMs=20297
+11-27 11:15:12.616  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/79 displayName=WP3J_TEST_02_ScratchInpaint.png
+11-27 11:15:12.735  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/79 for displayName=WP3J_TEST_02_ScratchInpaint.png
+11-27 11:15:12.736  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_ScratchInpaint.png uri=content://media/external_primary/images/media/79 size=506659 dims=720x1344 sha256=a1ada90891138005ad485f6bac70e7b078e950ceb39bdd98794d923a14bdcd25
+11-27 11:15:12.738  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=SCRATCH_REMOVAL label=ScratchInpaint elapsedMs=20303
+11-27 11:15:12.740  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_JpegDeblock type=JPEG_ARTIFACT featureId=jpeg_artifact_removal
+11-27 11:15:12.740  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_JpegDeblock type=JPEG_ARTIFACT featureId=jpeg_artifact_removal
+11-27 11:15:12.742  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2ms)
+11-27 11:15:14.748  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2008ms)
+11-27 11:15:16.756  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4016ms)
+11-27 11:15:18.761  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6021ms)
+11-27 11:15:20.768  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8028ms)
+11-27 11:15:22.775  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10035ms)
+11-27 11:15:24.782  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12041ms)
+11-27 11:15:26.786  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14046ms)
+11-27 11:15:28.791  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16051ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:15:28.792  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_JpegDeblock
+11-27 11:15:28.792  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:15:28.810  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=18 width=720 height=1344
+11-27 11:15:28.810  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:15:28.810  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:15:30.565  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1755 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:15:30.566  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=088168f9-166a-4555-abbf-840aa5bb95e2 feature=jpeg_artifact_removal stages=[SCENE_ANALYSIS, JPEG_DEBLOCK, OUTPUT_ENCODE] rationale='Dedicated 8x8 DCT Deblocking & Compression Noise Removal'
+11-27 11:15:30.566  4980  5057 I ClarityBoostAI: Beginning execution of Plan 088168f9-166a-4555-abbf-840aa5bb95e2 for feature=jpeg_artifact_removal with 3 stages
+11-27 11:15:30.567  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:15:30.567  4980  5057 I ClarityBoostAI: Executing stage [2/3]: JPEG_DEBLOCK
+11-27 11:15:30.876  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:15:31.647  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=758 totalMs=18906
+11-27 11:15:31.647  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_JpegDeblock.png width=720 height=1344
+11-27 11:15:31.647  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:15:31.647  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_JpegDeblock durationMs=18906
+11-27 11:15:32.500  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/80 displayName=WP3J_TEST_02_JpegDeblock.png
+11-27 11:15:32.617  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/80 for displayName=WP3J_TEST_02_JpegDeblock.png
+11-27 11:15:32.619  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_JpegDeblock.png uri=content://media/external_primary/images/media/80 size=532150 dims=720x1344 sha256=698abd7813332df667e98ac7cae49c2134d83e32484110dfa6bcd98f1b3cba09
+11-27 11:15:32.621  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=JPEG_ARTIFACT label=JpegDeblock elapsedMs=18912
+11-27 11:15:32.623  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_FaceRestore_GFPGAN type=FACE_RESTORE featureId=ai_face_restoration
+11-27 11:15:32.623  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_FaceRestore_GFPGAN type=FACE_RESTORE featureId=ai_face_restoration
+11-27 11:15:32.627  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4ms)
+11-27 11:15:34.728  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2105ms)
+11-27 11:15:36.734  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4110ms)
+11-27 11:15:38.739  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6116ms)
+11-27 11:15:40.745  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8122ms)
+11-27 11:15:42.748  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10125ms)
+11-27 11:15:44.751  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12128ms)
+11-27 11:15:46.756  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14133ms)
+11-27 11:15:48.759  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16136ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:15:48.760  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_FaceRestore_GFPGAN
+11-27 11:15:48.760  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:15:48.779  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=19 width=720 height=1344
+11-27 11:15:48.779  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:15:48.779  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:15:50.732  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1953 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:15:50.733  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=5fc81769-700d-4622-b79c-d8db3897abb2 feature=ai_face_restoration stages=[SCENE_ANALYSIS, STAGE_B_FACE_RESTORE, EYE_IRIS_REFINE, TEETH_REFINE, PORTRAIT_RELIGHT, OUTPUT_ENCODE] rationale='Dedicated Face Restoration via GFPGAN with 10-Point Eye, Enamel & Pore Refinement'
+11-27 11:15:50.733  4980  5057 I ClarityBoostAI: Beginning execution of Plan 5fc81769-700d-4622-b79c-d8db3897abb2 for feature=ai_face_restoration with 6 stages
+11-27 11:15:50.733  4980  5057 I ClarityBoostAI: Executing stage [1/6]: SCENE_ANALYSIS
+11-27 11:15:50.734  4980  5057 I ClarityBoostAI: Executing stage [2/6]: STAGE_B_FACE_RESTORE
+11-27 11:15:50.734  4980  5057 I ClarityBoostAI: Executing STAGE_B_FACE_RESTORE featureId=ai_face_restoration
+11-27 11:15:51.745  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:15:51.745  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:15:51.745  4980  5057 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:15:51.745  4980  5057 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:15:52.866  4980  5057 I ClarityBoostAI: GFPGAN configuring stable bounded CPU execution (threads=4)
+11-27 11:15:53.364  4980  5057 I ClarityBoostAI: GFPGAN input name=input
+11-27 11:15:53.364  4980  5057 I ClarityBoostAI: GFPGAN session creation succeeded with active lease
+11-27 11:15:54.930  4980  5057 I ClarityBoostAI: face detection completed count=1
+11-27 11:15:54.930  4980  5057 I ClarityBoostAI: ML Kit face count=1
+11-27 11:15:54.991  4980  5057 I ClarityBoostAI: face eyeDistance=493.59975318325314, gfpganWeight=0.8 (adaptiveTiers=true)
+11-27 11:15:54.992  4980  5057 I ClarityBoostAI: face alignment angleDeg=0.6134882705681152, inliers=4
+11-27 11:15:55.087  4980  5057 I ClarityBoostAI: GFPGAN inference started for face
+11-27 11:16:00.397  4980  5057 I ClarityBoostAI: GFPGAN inference executed for face
+11-27 11:16:01.209  4980  5057 I ClarityBoostAI: reintegration completed faceIndex=1 in 6219ms
+11-27 11:16:01.209  4980  5057 I ClarityBoostAI: GFPGAN face reintegration completed
+11-27 11:16:01.220  4980  5057 I ClarityBoostAI: GFPGAN restored face count=1
+11-27 11:16:01.222  4980  5057 I ClarityBoostAI: Face restoration succeeded: restored 1 faces
+11-27 11:16:01.516  4980  5057 I ClarityBoostAI: Executing stage [3/6]: EYE_IRIS_REFINE
+11-27 11:16:03.030  4980  5057 I ClarityBoostAI: Executing stage [4/6]: TEETH_REFINE
+11-27 11:16:04.226  4980  5057 I ClarityBoostAI: Executing stage [5/6]: PORTRAIT_RELIGHT
+11-27 11:16:05.346  4980  5057 I ClarityBoostAI: Executing stage [6/6]: OUTPUT_ENCODE
+11-27 11:16:06.538  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=1190 totalMs=33915
+11-27 11:16:06.539  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_FaceRestore_GFPGAN.png width=720 height=1344
+11-27 11:16:06.539  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:16:06.539  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_FaceRestore_GFPGAN durationMs=33915
+11-27 11:16:07.946  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/81 displayName=WP3J_TEST_02_FaceRestore_GFPGAN.png
+11-27 11:16:08.100  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/81 for displayName=WP3J_TEST_02_FaceRestore_GFPGAN.png
+11-27 11:16:08.101  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_FaceRestore_GFPGAN.png uri=content://media/external_primary/images/media/81 size=906713 dims=720x1344 sha256=b927b6a572a8e900e0f15d13d494b524d9ec3a7bee1493dae93e69b940a8eeb6
+11-27 11:16:08.103  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=FACE_RESTORE label=FaceRestore_GFPGAN status=NEURAL_EXECUTED elapsedMs=33918
+11-27 11:16:08.106  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_Upscale_RealESRGAN type=UPSCALE featureId=ai_uhd_upscaling
+11-27 11:16:08.107  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_Upscale_RealESRGAN type=UPSCALE featureId=ai_uhd_upscaling
+11-27 11:16:08.113  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6ms)
+11-27 11:16:10.122  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2015ms)
+11-27 11:16:12.129  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4022ms)
+11-27 11:16:14.136  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6029ms)
+11-27 11:16:16.142  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8035ms)
+11-27 11:16:18.153  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10045ms)
+11-27 11:16:20.160  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12052ms)
+11-27 11:16:22.166  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14058ms)
+11-27 11:16:24.171  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16064ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:16:24.174  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_Upscale_RealESRGAN
+11-27 11:16:24.174  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:16:24.195  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=20 width=720 height=1344
+11-27 11:16:24.195  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:16:24.195  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:16:25.968  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=1773 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:16:25.969  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=4f6f4a7f-a178-450d-a4a4-295477164fbd feature=ai_uhd_upscaling stages=[SCENE_ANALYSIS, STAGE_A_UPSCALE, OUTPUT_ENCODE] rationale='Dedicated 4x UHD Upscaling via Real-ESRGAN (Zero face pass)'
+11-27 11:16:25.969  4980  5057 I ClarityBoostAI: Beginning execution of Plan 4f6f4a7f-a178-450d-a4a4-295477164fbd for feature=ai_uhd_upscaling with 3 stages
+11-27 11:16:25.970  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:16:25.972  4980  5057 I ClarityBoostAI: Executing stage [2/3]: STAGE_A_UPSCALE
+11-27 11:16:25.973  4980  5057 I ClarityBoostAI: Executing STAGE_A_UPSCALE on 720x1344 (Strict isolation: zero face alteration)
+11-27 11:16:26.292  4980  5057 I ClarityBoostAI: model resolved name=realesrgan_x4.onnx path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx
+11-27 11:16:26.292  4980  5057 I ClarityBoostAI: model resolved name=realesrgan_x4.onnx.data path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+11-27 11:16:26.292  4980  5057 I ClarityBoostAI: Real-ESRGAN model path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx
+11-27 11:16:26.292  4980  5057 I ClarityBoostAI: Real-ESRGAN external data path=/data/user/0/com.clarityboost.app/files/models/realesrgan_x4.onnx.data
+11-27 11:16:26.520  4980  5057 I ClarityBoostAI: Real-ESRGAN configuring stable bounded CPU execution (threads=4)
+11-27 11:16:27.028  4980  5057 I ClarityBoostAI: Real-ESRGAN input name=input
+11-27 11:16:27.029  4980  5057 I ClarityBoostAI: Real-ESRGAN session creation succeeded with active lease
+11-27 11:16:27.037  4980  5057 I ClarityBoostAI: image reaches upscaler width=720 height=1344
+11-27 11:16:27.037  4980  5057 I ClarityBoostAI: Real-ESRGAN upscaling input=720x1344 output=2880x5376
+11-27 11:16:27.037  4980  5057 I ClarityBoostAI: Working set memory estimate: 145 MB (admissible=true)
+11-27 11:16:27.068  4980  5057 I ClarityBoostAI: tiles generated count=24 tilesX=4 tilesY=6 tileSize=256 tilePad=16
+11-27 11:16:27.227  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=1 of 24 x=0 y=0 w=256 h=256 padW=272 padH=272
+11-27 11:17:10.657  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=1 of 24
+11-27 11:17:11.184  4980  5057 I ClarityBoostAI: tiles stitched tile=1 of 24 in 44103ms
+11-27 11:17:11.206  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=2 of 24 x=224 y=0 w=256 h=256 padW=288 padH=272
+11-27 11:17:55.156  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=2 of 24
+11-27 11:17:55.425  4980  5057 I ClarityBoostAI: tiles stitched tile=2 of 24 in 44240ms
+11-27 11:17:55.437  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=3 of 24 x=448 y=0 w=256 h=256 padW=288 padH=272
+11-27 11:18:38.995  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=3 of 24
+11-27 11:18:39.191  4980  5057 I ClarityBoostAI: tiles stitched tile=3 of 24 in 43765ms
+11-27 11:18:39.220  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=4 of 24 x=672 y=0 w=48 h=256 padW=64 padH=272
+11-27 11:18:52.110  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=4 of 24
+11-27 11:18:52.178  4980  5057 I ClarityBoostAI: tiles stitched tile=4 of 24 in 12986ms
+11-27 11:18:52.592  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=5 of 24 x=0 y=224 w=256 h=256 padW=272 padH=288
+11-27 11:19:39.482  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=5 of 24
+11-27 11:19:39.619  4980  5057 I ClarityBoostAI: tiles stitched tile=5 of 24 in 47044ms
+11-27 11:19:39.638  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=6 of 24 x=224 y=224 w=256 h=256 padW=288 padH=288
+11-27 11:20:45.545  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=6 of 24
+11-27 11:20:45.945  4980  5057 I ClarityBoostAI: tiles stitched tile=6 of 24 in 66326ms
+11-27 11:20:45.986  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=7 of 24 x=448 y=224 w=256 h=256 padW=288 padH=288
+11-27 11:22:19.458  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=7 of 24
+11-27 11:22:19.639  4980  5057 I ClarityBoostAI: tiles stitched tile=7 of 24 in 93693ms
+11-27 11:22:19.647  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=8 of 24 x=672 y=224 w=48 h=256 padW=64 padH=288
+11-27 11:22:29.078  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=8 of 24
+11-27 11:22:29.104  4980  5057 I ClarityBoostAI: tiles stitched tile=8 of 24 in 9464ms
+11-27 11:22:29.343  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=9 of 24 x=0 y=448 w=256 h=256 padW=272 padH=288
+11-27 11:23:52.592  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=9 of 24
+11-27 11:23:52.811  4980  5057 I ClarityBoostAI: tiles stitched tile=9 of 24 in 83482ms
+11-27 11:23:52.875  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=10 of 24 x=224 y=448 w=256 h=256 padW=288 padH=288
+11-27 11:25:13.904  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=10 of 24
+11-27 11:25:14.176  4980  5057 I ClarityBoostAI: tiles stitched tile=10 of 24 in 81363ms
+11-27 11:25:14.192  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=11 of 24 x=448 y=448 w=256 h=256 padW=288 padH=288
+11-27 11:26:02.462  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=11 of 24
+11-27 11:26:03.031  4980  5057 I ClarityBoostAI: tiles stitched tile=11 of 24 in 48855ms
+11-27 11:26:03.035  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=12 of 24 x=672 y=448 w=48 h=256 padW=64 padH=288
+11-27 11:26:12.918  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=12 of 24
+11-27 11:26:12.990  4980  5057 I ClarityBoostAI: tiles stitched tile=12 of 24 in 9958ms
+11-27 11:26:13.426  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=13 of 24 x=0 y=672 w=256 h=256 padW=272 padH=288
+11-27 11:26:50.808  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=13 of 24
+11-27 11:26:51.133  4980  5057 I ClarityBoostAI: tiles stitched tile=13 of 24 in 37825ms
+11-27 11:26:51.183  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=14 of 24 x=224 y=672 w=256 h=256 padW=288 padH=288
+11-27 11:27:28.323  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=14 of 24
+11-27 11:27:28.555  4980  5057 I ClarityBoostAI: tiles stitched tile=14 of 24 in 37419ms
+11-27 11:27:28.564  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=15 of 24 x=448 y=672 w=256 h=256 padW=288 padH=288
+11-27 11:28:02.707  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=15 of 24
+11-27 11:28:02.995  4980  5057 I ClarityBoostAI: tiles stitched tile=15 of 24 in 34439ms
+11-27 11:28:03.005  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=16 of 24 x=672 y=672 w=48 h=256 padW=64 padH=288
+11-27 11:28:12.784  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=16 of 24
+11-27 11:28:12.813  4980  5057 I ClarityBoostAI: tiles stitched tile=16 of 24 in 9818ms
+11-27 11:28:13.041  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=17 of 24 x=0 y=896 w=256 h=256 padW=272 padH=288
+11-27 11:28:47.027  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=17 of 24
+11-27 11:28:47.176  4980  5057 I ClarityBoostAI: tiles stitched tile=17 of 24 in 34155ms
+11-27 11:28:47.191  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=18 of 24 x=224 y=896 w=256 h=256 padW=288 padH=288
+11-27 11:29:39.857  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=18 of 24
+11-27 11:29:40.285  4980  5057 I ClarityBoostAI: tiles stitched tile=18 of 24 in 53107ms
+11-27 11:29:40.323  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=19 of 24 x=448 y=896 w=256 h=256 padW=288 padH=288
+11-27 11:30:46.774  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=19 of 24
+11-27 11:30:47.091  4980  5057 I ClarityBoostAI: tiles stitched tile=19 of 24 in 66806ms
+11-27 11:30:47.106  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=20 of 24 x=672 y=896 w=48 h=256 padW=64 padH=288
+11-27 11:30:59.493  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=20 of 24
+11-27 11:30:59.524  4980  5057 I ClarityBoostAI: tiles stitched tile=20 of 24 in 12424ms
+11-27 11:30:59.880  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=21 of 24 x=0 y=1120 w=256 h=224 padW=272 padH=240
+11-27 11:31:41.944  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=21 of 24
+11-27 11:31:42.271  4980  5057 I ClarityBoostAI: tiles stitched tile=21 of 24 in 42450ms
+11-27 11:31:42.322  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=22 of 24 x=224 y=1120 w=256 h=224 padW=288 padH=240
+11-27 11:32:31.825  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=22 of 24
+11-27 11:32:31.992  4980  5057 I ClarityBoostAI: tiles stitched tile=22 of 24 in 49720ms
+11-27 11:32:32.005  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=23 of 24 x=448 y=1120 w=256 h=224 padW=288 padH=240
+11-27 11:33:11.140  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=23 of 24
+11-27 11:33:11.327  4980  5057 I ClarityBoostAI: tiles stitched tile=23 of 24 in 39334ms
+11-27 11:33:11.331  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference started tile=24 of 24 x=672 y=1120 w=48 h=224 padW=64 padH=240
+11-27 11:33:20.774  4980  5057 I ClarityBoostAI: Real-ESRGAN tile inference executed tile=24 of 24
+11-27 11:33:20.800  4980  5057 I ClarityBoostAI: tiles stitched tile=24 of 24 in 9473ms
+11-27 11:33:21.063  4980  5057 I ClarityBoostAI: tiles stitched total=24
+11-27 11:33:21.077  4980  5057 I ClarityBoostAI: x4 scaling occurs input=720x1344 output=2880x5376
+11-27 11:33:21.078  4980  5057 I ClarityBoostAI: final bitmap generated width=2880 height=5376
+11-27 11:33:21.078  4980  5057 I ClarityBoostAI: Real-ESRGAN upscaling completed output=2880x5376
+11-27 11:33:21.078  4980  5057 I ClarityBoostAI: Real-ESRGAN inference completed output=2880x5376
+11-27 11:33:22.463  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:33:41.401  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=18914 totalMs=1053295
+11-27 11:33:41.401  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_Upscale_RealESRGAN.png width=2880 height=5376
+11-27 11:33:41.401  4980  5057 I ClarityBoostAI: Output dimensions 2880x5376
+11-27 11:33:41.401  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_Upscale_RealESRGAN durationMs=1053295
+11-27 11:34:01.546  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/82 displayName=WP3J_TEST_02_Upscale_RealESRGAN.png
+11-27 11:34:02.717  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/82 for displayName=WP3J_TEST_02_Upscale_RealESRGAN.png
+11-27 11:34:02.728  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Upscale_RealESRGAN.png uri=content://media/external_primary/images/media/82 size=13663187 dims=2880x5376 sha256=1f118212ca15f0a864e825b7b507973cc513bc1331749c9631e0c288b47f1f67
+11-27 11:34:02.756  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=UPSCALE label=Upscale_RealESRGAN status=NEURAL_EXECUTED elapsedMs=1053317
+11-27 11:34:02.765  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_Deblur_NAFNet type=DEBLUR featureId=ai_deblur
+11-27 11:34:02.765  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_Deblur_NAFNet type=DEBLUR featureId=ai_deblur
+11-27 11:34:02.832  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=60ms)
+11-27 11:34:04.847  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2075ms)
+11-27 11:34:06.856  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4083ms)
+11-27 11:34:08.862  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6090ms)
+11-27 11:34:10.868  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8096ms)
+11-27 11:34:12.873  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10101ms)
+11-27 11:34:14.881  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12109ms)
+11-27 11:34:16.886  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14114ms)
+11-27 11:34:18.889  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16117ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:34:18.896  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_Deblur_NAFNet
+11-27 11:34:18.896  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:34:18.948  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=52 width=720 height=1344
+11-27 11:34:18.948  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:34:18.948  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:34:21.240  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=2292 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:34:21.244  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=080cdc40-84c8-42c9-bfe0-dc0fffa0fea4 feature=ai_deblur stages=[SCENE_ANALYSIS, PRE_DEBLUR, OUTPUT_ENCODE] rationale='Dedicated Deconvolution & Edge Restoration'
+11-27 11:34:21.244  4980  5057 I ClarityBoostAI: Beginning execution of Plan 080cdc40-84c8-42c9-bfe0-dc0fffa0fea4 for feature=ai_deblur with 3 stages
+11-27 11:34:21.245  4980  5057 I ClarityBoostAI: Executing stage [1/3]: SCENE_ANALYSIS
+11-27 11:34:21.246  4980  5057 I ClarityBoostAI: Executing stage [2/3]: PRE_DEBLUR
+11-27 11:34:22.250  4980  5057 I ClarityBoostAI: model resolved name=nafnet_gopro_width32.onnx path=/data/user/0/com.clarityboost.app/files/models/nafnet_gopro_width32.onnx
+11-27 11:34:22.250  4980  5057 I ClarityBoostAI: NAFNet model path=/data/user/0/com.clarityboost.app/files/models/nafnet_gopro_width32.onnx
+11-27 11:34:22.512  4980  5057 I ClarityBoostAI: NAFNet configuring stable bounded CPU execution (threads=4)
+11-27 11:34:23.330  4980  5057 I ClarityBoostAI: NAFNet input name=input
+11-27 11:34:23.331  4980  5057 I ClarityBoostAI: NAFNet session creation succeeded with active lease
+11-27 11:34:23.334  4980  5057 I ClarityBoostAI: NAFNet deblurring input=720x1344
+11-27 11:34:23.344  4980  5057 I ClarityBoostAI: NAFNet streaming band grid: 4x6 (24 tiles)
+11-27 11:34:57.394  4980  5057 I ClarityBoostAI: NAFNet bounded band deblurring completed successfully in 34061ms (24 tiles)
+11-27 11:34:57.398  4980  5057 I ClarityBoostAI: NAFNet deblurring succeeded in 34061ms (24 tiles)
+11-27 11:34:57.399  4980  5057 I ClarityBoostAI: Executing stage [3/3]: OUTPUT_ENCODE
+11-27 11:34:58.407  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=1001 totalMs=55643
+11-27 11:34:58.407  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_Deblur_NAFNet.png width=720 height=1344
+11-27 11:34:58.407  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:34:58.408  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_Deblur_NAFNet durationMs=55643
+11-27 11:34:59.710  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/83 displayName=WP3J_TEST_02_Deblur_NAFNet.png
+11-27 11:34:59.823  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/83 for displayName=WP3J_TEST_02_Deblur_NAFNet.png
+11-27 11:34:59.824  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Deblur_NAFNet.png uri=content://media/external_primary/images/media/83 size=779097 dims=720x1344 sha256=659d0d3abae5706d242a653a6031be340d3a0e7f00cf609fbb91f297db49ab78
+11-27 11:34:59.827  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=DEBLUR label=Deblur_NAFNet status=NEURAL_EXECUTED elapsedMs=55653
+11-27 11:34:59.828  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_Beautify_Portrait type=AI_BEAUTIFY featureId=ai_beautify
+11-27 11:34:59.828  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_Beautify_Portrait type=AI_BEAUTIFY featureId=ai_beautify
+11-27 11:34:59.835  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6ms)
+11-27 11:35:01.840  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2011ms)
+11-27 11:35:03.848  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4019ms)
+11-27 11:35:05.856  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6026ms)
+11-27 11:35:07.862  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8033ms)
+11-27 11:35:09.869  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10040ms)
+11-27 11:35:11.876  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12047ms)
+11-27 11:35:13.886  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14057ms)
+11-27 11:35:15.900  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16070ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:35:15.920  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_Beautify_Portrait
+11-27 11:35:15.921  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:35:15.998  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=73 width=720 height=1344
+11-27 11:35:15.998  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:35:15.998  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:35:20.410  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=4411 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:35:20.411  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=6dc36dcc-1f16-4afe-b3b9-b022465094f9 feature=ai_beautify stages=[SCENE_ANALYSIS, STAGE_B_FACE_RESTORE, EYE_IRIS_REFINE, TEETH_REFINE, PORTRAIT_RELIGHT, COLOR_CORRECTION, OUTPUT_ENCODE] rationale='Portrait Beautify & Tone Refinement with Iris, Teeth and Microtexture Guard'
+11-27 11:35:20.411  4980  5057 I ClarityBoostAI: Beginning execution of Plan 6dc36dcc-1f16-4afe-b3b9-b022465094f9 for feature=ai_beautify with 7 stages
+11-27 11:35:20.411  4980  5057 I ClarityBoostAI: Executing stage [1/7]: SCENE_ANALYSIS
+11-27 11:35:20.412  4980  5057 I ClarityBoostAI: Executing stage [2/7]: STAGE_B_FACE_RESTORE
+11-27 11:35:20.412  4980  5057 I ClarityBoostAI: Executing STAGE_B_FACE_RESTORE featureId=ai_beautify
+11-27 11:35:33.075  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:35:33.075  4980  5057 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:35:33.075  4980  5057 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:35:33.075  4980  5057 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:35:34.474  4980  5057 I ClarityBoostAI: GFPGAN configuring stable bounded CPU execution (threads=4)
+11-27 11:35:35.759  4980  5057 I ClarityBoostAI: GFPGAN input name=input
+11-27 11:35:35.760  4980  5057 I ClarityBoostAI: GFPGAN session creation succeeded with active lease
+11-27 11:35:38.063  4980  5057 I ClarityBoostAI: face detection completed count=1
+11-27 11:35:38.064  4980  5057 I ClarityBoostAI: ML Kit face count=1
+11-27 11:35:38.147  4980  5057 I ClarityBoostAI: face eyeDistance=493.59975318325314, gfpganWeight=0.8 (adaptiveTiers=true)
+11-27 11:35:38.210  4980  5057 I ClarityBoostAI: face alignment angleDeg=0.6134882705681152, inliers=4
+11-27 11:35:38.339  4980  5057 I ClarityBoostAI: GFPGAN inference started for face
+11-27 11:35:47.638  4980  5057 I ClarityBoostAI: GFPGAN inference executed for face
+11-27 11:35:48.561  4980  5057 I ClarityBoostAI: reintegration completed faceIndex=1 in 10415ms
+11-27 11:35:48.562  4980  5057 I ClarityBoostAI: GFPGAN face reintegration completed
+11-27 11:35:48.575  4980  5057 I ClarityBoostAI: GFPGAN restored face count=1
+11-27 11:35:48.578  4980  5057 I ClarityBoostAI: Face restoration succeeded: restored 1 faces
+11-27 11:35:48.814  4980  5057 I ClarityBoostAI: Executing stage [3/7]: EYE_IRIS_REFINE
+11-27 11:35:50.724  4980  5057 I ClarityBoostAI: Executing stage [4/7]: TEETH_REFINE
+11-27 11:35:52.040  4980  5057 I ClarityBoostAI: Executing stage [5/7]: PORTRAIT_RELIGHT
+11-27 11:35:53.535  4980  5057 I ClarityBoostAI: Executing stage [6/7]: COLOR_CORRECTION
+11-27 11:35:53.921  4980  5057 I ClarityBoostAI: Executing stage [7/7]: OUTPUT_ENCODE
+11-27 11:35:55.551  4980  5057 I ClarityBoostAI: STAGE_TIMING saveMs=1625 totalMs=55722
+11-27 11:35:55.551  4980  5057 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_Beautify_Portrait.png width=720 height=1344
+11-27 11:35:55.551  4980  5057 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:35:55.551  4980  5057 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_Beautify_Portrait durationMs=55722
+11-27 11:35:57.572  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/84 displayName=WP3J_TEST_02_Beautify_Portrait.png
+11-27 11:35:57.801  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/84 for displayName=WP3J_TEST_02_Beautify_Portrait.png
+11-27 11:35:57.803  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_Beautify_Portrait.png uri=content://media/external_primary/images/media/84 size=972487 dims=720x1344 sha256=10c0be23ab78edbeca44015ed9255ad75d778d76d13efa7c66916bcd1df30a75
+11-27 11:35:57.807  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=AI_BEAUTIFY label=Beautify_Portrait status=NEURAL_EXECUTED elapsedMs=55731
+11-27 11:35:57.808  4980  5057 I ClarityBoostAI: input received uri=content://com.clarityboost.app.fileprovider/camera_photos/TEST_02_Male_Low_Quality_Input.jpeg jobId=wp3j_TEST_02_OldPhotoRestore type=OLD_PHOTO featureId=old_photo_restoration
+11-27 11:35:57.808  4980  5057 I ClarityBoostAI: Enhancement started jobId=wp3j_TEST_02_OldPhotoRestore type=OLD_PHOTO featureId=old_photo_restoration
+11-27 11:35:57.813  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=5ms)
+11-27 11:35:59.820  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=2012ms)
+11-27 11:36:01.829  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=4021ms)
+11-27 11:36:03.843  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=6035ms)
+11-27 11:36:05.856  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=8047ms)
+11-27 11:36:07.861  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=10053ms)
+11-27 11:36:09.874  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=12066ms)
+11-27 11:36:11.880  4980  5057 I ProcessingThrottler: Device thermal pressure is HOT; pausing for 2000ms cooldown (elapsed=14071ms)
+11-27 11:36:13.896  4980  5057 W ProcessingThrottler: Thermal wait timed out after 16087ms (status=HOT). Proceeding under bounded fallback.
+11-27 11:36:13.902  4980  5057 W ClarityBoostAI: Thermal admission timed out under thermal pressure; using safe thermal profile for jobId=wp3j_TEST_02_OldPhotoRestore
+11-27 11:36:13.902  4980  5057 I ClarityBoostAI: Local quality tier=reduced profile=Thermal-Safe
+11-27 11:36:13.935  4980  5057 I ClarityBoostAI: STAGE_TIMING decodeMs=26 width=720 height=1344
+11-27 11:36:13.935  4980  5057 I ClarityBoostAI: image decoded width=720 height=1344
+11-27 11:36:13.935  4980  5057 I ClarityBoostAI: Input dimensions 720x1344
+11-27 11:36:16.369  4980  5057 I ClarityBoostAI: STAGE_TIMING analysisMs=2434 isPortrait=true faceCount=1 isLowLight=false isHighNoise=false
+11-27 11:36:16.370  4980  5057 I ClarityBoostAI: Executing EnhancementPlan: id=74149dd5-9ce6-45b3-8c04-85d2a6997415 feature=old_photo_restoration stages=[SCENE_ANALYSIS, JPEG_DEBLOCK, PRE_DENOISE, STAGE_B_FACE_RESTORE, COLOR_CORRECTION, OUTPUT_ENCODE] rationale='Old Photo Multi-Stage: Deblock + Denoise + Face Restore + Tone Correction'
+11-27 11:36:16.371  4980  5057 I ClarityBoostAI: Beginning execution of Plan 74149dd5-9ce6-45b3-8c04-85d2a6997415 for feature=old_photo_restoration with 6 stages
+11-27 11:36:16.371  4980  5057 I ClarityBoostAI: Executing stage [1/6]: SCENE_ANALYSIS
+11-27 11:36:16.371  4980  5057 I ClarityBoostAI: Executing stage [2/6]: JPEG_DEBLOCK
+11-27 11:36:16.959  4980  5057 I ClarityBoostAI: Executing stage [3/6]: PRE_DENOISE
+11-27 11:36:17.741  4980  5057 I ClarityBoostAI: Executing stage [4/6]: STAGE_B_FACE_RESTORE
+11-27 11:36:17.741  4980  5057 I ClarityBoostAI: Executing STAGE_B_FACE_RESTORE featureId=old_photo_restoration
+11-27 11:36:19.283  4980  5032 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:36:19.284  4980  5032 I ClarityBoostAI: model resolved name=gfpgan_v1.4_deterministic.onnx.data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:36:19.284  4980  5032 I ClarityBoostAI: GFPGAN model path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx
+11-27 11:36:19.284  4980  5032 I ClarityBoostAI: GFPGAN external data path=/data/user/0/com.clarityboost.app/files/models/gfpgan_v1.4_deterministic.onnx.data
+11-27 11:36:20.304  4980  5032 I ClarityBoostAI: GFPGAN configuring stable bounded CPU execution (threads=4)
+11-27 11:36:20.828  4980  5032 I ClarityBoostAI: GFPGAN input name=input
+11-27 11:36:20.828  4980  5032 I ClarityBoostAI: GFPGAN session creation succeeded with active lease
+11-27 11:36:22.602  4980  5032 I ClarityBoostAI: face detection completed count=1
+11-27 11:36:22.602  4980  5032 I ClarityBoostAI: ML Kit face count=1
+11-27 11:36:22.668  4980  5032 I ClarityBoostAI: face eyeDistance=488.8238067105365, gfpganWeight=0.8 (adaptiveTiers=true)
+11-27 11:36:22.669  4980  5032 I ClarityBoostAI: face alignment angleDeg=3.014492960721215, inliers=3
+11-27 11:36:22.770  4980  5032 I ClarityBoostAI: GFPGAN inference started for face
+11-27 11:36:28.021  4980  5032 I ClarityBoostAI: GFPGAN inference executed for face
+11-27 11:36:28.491  4980  5032 I ClarityBoostAI: reintegration completed faceIndex=1 in 5824ms
+11-27 11:36:28.491  4980  5032 I ClarityBoostAI: GFPGAN face reintegration completed
+11-27 11:36:28.500  4980  5032 I ClarityBoostAI: GFPGAN restored face count=1
+11-27 11:36:28.503  4980  5032 I ClarityBoostAI: Face restoration succeeded: restored 1 faces
+11-27 11:36:28.680  4980  5032 I ClarityBoostAI: Executing stage [5/6]: COLOR_CORRECTION
+11-27 11:36:28.884  4980  5032 I ClarityBoostAI: Executing stage [6/6]: OUTPUT_ENCODE
+11-27 11:36:29.975  4980  5032 I ClarityBoostAI: STAGE_TIMING saveMs=1088 totalMs=32167
+11-27 11:36:29.976  4980  5032 I ClarityBoostAI: output generated path=/data/user/0/com.clarityboost.app/cache/enhanced/wp3j_TEST_02_OldPhotoRestore.png width=720 height=1344
+11-27 11:36:29.976  4980  5032 I ClarityBoostAI: Output dimensions 720x1344
+11-27 11:36:29.976  4980  5032 I ClarityBoostAI: Enhancement finished jobId=wp3j_TEST_02_OldPhotoRestore durationMs=32167
+11-27 11:36:31.210  4980  5045 I ClarityBoostAI: MediaStore save completed uri=content://media/external_primary/images/media/85 displayName=WP3J_TEST_02_OldPhotoRestore.png
+11-27 11:36:31.311  4980  5045 I ClarityBoostAI: Reusing existing MediaStore image entry uri=content://media/external_primary/images/media/85 for displayName=WP3J_TEST_02_OldPhotoRestore.png
+11-27 11:36:31.312  4980  5045 I ClarityBoostWP3J: MEDIASTORE_VERIFIED displayName=WP3J_TEST_02_OldPhotoRestore.png uri=content://media/external_primary/images/media/85 size=934470 dims=720x1344 sha256=8a9257f777885713ef3460201dd129a2954dabd4378d2bde2b9f76819bd697a4
+11-27 11:36:31.314  4980  5045 I ClarityBoostWP3J: EXPERIMENT_RUN prefix=TEST_02 mode=OLD_PHOTO label=OldPhotoRestore status=NEURAL_EXECUTED elapsedMs=32170

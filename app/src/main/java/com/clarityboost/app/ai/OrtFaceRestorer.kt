@@ -116,7 +116,7 @@ class OrtFaceRestorer @Inject constructor(
 
     suspend fun restoreFaces(
         bitmap: Bitmap,
-        enableExperimentalAdaptiveTiers: Boolean = false,
+        enableExperimentalAdaptiveTiers: Boolean = true,
         onFaceProgress: ((currentFace: Int, totalFaces: Int, elapsedFaceMs: Long) -> Unit)? = null
     ): Bitmap? {
         return when (val result = restoreFacesDetailed(bitmap, enableExperimentalAdaptiveTiers, onFaceProgress)) {
@@ -128,7 +128,7 @@ class OrtFaceRestorer @Inject constructor(
 
     suspend fun restoreFacesDetailed(
         bitmap: Bitmap,
-        enableExperimentalAdaptiveTiers: Boolean = false,
+        enableExperimentalAdaptiveTiers: Boolean = true,
         onFaceProgress: ((currentFace: Int, totalFaces: Int, elapsedFaceMs: Long) -> Unit)? = null
     ): FaceRestorationResult = mutex.withLock {
         if (session == null) {
@@ -137,8 +137,11 @@ class OrtFaceRestorer @Inject constructor(
         }
 
         var scaledDetectionBitmap: Bitmap? = null
+        var paddedDetectionBitmap: Bitmap? = null
         var detector: com.google.mlkit.vision.face.FaceDetector? = null
         var detectionScale = 1.0f
+        var detectionPadX = 0f
+        var detectionPadY = 0f
         val faces: List<Face> = try {
             val minDim = minOf(bitmap.width, bitmap.height)
             val detectionBitmap = if (minDim < 640) {
@@ -165,7 +168,27 @@ class OrtFaceRestorer @Inject constructor(
             val image = InputImage.fromBitmap(detectionBitmap, 0)
             
             val detectStartMs = System.currentTimeMillis()
-            val detected = d.process(image).await()
+            var detected = d.process(image).await()
+            if (detected.isEmpty()) {
+                val padX = (detectionBitmap.width * 0.25f).toInt().coerceAtLeast(32)
+                val padY = (detectionBitmap.height * 0.25f).toInt().coerceAtLeast(32)
+                val padded = Bitmap.createBitmap(
+                    detectionBitmap.width + padX * 2,
+                    detectionBitmap.height + padY * 2,
+                    Bitmap.Config.ARGB_8888
+                )
+                paddedDetectionBitmap = padded
+                val padCanvas = Canvas(padded)
+                padCanvas.drawColor(android.graphics.Color.rgb(128, 128, 128))
+                padCanvas.drawBitmap(detectionBitmap, padX.toFloat(), padY.toFloat(), null)
+                val paddedDetected = d.process(InputImage.fromBitmap(padded, 0)).await()
+                if (paddedDetected.isNotEmpty()) {
+                    detectionPadX = padX.toFloat()
+                    detectionPadY = padY.toFloat()
+                    detected = paddedDetected
+                    Log.i(aiLogTag, "GFPGAN padded close-up fallback detected faces=${detected.size} pad=${padX}x${padY}")
+                }
+            }
             val detectMs = System.currentTimeMillis() - detectStartMs
             Log.i("ClarityBoostPerf", "STAGE_4_FACE_DETECTION durationMs=$detectMs facesFound=${detected.size}")
             Log.i(aiLogTag, "face detection completed count=${detected.size}")
@@ -180,6 +203,7 @@ class OrtFaceRestorer @Inject constructor(
         } finally {
             detector?.close()
             scaledDetectionBitmap?.recycle()
+            paddedDetectionBitmap?.recycle()
         }
         if (faces.isEmpty()) return@withLock FaceRestorationResult.NoFacesDetected(bitmap)
 
@@ -221,16 +245,16 @@ class OrtFaceRestorer @Inject constructor(
                 val mouthRightRaw = face.getLandmark(FaceLandmark.MOUTH_RIGHT)?.position
 
                 if (leftEyeRaw != null && rightEyeRaw != null && noseRaw != null && mouthLeftRaw != null && mouthRightRaw != null) {
-                    val leftEyeX = (leftEyeRaw.x / detectionScale).toDouble()
-                    val leftEyeY = (leftEyeRaw.y / detectionScale).toDouble()
-                    val rightEyeX = (rightEyeRaw.x / detectionScale).toDouble()
-                    val rightEyeY = (rightEyeRaw.y / detectionScale).toDouble()
-                    val noseX = (noseRaw.x / detectionScale).toDouble()
-                    val noseY = (noseRaw.y / detectionScale).toDouble()
-                    val mouthLeftX = (mouthLeftRaw.x / detectionScale).toDouble()
-                    val mouthLeftY = (mouthLeftRaw.y / detectionScale).toDouble()
-                    val mouthRightX = (mouthRightRaw.x / detectionScale).toDouble()
-                    val mouthRightY = (mouthRightRaw.y / detectionScale).toDouble()
+                    val leftEyeX = ((leftEyeRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val leftEyeY = ((leftEyeRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val rightEyeX = ((rightEyeRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val rightEyeY = ((rightEyeRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val noseX = ((noseRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val noseY = ((noseRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val mouthLeftX = ((mouthLeftRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val mouthLeftY = ((mouthLeftRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val mouthRightX = ((mouthRightRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val mouthRightY = ((mouthRightRaw.y - detectionPadY) / detectionScale).toDouble()
 
                     val landmarks = normalizeViewerSpaceLandmarks(
                         leftEyeX, leftEyeY,
@@ -410,49 +434,58 @@ class OrtFaceRestorer @Inject constructor(
                             mask = Mat(512, 512, CvType.CV_8UC1, Scalar(0.0))
                             Imgproc.ellipse(
                                 mask,
-                                Point(256.0, 275.0),
-                                Size(135.0, 160.0),
+                                Point(256.0, 290.0),
+                                Size(145.0, 175.0),
                                 0.0,
                                 0.0,
                                 360.0,
                                 Scalar(255.0),
                                 -1
                             )
-                            Imgproc.GaussianBlur(mask, mask, Size(25.0, 25.0), 0.0)
+                            Imgproc.GaussianBlur(mask, mask, Size(35.0, 35.0), 0.0)
                             Imgproc.threshold(mask, mask, 8.0, 255.0, Imgproc.THRESH_TOZERO)
                             
                             maskWarped = Mat()
                             Imgproc.warpAffine(mask, maskWarped, roiMatrix, roiSize, Imgproc.INTER_LINEAR, Core.BORDER_CONSTANT)
+
+                            // High-Fidelity 32-bit Floating-Point Direct Alpha Blending on cur.submat(faceRoi)
+                            // Eliminates double-multiplication dark halos and Skia premultiplication edge artifacts
+                            val subCur = cur.submat(faceRoi)
+                            val subFloat = Mat()
+                            subCur.convertTo(subFloat, CvType.CV_32FC4)
+
+                            invFloat = Mat()
+                            inverseWarped.convertTo(invFloat, CvType.CV_32FC4)
 
                             maskFloat = Mat()
                             maskWarped.convertTo(maskFloat, CvType.CV_32FC1, 1.0 / 255.0)
                             mask4c = Mat()
                             Core.merge(listOf(maskFloat, maskFloat, maskFloat, maskFloat), mask4c)
 
-                            // Premultiply inverseWarped RGB by mask for Porter-Duff SRC_OVER compositing
-                            invFloat = Mat()
-                            inverseWarped.convertTo(invFloat, CvType.CV_32FC4)
-                            premulFloat = Mat()
-                            Core.multiply(invFloat, mask4c, premulFloat)
+                            val ones = Mat(mask4c.size(), CvType.CV_32FC4, Scalar(1.0, 1.0, 1.0, 1.0))
+                            val oneMinusMask = Mat()
+                            Core.subtract(ones, mask4c, oneMinusMask)
+                            ones.release()
+
+                            val blendedInv = Mat()
+                            Core.multiply(invFloat, mask4c, blendedInv)
+
+                            val blendedCur = Mat()
+                            Core.multiply(subFloat, oneMinusMask, blendedCur)
+
+                            val blendedTotal = Mat()
+                            Core.add(blendedInv, blendedCur, blendedTotal)
+
                             premul8u = Mat()
-                            premulFloat.convertTo(premul8u, CvType.CV_8UC4)
+                            blendedTotal.convertTo(premul8u, CvType.CV_8UC4)
+                            premul8u.copyTo(subCur)
 
-                            // Put the exact alpha mask into channel 3
-                            Core.split(premul8u, splitChannels)
-                            splitChannels[3].release()
-                            val maskAlpha = maskWarped.clone()
-                            splitChannels[3] = maskAlpha
-                            finalRoiMat = Mat()
-                            Core.merge(splitChannels, finalRoiMat)
-
-                            var roiBitmap: Bitmap? = null
-                            try {
-                                roiBitmap = Bitmap.createBitmap(roiW, roiH, Bitmap.Config.ARGB_8888)
-                                Utils.matToBitmap(finalRoiMat, roiBitmap)
-                                canvas.drawBitmap(roiBitmap, roiX.toFloat(), roiY.toFloat(), null)
-                            } finally {
-                                roiBitmap?.recycle()
-                            }
+                            subCur.release()
+                            subFloat.release()
+                            oneMinusMask.release()
+                            blendedInv.release()
+                            blendedCur.release()
+                            blendedTotal.release()
 
                             restoredFaceCount++
                             val faceDurationMs = System.currentTimeMillis() - faceStartMs
@@ -504,6 +537,7 @@ class OrtFaceRestorer @Inject constructor(
                 return@withLock FaceRestorationResult.InferenceFailed("GFPGAN restored zero faces from ${faces.size} detected faces")
             }
 
+            Utils.matToBitmap(cur, finalBitmap)
             isSuccess = true
             Log.i(aiLogTag, "GFPGAN restored face count=$restoredFaceCount")
             return@withLock FaceRestorationResult.Success(finalBitmap, restoredFaceCount)
@@ -535,7 +569,7 @@ class OrtFaceRestorer @Inject constructor(
     }
 
     companion object {
-        const val DEFAULT_GFPGAN_WEIGHT = 0.50
+        const val DEFAULT_GFPGAN_WEIGHT = 0.85
 
         val CANONICAL_DST_TEMPLATE_POINTS = listOf(
             Pair(192.98138, 239.94708), // viewer-left eye (subject's right)
@@ -590,9 +624,9 @@ class OrtFaceRestorer @Inject constructor(
 
         fun computeScaleAdaptiveWeight(eyeDistance: Double): Double {
             return when {
-                eyeDistance < 40.0 -> 0.75
-                eyeDistance < 80.0 -> 0.60
-                else -> 0.50
+                eyeDistance < 40.0 -> 0.90
+                eyeDistance < 80.0 -> 0.85
+                else -> 0.80
             }
         }
     }

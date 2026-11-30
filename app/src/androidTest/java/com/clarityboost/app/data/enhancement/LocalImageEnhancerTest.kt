@@ -61,18 +61,22 @@ class LocalImageEnhancerTest {
 
     /**
      * Returns the test image from the app's cache directory under pictures/.
-     * The image must be pushed to this location via adb before running the test:
-     *   adb push test_inputs/closeup_portrait.jpeg /data/local/tmp/closeup_portrait.jpeg
-     *   adb shell run-as com.clarityboost.app cp /data/local/tmp/closeup_portrait.jpeg /data/data/com.clarityboost.app/cache/pictures/closeup_portrait.jpeg
+     * Copies from /data/local/tmp/ if not already present in private cache.
      */
-    private fun setupTestImage(): Uri {
+    private fun setupTestImage(filename: String = "closeup_portrait.jpeg"): Uri {
         val cacheDir = File(context.cacheDir, "pictures")
         if (!cacheDir.exists()) {
             cacheDir.mkdirs()
         }
-        val privateFile = File(cacheDir, "closeup_portrait.jpeg")
-        if (!privateFile.exists()) {
-            Assert.fail("Image not found in cache directory: ${privateFile.absolutePath}")
+        val privateFile = File(cacheDir, filename)
+        if (!privateFile.exists() || privateFile.length() == 0L) {
+            val tmpSource = File("/data/local/tmp", filename)
+            if (tmpSource.exists() && tmpSource.length() > 0L) {
+                tmpSource.copyTo(privateFile, overwrite = true)
+                Log.i("LocalImageEnhancerTest", "Copied $filename from /data/local/tmp to ${privateFile.absolutePath}")
+            } else {
+                Assert.fail("Image not found in cache or /data/local/tmp: $filename")
+            }
         }
         // Use the FileProvider authority from the manifest: "${applicationId}.fileprovider"
         val authority = "${context.packageName}.fileprovider"
@@ -82,45 +86,19 @@ class LocalImageEnhancerTest {
     @Test
     fun testProductionEnhancementPipelineExecutesAndProducesOutput() {
         // Arrange
-        val inputUri = setupTestImage()
-        // Try to decode the image from the Uri to see if it's valid
-        val bitmapFromUri = try {
-            context.contentResolver.openInputStream(inputUri)?.use { stream ->
-                BitmapFactory.decodeStream(stream)
-            }
-        } catch (e: Exception) {
-            null
-        }
-        if (bitmapFromUri == null) {
-            Log.e("LocalImageEnhancerTest", "Failed to decode image from Uri: $inputUri")
-        } else {
-            Log.d("LocalImageEnhancerTest", "Successfully decoded image from Uri: ${bitmapFromUri.width}x${bitmapFromUri.height}")
-            bitmapFromUri.recycle()
-        }
-        // Try to decode the image from the file directly
-        val cacheDir = File(context.cacheDir, "pictures")
-        val file = File(cacheDir, "closeup_portrait.jpeg")
-        val bitmapFromFile = BitmapFactory.decodeFile(file.absolutePath)
-        if (bitmapFromFile == null) {
-            Log.e("LocalImageEnhancerTest", "Failed to decode image from file: ${file.absolutePath}")
-        } else {
-            Log.d("LocalImageEnhancerTest", "Successfully decoded image from file: ${bitmapFromFile.width}x${bitmapFromFile.height}")
-            bitmapFromFile.recycle()
-        }
+        val inputUri = setupTestImage("closeup_portrait.jpeg")
         val jobId = java.util.UUID.randomUUID().toString()
         val enhancementType = EnhancementType.UPSCALE_4X
 
-        // Create real SceneAnalyzer instance (analyze function won't be called)
         val sceneAnalyzer = SceneAnalyzer(
-                ApplicationProvider.getApplicationContext(),
-                deviceCapabilityManager
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
         )
 
-        // Create the LocalImageEnhancer instance with real dependencies
         val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
             context,
             sceneAnalyzer,
-            EnhancementAlgorithms, // use the object
+            EnhancementAlgorithms,
             ortUpscaler,
             ortFaceRestorer,
             throttler,
@@ -133,19 +111,252 @@ class LocalImageEnhancerTest {
             localImageEnhancer.enhance(inputUri, enhancementType, jobId)
         }
 
-        // Debug logging using Android Log
-        Log.d("LocalImageEnhancerTest", "Enhancement result type: ${result::class.simpleName}")
         Log.d("LocalImageEnhancerTest", "Enhancement result: $result")
-        if (result.isSuccess) {
-            Log.d("LocalImageEnhancerTest", "Success: ${result.getOrThrow()}")
-        } else {
-            Log.e("LocalImageEnhancerTest", "Failure: ${result.exceptionOrNull()}", result.exceptionOrNull())
-        }
-
-        // Assert
-        Assert.assertNotNull("Enhancement result should not be null", result)
-        val outputFile = result.getOrElse { File("") }
+        Assert.assertTrue("Enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
         Assert.assertTrue("Output file should exist", outputFile.exists())
         Assert.assertTrue("Output file should not be empty", outputFile.length() > 0)
+    }
+
+    @Test
+    fun testEnhance_TEST_01_Male_Low_Quality_Input() {
+        val inputUri = setupTestImage("TEST_01_Male_Low_Quality_Input.png")
+        val jobId = "test_01_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.FACE_RESTORE
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_face_restoration")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "TEST_01 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("TEST_01 enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        // Stage 10: Save directly to MediaStore in Pictures/ClarityBoost
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_01_Enhanced.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+        val galleryUri = saveResult.getOrThrow()
+        Assert.assertNotNull("Gallery URI must be returned", galleryUri)
+        Log.i("LocalImageEnhancerTest", "TEST_01 saved to gallery: $galleryUri")
+    }
+
+    @Test
+    fun testEnhance_TEST_02_Male_Low_Quality_Input() {
+        val inputUri = setupTestImage("TEST_02_Male_Low_Quality_Input.jpeg")
+        val jobId = "test_02_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.FACE_RESTORE
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_face_restoration")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "TEST_02 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("TEST_02 enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        // Stage 10: Save directly to MediaStore in Pictures/ClarityBoost
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_02_Enhanced.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+        val galleryUri = saveResult.getOrThrow()
+        Assert.assertNotNull("Gallery URI must be returned", galleryUri)
+        Log.i("LocalImageEnhancerTest", "TEST_02 saved to gallery: $galleryUri")
+    }
+
+    @Test
+    fun testEnhance_TEST_01_BackgroundDepthMatting() {
+        val inputUri = setupTestImage("TEST_01_Male_Low_Quality_Input.png")
+        val jobId = "bg_test01_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.BACKGROUND_ENHANCE
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "background_enhance")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "BackgroundDepthMatting finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Background enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_01_BackgroundDefocus.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+    }
+
+    @Test
+    fun testEnhance_TEST_02_ScratchDamageInpaint() {
+        val inputUri = setupTestImage("TEST_02_Male_Low_Quality_Input.jpeg")
+        val jobId = "scratch_test02_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.SCRATCH_REMOVAL
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "scratch_removal")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "ScratchDamageInpaint finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Scratch removal must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_02_ScratchInpaint.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+    }
+
+    @Test
+    fun testEnhance_TEST_01_NaturalClarity() {
+        val inputUri = setupTestImage("TEST_01_Male_Low_Quality_Input.png")
+        val jobId = "clarity_test01_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.AUTO
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_auto_enhance")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "NaturalClarity TEST_01 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Natural clarity enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_01_NaturalClarity.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
+    }
+
+    @Test
+    fun testEnhance_TEST_02_NaturalClarity() {
+        val inputUri = setupTestImage("TEST_02_Male_Low_Quality_Input.jpeg")
+        val jobId = "clarity_test02_" + java.util.UUID.randomUUID().toString().substring(0, 8)
+        val enhancementType = EnhancementType.AUTO
+
+        val sceneAnalyzer = SceneAnalyzer(
+            ApplicationProvider.getApplicationContext(),
+            deviceCapabilityManager
+        )
+
+        val localImageEnhancer = com.clarityboost.app.data.enhancement.LocalImageEnhancer(
+            context,
+            sceneAnalyzer,
+            EnhancementAlgorithms,
+            ortUpscaler,
+            ortFaceRestorer,
+            throttler,
+            qualitySelector,
+            deviceCapabilityManager
+        )
+
+        val startMs = System.currentTimeMillis()
+        val result = runBlocking {
+            localImageEnhancer.enhance(inputUri, enhancementType, jobId, featureId = "ai_auto_enhance")
+        }
+        val elapsedMs = System.currentTimeMillis() - startMs
+        Log.i("LocalImageEnhancerTest", "NaturalClarity TEST_02 finished in ${elapsedMs}ms, result: $result")
+
+        Assert.assertTrue("Natural clarity enhancement must succeed", result.isSuccess)
+        val outputFile = result.getOrThrow()
+        Assert.assertTrue("Output file must exist", outputFile.exists())
+        Assert.assertTrue("Output file must have content", outputFile.length() > 0)
+
+        val mediaStoreSaver = com.clarityboost.app.utils.MediaStoreSaver(context)
+        val saveResult = mediaStoreSaver.saveImageToGallery(outputFile, "ClarityBoost_TEST_02_NaturalClarity.png")
+        Assert.assertTrue("MediaStore save must succeed", saveResult.isSuccess)
     }
 }

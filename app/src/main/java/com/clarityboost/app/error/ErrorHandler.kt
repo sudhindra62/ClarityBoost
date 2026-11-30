@@ -8,7 +8,6 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.firebase.storage.StorageException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +45,6 @@ class ErrorHandler @Inject constructor(
                     else -> AppError.AuthError(AuthErrorType.UNKNOWN, e.message)
                 }
             }
-            is StorageException -> mapStorageException(e)
             is FirebaseException -> AppError.UnknownError(e)
             else -> AppError.UnknownError(e)
         }
@@ -60,14 +58,6 @@ class ErrorHandler @Inject constructor(
             BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
             BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> AppError.BillingError(BillingErrorType.UNAVAILABLE)
             else -> AppError.BillingError(BillingErrorType.UNKNOWN)
-        }
-    }
-
-    fun mapStorageException(e: StorageException): AppError {
-        return when (e.errorCode) {
-            StorageException.ERROR_QUOTA_EXCEEDED -> AppError.StorageError(StorageErrorType.QUOTA_EXCEEDED)
-            StorageException.ERROR_NOT_AUTHORIZED -> AppError.StorageError(StorageErrorType.UNAUTHORIZED)
-            else -> AppError.StorageError(StorageErrorType.UNKNOWN)
         }
     }
 }

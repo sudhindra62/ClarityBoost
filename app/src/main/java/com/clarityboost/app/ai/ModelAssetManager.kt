@@ -116,11 +116,16 @@ class ModelAssetManager @Inject constructor(
             invalidateFile(name)
         }
 
-        // Extract fresh copy from immutable APK assets
-        context.assets.open(assetPath).use { input ->
-            FileOutputStream(destination).use { output ->
-                input.copyTo(output)
+        // Extract fresh copy from APK assets if bundled
+        try {
+            context.assets.open(assetPath).use { input ->
+                FileOutputStream(destination).use { output ->
+                    input.copyTo(output)
+                }
             }
+        } catch (e: java.io.FileNotFoundException) {
+            Log.i(tag, "Model asset $assetPath is not bundled in base APK (dynamic model pack architecture)")
+            throw IllegalStateException("Model asset $assetPath is not installed. Please install the model pack via ModelPackManager.", e)
         }
 
         val copiedHash = sha256(destination)

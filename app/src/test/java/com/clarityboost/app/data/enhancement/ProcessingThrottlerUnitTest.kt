@@ -180,6 +180,7 @@ class ProcessingThrottlerUnitTest {
         assertTrue(admitted)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `waitForThermalAdmission respects coroutine cancellation`() = runTest {
         throttler.thermalHeadroomProvider = { 1.20f } // CRITICAL
@@ -198,5 +199,45 @@ class ProcessingThrottlerUnitTest {
         job.cancelAndJoin()
 
         assertTrue("Expected waitForThermalAdmission to handle coroutine cancellation", waitCancelled)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `waitIfTooHot returns true when cool and false on timeout`() = runTest {
+        throttler.thermalHeadroomProvider = { 0.20f }
+        val admittedCool = throttler.waitIfTooHot()
+        assertTrue("Cool device should be immediately admitted", admittedCool)
+
+        throttler.timeProvider = { testScheduler.currentTime }
+        throttler.thermalHeadroomProvider = { 1.50f } // Critical
+        // Deterministic timeout driven by virtual time (no real wall-clock sleep or infinite loop)
+        val admittedTimeout = throttler.waitForThermalAdmission(maxWaitMs = 500L, checkIntervalMs = 100L)
+        assertFalse("Thermal wait should return false on timeout", admittedTimeout)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `waitForThermalAdmission admits once device cools mid-wait`() = runTest {
+        throttler.timeProvider = { testScheduler.currentTime }
+        var pollCount = 0
+        throttler.thermalHeadroomProvider = {
+            pollCount++
+            if (pollCount >= 3) 0.25f else 1.25f // CRITICAL twice, then COOL
+        }
+
+        val admitted = throttler.waitForThermalAdmission(maxWaitMs = 1000L, checkIntervalMs = 100L)
+        assertTrue("Device cooling during bounded wait should be admitted", admitted)
+        assertEquals(3, pollCount)
+    }
+
+    @Test
+    fun `thread count conservatively capped under UNKNOWN thermal status`() {
+        throttler.availableProcessorsProvider = { 12 }
+        throttler.thermalHeadroomProvider = { -1.0f } // NaN/negative -> UNKNOWN pre-R
+        throttler.currentThermalStatusProvider = { -1 }
+        throttler.availableRamProvider = { 8192L }
+
+        val threads = throttler.getProcessingThreadCount()
+        assertEquals(2, threads)
     }
 }

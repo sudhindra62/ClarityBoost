@@ -254,9 +254,9 @@ class ProductionPipelineParityTest {
             inverseMatrix = Mat()
             Imgproc.invertAffineTransform(affineMatrix, inverseMatrix)
 
-            // Canonical 512x512 restoration mask
-            Imgproc.ellipse(canonicalMask, Point(256.0, 275.0), Size(151.0, 175.0), 0.0, 0.0, 360.0, Scalar(255.0), -1)
-            Imgproc.GaussianBlur(canonicalMask, canonicalMask, Size(25.0, 25.0), 0.0)
+            // Canonical 512x512 restoration mask (matching OrtFaceRestorer center and extent)
+            Imgproc.ellipse(canonicalMask, Point(256.0, 290.0), Size(155.0, 185.0), 0.0, 0.0, 360.0, Scalar(255.0), -1)
+            Imgproc.GaussianBlur(canonicalMask, canonicalMask, Size(35.0, 35.0), 0.0)
 
             // Warp canonical mask to input image space
             Imgproc.warpAffine(canonicalMask, expectedFaceMask, inverseMatrix, Size(inW.toDouble(), inH.toDouble()), Imgproc.INTER_LINEAR, Core.BORDER_CONSTANT)
