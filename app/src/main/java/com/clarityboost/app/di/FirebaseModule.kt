@@ -3,7 +3,6 @@ package com.clarityboost.app.di
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.functions.FirebaseFunctions
 import dagger.Module
 import dagger.Provides
@@ -29,13 +28,6 @@ object FirebaseModule {
     fun provideFirebaseFirestore(@ApplicationContext context: Context): FirebaseFirestore {
         initFirebase(context)
         return FirebaseFirestore.getInstance()
-    }
-
-    @Provides
-    @Singleton
-    fun provideFirebaseStorage(@ApplicationContext context: Context): FirebaseStorage {
-        initFirebase(context)
-        return FirebaseStorage.getInstance()
     }
 
     @Provides

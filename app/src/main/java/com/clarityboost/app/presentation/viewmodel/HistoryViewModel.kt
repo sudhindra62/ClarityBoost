@@ -415,30 +415,12 @@ class HistoryViewModel @Inject constructor(
                 return@launch
             }
 
-            // 3. If enhancedFileUrl is a remote cloud URL, download via DownloadManager
+            // 3. Remote cloud URLs are disabled under Zero-Image-Egress
             val remoteUrl = job.enhancedFileUrl
-            if (!remoteUrl.isNullOrBlank() && downloadManager != null) {
+            if (!remoteUrl.isNullOrBlank()) {
                 withContext(Dispatchers.Main) {
-                    onResult(true, "Downloading to gallery...")
+                    onResult(false, "Cloud media download is disabled under Zero-Image-Egress policy")
                 }
-                val downloadResult = downloadManager.downloadToGallery(job.jobId, job.userId, isVideo)
-                downloadResult.fold(
-                    onSuccess = { uri: Uri ->
-                        processingHistoryRepository.updateJobStatus(
-                            jobId = job.jobId,
-                            status = "completed",
-                            localEnhancedPath = uri.toString()
-                        )
-                        withContext(Dispatchers.Main) {
-                            onResult(true, "Downloaded to device gallery")
-                        }
-                    },
-                    onFailure = { err: Throwable ->
-                        withContext(Dispatchers.Main) {
-                            onResult(false, "Download failed: ${err.message}")
-                        }
-                    }
-                )
                 return@launch
             }
 

@@ -130,13 +130,13 @@ fun ResultScreen(
                     ) {
                         if (job.fileType == "video") {
                             InlineVideoPlayer(
-                                uri = android.net.Uri.parse(if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl ?: ""),
+                                uri = android.net.Uri.parse(job.localEnhancedPath ?: ""),
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             BeforeAfterSlider(
-                                beforeImageUrl = if (job.isLocalJob && job.originalLocalUri != null) job.originalLocalUri else job.originalFileUrl,
-                                afterImageUrl = if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl ?: "",
+                                beforeImageUrl = job.originalLocalUri ?: "",
+                                afterImageUrl = job.localEnhancedPath ?: "",
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -254,7 +254,7 @@ fun ResultScreen(
                     }
 
                     OutlinedButton(
-                        onClick = { viewModel.shareImage(android.net.Uri.parse(if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl ?: ""), context, job.fileType == "video") },
+                        onClick = { viewModel.shareImage(android.net.Uri.parse(job.localEnhancedPath ?: ""), context, job.fileType == "video") },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp)
@@ -272,7 +272,7 @@ fun ResultScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Button(
-                            onClick = { viewModel.shareToWhatsApp(android.net.Uri.parse(if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl ?: ""), context) },
+                            onClick = { viewModel.shareToWhatsApp(android.net.Uri.parse(job.localEnhancedPath ?: ""), context) },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
                             modifier = Modifier.weight(1f).height(50.dp)
                         ) {
@@ -280,7 +280,7 @@ fun ResultScreen(
                         }
 
                         Button(
-                            onClick = { viewModel.shareToInstagram(android.net.Uri.parse(if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl ?: ""), context) },
+                            onClick = { viewModel.shareToInstagram(android.net.Uri.parse(job.localEnhancedPath ?: ""), context) },
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                             contentPadding = PaddingValues(),
                             modifier = Modifier

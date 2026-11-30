@@ -159,6 +159,7 @@ When **Claude Code** is asked to build, install, test, or validate the ClarityBo
 2. If running, reuse it.
 3. If not, start the existing AVD via `tools\start_clarityboost_emulator.ps1`.
 4. Never create a replacement AVD or download a new system image unless explicitly authorized.
+5. Obey the Universal 40-Minute Execution Limit: No command, build, test, script, or background process may run continuously for more than 40 minutes. The Android Emulator process (`emulator-5554`) and persistent ADB server daemon are the ONLY two permanent exceptions. At ~35 minutes, proactive execution control triggers to checkpoint and terminate safely. Task completion is mandatory: decompose remaining work into shorter tasks or valid alternative technical implementations rather than abandoning tasks.
 
 ## 27. Exact Copy‑Paste Commands
 - Open terminal: `Ctrl+Alt+T`.

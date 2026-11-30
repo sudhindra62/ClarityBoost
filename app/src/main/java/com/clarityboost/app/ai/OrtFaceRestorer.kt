@@ -137,8 +137,11 @@ class OrtFaceRestorer @Inject constructor(
         }
 
         var scaledDetectionBitmap: Bitmap? = null
+        var paddedDetectionBitmap: Bitmap? = null
         var detector: com.google.mlkit.vision.face.FaceDetector? = null
         var detectionScale = 1.0f
+        var detectionPadX = 0f
+        var detectionPadY = 0f
         val faces: List<Face> = try {
             val minDim = minOf(bitmap.width, bitmap.height)
             val detectionBitmap = if (minDim < 640) {
@@ -165,7 +168,27 @@ class OrtFaceRestorer @Inject constructor(
             val image = InputImage.fromBitmap(detectionBitmap, 0)
             
             val detectStartMs = System.currentTimeMillis()
-            val detected = d.process(image).await()
+            var detected = d.process(image).await()
+            if (detected.isEmpty()) {
+                val padX = (detectionBitmap.width * 0.25f).toInt().coerceAtLeast(32)
+                val padY = (detectionBitmap.height * 0.25f).toInt().coerceAtLeast(32)
+                val padded = Bitmap.createBitmap(
+                    detectionBitmap.width + padX * 2,
+                    detectionBitmap.height + padY * 2,
+                    Bitmap.Config.ARGB_8888
+                )
+                paddedDetectionBitmap = padded
+                val padCanvas = Canvas(padded)
+                padCanvas.drawColor(android.graphics.Color.rgb(128, 128, 128))
+                padCanvas.drawBitmap(detectionBitmap, padX.toFloat(), padY.toFloat(), null)
+                val paddedDetected = d.process(InputImage.fromBitmap(padded, 0)).await()
+                if (paddedDetected.isNotEmpty()) {
+                    detectionPadX = padX.toFloat()
+                    detectionPadY = padY.toFloat()
+                    detected = paddedDetected
+                    Log.i(aiLogTag, "GFPGAN padded close-up fallback detected faces=${detected.size} pad=${padX}x${padY}")
+                }
+            }
             val detectMs = System.currentTimeMillis() - detectStartMs
             Log.i("ClarityBoostPerf", "STAGE_4_FACE_DETECTION durationMs=$detectMs facesFound=${detected.size}")
             Log.i(aiLogTag, "face detection completed count=${detected.size}")
@@ -180,6 +203,7 @@ class OrtFaceRestorer @Inject constructor(
         } finally {
             detector?.close()
             scaledDetectionBitmap?.recycle()
+            paddedDetectionBitmap?.recycle()
         }
         if (faces.isEmpty()) return@withLock FaceRestorationResult.NoFacesDetected(bitmap)
 
@@ -221,16 +245,16 @@ class OrtFaceRestorer @Inject constructor(
                 val mouthRightRaw = face.getLandmark(FaceLandmark.MOUTH_RIGHT)?.position
 
                 if (leftEyeRaw != null && rightEyeRaw != null && noseRaw != null && mouthLeftRaw != null && mouthRightRaw != null) {
-                    val leftEyeX = (leftEyeRaw.x / detectionScale).toDouble()
-                    val leftEyeY = (leftEyeRaw.y / detectionScale).toDouble()
-                    val rightEyeX = (rightEyeRaw.x / detectionScale).toDouble()
-                    val rightEyeY = (rightEyeRaw.y / detectionScale).toDouble()
-                    val noseX = (noseRaw.x / detectionScale).toDouble()
-                    val noseY = (noseRaw.y / detectionScale).toDouble()
-                    val mouthLeftX = (mouthLeftRaw.x / detectionScale).toDouble()
-                    val mouthLeftY = (mouthLeftRaw.y / detectionScale).toDouble()
-                    val mouthRightX = (mouthRightRaw.x / detectionScale).toDouble()
-                    val mouthRightY = (mouthRightRaw.y / detectionScale).toDouble()
+                    val leftEyeX = ((leftEyeRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val leftEyeY = ((leftEyeRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val rightEyeX = ((rightEyeRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val rightEyeY = ((rightEyeRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val noseX = ((noseRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val noseY = ((noseRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val mouthLeftX = ((mouthLeftRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val mouthLeftY = ((mouthLeftRaw.y - detectionPadY) / detectionScale).toDouble()
+                    val mouthRightX = ((mouthRightRaw.x - detectionPadX) / detectionScale).toDouble()
+                    val mouthRightY = ((mouthRightRaw.y - detectionPadY) / detectionScale).toDouble()
 
                     val landmarks = normalizeViewerSpaceLandmarks(
                         leftEyeX, leftEyeY,

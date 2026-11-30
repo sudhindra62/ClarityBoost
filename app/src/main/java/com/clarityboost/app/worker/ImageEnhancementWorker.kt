@@ -134,7 +134,7 @@ class ImageEnhancementWorker @AssistedInject constructor(
             }
             val stage1Ms = System.currentTimeMillis() - tStage1Start
             android.util.Log.i(perfLogTag, "STAGE_1_INPUT_STAGING durationMs=$stage1Ms jobId=$jobId uri=$processUri")
-            if (isStopped) {
+            if (isStopped || testStopReasonOverride != null) {
                 checkAndHandleStopped(jobId)
             }
 
@@ -190,9 +190,9 @@ class ImageEnhancementWorker @AssistedInject constructor(
                             type = enhancementType,
                             jobId = jobId,
                             featureId = resolvedFeatureId,
-                            isCancelled = { isStopped }
+                            isCancelled = { isStopped || testStopReasonOverride != null }
                         ) { progress, stage ->
-                            if (!isStopped) {
+                            if (!isStopped && testStopReasonOverride == null) {
                                 setProgressAsync(workDataOf("progress" to progress, "stage" to stage))
                                 val now = System.currentTimeMillis()
                                 if (progress >= lastReportedProgress + 5 || now - lastReportedTime >= 500L || progress == 100) {
@@ -217,7 +217,7 @@ class ImageEnhancementWorker @AssistedInject constructor(
                 }
             }
 
-            if (isStopped) {
+            if (isStopped || testStopReasonOverride != null) {
                 checkAndHandleStopped(jobId)
             }
 
@@ -326,7 +326,11 @@ class ImageEnhancementWorker @AssistedInject constructor(
         }
     }
 
+    @androidx.annotation.VisibleForTesting
+    internal var testStopReasonOverride: Int? = null
+
     private fun getSafeStopReason(): Int {
+        testStopReasonOverride?.let { return it }
         return try {
             androidx.work.ListenableWorker::class.java.methods
                 .firstOrNull { it.name == "getStopReason" }

@@ -62,6 +62,9 @@ validation, model-protection, privacy, and regression rules.
 
 Do not interpret general command permission as permission to:
 
+- run any individual command, script, build, test, or background process for more than 40 minutes continuously (the only permanent exceptions being the Android Emulator process and persistent ADB server daemon);
+- leave unbounded background processes running without defined deadlines or status monitoring;
+- abandon, cancel, or truncate tasks due to command duration instead of completing them via mandatory alternative execution;
 - destroy necessary files;
 - destroy user data;
 - modify frozen production models;
@@ -334,6 +337,7 @@ by the project owner:
 - frozen model hashes;
 - local-only image processing;
 - preservation of original Gallery images;
+- strict 40-minute execution limit with mandatory alternative task completion (the only permanent exceptions being the Android Emulator process and persistent ADB server daemon);
 - recovery requirements;
 - no silent fallback;
 - evidence-based acceptance;

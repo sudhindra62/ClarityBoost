@@ -322,6 +322,15 @@ When the user asks for Android testing, Claude must:
 
 No new emulator or download permitted.
 
+## 27.1 UNIVERSAL 40-MINUTE EXECUTION LIMIT & TASK COMPLETION
+- **Absolute 40-Minute Limit**: No individual command, build, test, script, shell process, or background process may run continuously for more than 40 minutes under any circumstances.
+- **Permanent Exceptions**: The Android Emulator process (`emulator-5554` / `emulator.exe`) and persistent ADB server daemon (`adb server`) are the ONLY two permanent exceptions. No other exceptions exist.
+- **Proactive Control (~35m)**: Actively checkpoint, preserve logs and artifacts, and terminate executions before 40 minutes.
+- **Mandatory Alternative Completion**: Stopping an execution is an execution constraint, NEVER a task cancellation policy. Decompose remaining work into shorter tasks or valid alternative technical implementations until the original task is verified.
+- **No Unbounded Background Processes**: Every background process must have a defined deadline (<= 40m) and reliable status tracking.
+- **No Blind Command Restarts**: Analyze failures; retry only with smaller scopes or alternative implementations.
+- **Manual Owner Authorization Only**: Only the project owner typing an explicit manual instruction may authorize a specific execution exception. Never infer permission.
+
 ## 28. FAILURE CLASSIFICATIONS
 
 - `EMULATOR_NOT_FOUND`

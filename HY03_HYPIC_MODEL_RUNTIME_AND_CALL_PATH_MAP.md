@@ -51,7 +51,7 @@ Layer                   Hypic Android (Proprietary ByteDance)           ClarityB
 Neural Inference Engine ByteNN (libbytenn.so)                           Microsoft ONNX Runtime Mobile (v1.19.0)
 Rendering & Shaders     EffectSDK (libeffect.so) + AGFX (libAGFX.so)    OpenCV Java 4.10.0 + Android NDK C++
 Computer Vision Library FastCV (libfastcv.so)                           OpenCV C++ (libopencv_java4.so)
-Hardware Acceleration   OpenCL (libOpenCL.so) + DSP (libcdsprpc.so)     Android NNAPI Execution Provider + CPU fallback
+Hardware Acceleration   OpenCL (libOpenCL.so) + DSP (libcdsprpc.so)     ONNX Runtime CPU Execution Provider (1..4 bounded threads; OptLevel.ALL_OPT on Real-ESRGAN)
 Face Landmark Engine    Xingtu Landmark (tt_face_new_landmark_v2.0)     Google MediaPipe Tasks Vision (478 3D points)
 Landmark Fallback       None (Unchecked error if model fails)           Google ML Kit Contour Detector (Truthful mode)
 Tone Mapping Engine     HDRNet Bilateral Grid (tt_hdrnet_*)             CIELAB Multi-Scale CLAHE + S-Curve Tone Mapping

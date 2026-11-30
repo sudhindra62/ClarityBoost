@@ -123,12 +123,15 @@ class PortraitRelightStageHandler @Inject constructor(
             val crInRange = Mat().track()
             val cbInRange = Mat().track()
             val skinLocus = Mat().track()
-            Core.inRange(crMat, Scalar(133.0), Scalar(175.0), crInRange)
-            Core.inRange(cbMat, Scalar(77.0), Scalar(130.0), cbInRange)
+            Core.inRange(crMat, Scalar(128.0), Scalar(178.0), crInRange)
+            Core.inRange(cbMat, Scalar(75.0), Scalar(136.0), cbInRange)
             Core.bitwise_and(crInRange, cbInRange, skinLocus)
+            // Feather skin locus boundary to eliminate razor-sharp thresholding contours on deep shadow tones
+            val locusFeather = (minOf(width, height) / 40).coerceIn(11, 31).let { if (it % 2 == 0) it + 1 else it }
+            Imgproc.GaussianBlur(skinLocus, skinLocus, Size(locusFeather.toDouble(), locusFeather.toDouble()), 0.0)
 
-            // Intersect anatomical face polygon mask with physiological skin locus
-            Core.bitwise_and(faceMask, skinLocus, faceMask)
+            // Smoothly intersect anatomical face polygon mask with feathered skin locus
+            Core.min(faceMask, skinLocus, faceMask)
 
             val labMat = Mat().track()
             Imgproc.cvtColor(rgbMat, labMat, Imgproc.COLOR_RGB2Lab)

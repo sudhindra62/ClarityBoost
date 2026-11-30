@@ -136,28 +136,7 @@ class ResultViewModel @Inject constructor(
             _downloadState.value = DownloadState.SAVED
             return
         }
-        viewModelScope.launch {
-            _downloadState.value = DownloadState.DOWNLOADING(0)
-            
-            // Launch a secondary coroutine to track progress
-            launch {
-                downloadManager.downloadProgressFlow.collect { progress ->
-                    if (progress.totalBytes > 0) {
-                        val pct = (progress.bytesDownloaded * 100 / progress.totalBytes).toInt()
-                        if (_downloadState.value is DownloadState.DOWNLOADING) {
-                            _downloadState.value = DownloadState.DOWNLOADING(pct)
-                        }
-                    }
-                }
-            }
-            
-            val result = downloadManager.downloadToGallery(jobId, userId, isVideo)
-            if (result.isSuccess) {
-                _downloadState.value = DownloadState.SAVED
-            } else {
-                _downloadState.value = DownloadState.ERROR(result.exceptionOrNull()?.message ?: "Failed to save")
-            }
-        }
+        _downloadState.value = DownloadState.ERROR("Remote cloud media download is disabled under Zero-Image-Egress policy")
     }
 
     private fun processShareWithWatermark(uri: Uri, context: Context, isVideo: Boolean, shareAction: (Uri) -> Unit) {

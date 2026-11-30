@@ -75,7 +75,7 @@ class OrtUpscaler @Inject constructor(
             val threadCount = getOptimalThreadCount()
             val opts = OrtSession.SessionOptions().apply {
                 setIntraOpNumThreads(threadCount)
-                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
+                setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             }
 
             // Acquire lease before session creation

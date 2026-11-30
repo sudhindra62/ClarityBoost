@@ -7,7 +7,6 @@ import com.clarityboost.app.utils.CacheCleanupManager
 import com.clarityboost.app.utils.StorageUsageTracker
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +24,7 @@ class StorageViewModel @Inject constructor(
     private val storageUsageTracker: StorageUsageTracker,
     private val cacheCleanupManager: CacheCleanupManager,
     private val firestore: FirebaseFirestore,
-    private val auth: FirebaseAuth,
-    private val firebaseStorage: FirebaseStorage
+    private val auth: FirebaseAuth
 ) : ViewModel() {
 
     private val _localCacheSize = MutableStateFlow(storageUsageTracker.getCacheSizeFormatted())

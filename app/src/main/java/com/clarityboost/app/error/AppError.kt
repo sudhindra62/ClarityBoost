@@ -3,7 +3,6 @@ package com.clarityboost.app.error
 import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.storage.StorageException
 
 enum class AuthErrorType {
     INVALID_CREDENTIALS,

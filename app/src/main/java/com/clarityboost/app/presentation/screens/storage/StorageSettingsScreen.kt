@@ -3,9 +3,8 @@ package com.clarityboost.app.presentation.screens.storage
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,7 +37,7 @@ fun StorageSettingsScreen(
                 title = { Text("Storage Settings") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -71,97 +70,15 @@ fun StorageSettingsScreen(
             item {
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(8.dp))
-                
-                Text(text = "Cloud Storage", style = MaterialTheme.typography.titleMedium)
-                val progress = if (storageLimit > 0) cloudUsed.toFloat() / storageLimit else 0f
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
+
+                Text(text = "On-Device Media Privacy", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "ClarityBoost processes all photos and videos locally on your device. Enhanced outputs are saved directly to your device gallery and are never uploaded to cloud storage.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(text = "Used ${viewModel.formatSize(cloudUsed)} of ${viewModel.formatSize(storageLimit)}")
-                
-                if (!isPremium) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = onUpgradeClick, modifier = Modifier.fillMaxWidth()) {
-                        Text("Upgrade to Premium (5GB)")
-                    }
-                }
             }
-            
-            item {
-                HorizontalDivider()
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = "Auto-delete originals after 7 days")
-                    Switch(
-                        checked = autoDeleteEnabled,
-                        onCheckedChange = { viewModel.setAutoDelete(it) }
-                    )
-                }
-            }
-            
-            item {
-                HorizontalDivider()
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = "Manage Cloud Files", style = MaterialTheme.typography.titleMedium)
-                    if (storedFiles.isNotEmpty()) {
-                        TextButton(onClick = { showDeleteAllDialog = true }) {
-                            Text("Delete All")
-                        }
-                    }
-                }
-            }
-            
-            items(storedFiles) { file ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(text = file.name)
-                        Text(text = "${viewModel.formatSize(file.size)} • ${file.date}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = { viewModel.deleteCloudFile(file.id) }) {
-                        Text("Delete")
-                    }
-                }
-            }
-        }
-        
-        if (showDeleteAllDialog) {
-            AlertDialog(
-                onDismissRequest = { showDeleteAllDialog = false },
-                title = { Text("Delete All Originals?") },
-                text = { Text("This will permanently remove all your original files from cloud storage.") },
-                confirmButton = {
-                    Button(onClick = {
-                        viewModel.deleteAllCloudFiles()
-                        showDeleteAllDialog = false
-                    }) {
-                        Text("Delete All Originals")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteAllDialog = false }) {
-                        Text("Cancel")
-                    }
-                }
-            )
         }
     }
 }

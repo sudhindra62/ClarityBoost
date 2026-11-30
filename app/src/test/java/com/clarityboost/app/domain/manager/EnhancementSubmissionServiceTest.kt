@@ -54,7 +54,7 @@ class EnhancementSubmissionServiceTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        `when`(operation.result).thenReturn(Futures.immediateFuture(Operation.SUCCESS))
+        `when`(operation.result).thenReturn(Futures.immediateFuture(mock(Operation.State.SUCCESS::class.java)))
         `when`(workManager.enqueueUniqueWork(any(), any(), any<OneTimeWorkRequest>())).thenReturn(operation)
 
         service = EnhancementSubmissionService(
@@ -110,7 +110,7 @@ class EnhancementSubmissionServiceTest {
         `when`(creditManager.deductAndCreateJobAtomic(
             userId = eq("user_valid"),
             jobId = any(),
-            fileUrl = eq(fileUri.toString()),
+            fileUrl = eq(""),
             fileType = eq("IMAGE"),
             enhancementType = eq("UPSCALE_4X"),
             fileSizeBytes = any(),
@@ -270,7 +270,7 @@ class EnhancementSubmissionServiceTest {
         `when`(creditManager.deductAndCreateJobAtomic(
             userId = eq("user_vid"),
             jobId = any(),
-            fileUrl = eq(fileUri.toString()),
+            fileUrl = eq(""),
             fileType = eq("VIDEO"),
             enhancementType = eq("AUTO"),
             fileSizeBytes = any(),

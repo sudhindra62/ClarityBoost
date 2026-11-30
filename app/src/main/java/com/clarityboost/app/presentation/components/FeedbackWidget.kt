@@ -1,6 +1,5 @@
 package com.clarityboost.app.presentation.components
 
-import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.hardware.Sensor
@@ -8,24 +7,17 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
-import android.view.PixelCopy
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import timber.log.Timber
-import java.io.ByteArrayOutputStream
-import java.util.UUID
 import kotlin.math.sqrt
 
 @Composable
@@ -33,9 +25,7 @@ fun FeedbackWidget() {
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
     var screenshotBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    
-    val view = LocalView.current
-    
+
     // Shake detection
     DisposableEffect(context) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -60,20 +50,7 @@ fun FeedbackWidget() {
 
                     if (speed > shakeThreshold) {
                         if (!showDialog) {
-                            // Capture screenshot
-                            val activity = context as? Activity
-                            if (activity != null) {
-                                val window = activity.window
-                                val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    PixelCopy.request(window, bitmap, { result ->
-                                        if (result == PixelCopy.SUCCESS) {
-                                            screenshotBitmap = bitmap
-                                            showDialog = true
-                                        }
-                                    }, android.os.Handler(android.os.Looper.getMainLooper()))
-                                }
-                            }
+                            showDialog = true
                         }
                     }
                     lastX = x
@@ -121,10 +98,6 @@ private fun FeedbackDialog(screenshot: Bitmap?, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                if (screenshot != null) {
-                    Text("Screenshot attached automatically.", style = MaterialTheme.typography.bodySmall)
-                }
             }
         },
         confirmButton = {
@@ -156,16 +129,13 @@ private fun FeedbackDialog(screenshot: Bitmap?, onDismiss: () -> Unit) {
 
 private suspend fun submitFeedback(text: String, screenshot: Bitmap?, context: Context) {
     try {
-        // Zero-Image-Egress Policy: User screenshots are never uploaded to remote storage
-        val screenshotUrl: String? = null
-
+        // Zero-Image-Egress Policy: User screenshots and media fields are never sent to remote storage or Firestore
         val auth = FirebaseAuth.getInstance()
         val db = FirebaseFirestore.getInstance()
         val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
 
         val feedbackData = mapOf(
             "text" to text,
-            "screenshotUrl" to screenshotUrl,
             "deviceInfo" to "${Build.MANUFACTURER} ${Build.MODEL} (API ${Build.VERSION.SDK_INT})",
             "appVersion" to appVersion,
             "userId" to (auth.currentUser?.uid ?: "anonymous"),

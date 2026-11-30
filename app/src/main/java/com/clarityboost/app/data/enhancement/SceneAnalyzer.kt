@@ -337,23 +337,55 @@ class SceneAnalyzer @Inject constructor(
                 val faceDetector = FaceDetection.getClient(options)
                 try {
                     val inputImage = InputImage.fromBitmap(bitmap, 0)
-                    val faces = faceDetector.process(inputImage).await()
+                    var faces = faceDetector.process(inputImage).await()
+                    var padXOffset = 0
+                    var padYOffset = 0
+
+                    // Close-up portraits touching frame edges often need spatial border padding for ML Kit detection
+                    if (faces.isEmpty() && bitmap.width >= 32 && bitmap.height >= 32) {
+                        val borderX = (bitmap.width * 0.25f).toInt().coerceAtLeast(32)
+                        val borderY = (bitmap.height * 0.25f).toInt().coerceAtLeast(32)
+                        val padded = Bitmap.createBitmap(
+                            bitmap.width + borderX * 2,
+                            bitmap.height + borderY * 2,
+                            Bitmap.Config.ARGB_8888
+                        )
+                        try {
+                            val canvas = android.graphics.Canvas(padded)
+                            canvas.drawColor(android.graphics.Color.DKGRAY)
+                            canvas.drawBitmap(bitmap, borderX.toFloat(), borderY.toFloat(), null)
+                            val paddedFaces = faceDetector.process(InputImage.fromBitmap(padded, 0)).await()
+                            if (paddedFaces.isNotEmpty()) {
+                                faces = paddedFaces
+                                padXOffset = borderX
+                                padYOffset = borderY
+                            }
+                        } finally {
+                            padded.recycle()
+                        }
+                    }
+
                     val count = faces.size
                     if (faces.isNotEmpty()) {
                         rawAvgFaceWidth = faces.map { it.boundingBox.width() }.average()
                     }
-                    val regions = faces.map { face ->
+                    val regions = faces.mapNotNull { face ->
                         val rect = face.boundingBox
+                        val left = rect.left - padXOffset
+                        val top = rect.top - padYOffset
+                        val right = rect.right - padXOffset
+                        val bottom = rect.bottom - padYOffset
                         val padX = (rect.width() * 0.15f).toInt()
                         val padY = (rect.height() * 0.15f).toInt()
-                        Rect(
-                            max(0, rect.left - padX),
-                            max(0, rect.top - padY),
-                            min(bitmap.width, rect.right + padX),
-                            min(bitmap.height, rect.bottom + padY)
+                        val clamped = Rect(
+                            max(0, left - padX),
+                            max(0, top - padY),
+                            min(bitmap.width, right + padX),
+                            min(bitmap.height, bottom + padY)
                         )
+                        if (clamped.width() > 4 && clamped.height() > 4) clamped else null
                     }
-                    Pair(count, regions)
+                    Pair(regions.size, regions)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     faceDetectionFailed = true

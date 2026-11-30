@@ -398,7 +398,15 @@ class CreditManagerTest {
         assertEquals("dailyCredits", deduction.bucket)
 
         verify(transaction).update(userDocRef, "dailyCredits", 1L)
-        verify(transaction).set(org.mockito.kotlin.eq(jobDocRef), org.mockito.kotlin.any<Map<String, Any>>())
+        val docCaptor = org.mockito.ArgumentCaptor.forClass(Map::class.java)
+        verify(transaction).set(org.mockito.kotlin.eq(jobDocRef), docCaptor.capture())
+        val written = docCaptor.value
+        assertFalse(written.containsKey("originalFileUrl"))
+        assertFalse(written.containsKey("enhancedFileUrl"))
+        assertFalse(written.containsKey("localEnhancedPath"))
+        assertFalse(written.containsKey("originalLocalUri"))
+        assertFalse(written.containsKey("fileSizeBytes"))
+        assertFalse(written.values.any { it.toString().contains("content://") })
     }
 
     // 21. Atomic deduction and job creation for premium user charges 0 credits
@@ -448,7 +456,6 @@ class CreditManagerTest {
     fun deductAndCreateJobAtomic_existingJobDiffParams_throwsIllegalArgumentException() = runTest {
         `when`(jobSnapshot.exists()).thenReturn(true)
         `when`(jobSnapshot.getString("userId")).thenReturn(testUserId)
-        `when`(jobSnapshot.getString("originalFileUrl")).thenReturn("content://images/test.jpg")
         `when`(jobSnapshot.getString("fileType")).thenReturn("IMAGE")
         `when`(jobSnapshot.getString("enhancementType")).thenReturn("UPSCALE_4X")
 
@@ -457,7 +464,7 @@ class CreditManagerTest {
             jobId = testJobId,
             fileUrl = "content://images/different_file.jpg",
             fileType = "IMAGE",
-            enhancementType = "UPSCALE_4X"
+            enhancementType = "DENOISE"
         )
 
         assertTrue(result.isFailure)

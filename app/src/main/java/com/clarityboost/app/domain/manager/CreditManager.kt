@@ -316,12 +316,8 @@ class CreditManager @Inject constructor(
                     if (existingUserId != null && existingUserId != userId) {
                         throw SecurityException("Job $jobId belongs to user '$existingUserId', not caller '$userId'")
                     }
-                    val existingFileUrl = existingJob.getString("originalFileUrl")
                     val existingFileType = existingJob.getString("fileType")
                     val existingEnhancementType = existingJob.getString("enhancementType")
-                    if (existingFileUrl != null && existingFileUrl != fileUrl) {
-                        throw IllegalArgumentException("Job $jobId parameter mismatch: fileUrl '$fileUrl' != recorded '$existingFileUrl'")
-                    }
                     if (existingFileType != null && existingFileType != fileType) {
                         throw IllegalArgumentException("Job $jobId parameter mismatch: fileType '$fileType' != recorded '$existingFileType'")
                     }
@@ -337,20 +333,20 @@ class CreditManager @Inject constructor(
                 if (rewardToken != null) {
                     transaction.set(
                         jobRef,
-                        mapOf(
-                            "jobId" to jobId,
-                            "userId" to userId,
-                            "originalFileUrl" to fileUrl,
-                            "fileType" to fileType,
-                            "enhancementType" to enhancementType,
-                            "status" to "queued",
-                            "fileSizeBytes" to fileSizeBytes,
-                            "createdAt" to com.google.firebase.Timestamp.now(),
-                            "creditsUsed" to 0,
-                            "creditBucket" to "rewarded_ad",
-                            "creditRefunded" to false,
-                            "isLocalJob" to true,
-                            "rewardToken" to rewardToken
+                        com.clarityboost.app.data.repository.FirestoreMetadataSanitizer.sanitizeJobMap(
+                            mapOf(
+                                "jobId" to jobId,
+                                "userId" to userId,
+                                "fileType" to fileType,
+                                "enhancementType" to enhancementType,
+                                "status" to "queued",
+                                "createdAt" to com.google.firebase.Timestamp.now(),
+                                "creditsUsed" to 0,
+                                "creditBucket" to "rewarded_ad",
+                                "creditRefunded" to false,
+                                "isLocalJob" to true,
+                                "rewardToken" to rewardToken
+                            )
                         )
                     )
                     val grantRef = firestore.collection("entitlement_grants").document(jobId)
@@ -371,20 +367,20 @@ class CreditManager @Inject constructor(
                 if (freePassReason != null) {
                     transaction.set(
                         jobRef,
-                        mapOf(
-                            "jobId" to jobId,
-                            "userId" to userId,
-                            "originalFileUrl" to fileUrl,
-                            "fileType" to fileType,
-                            "enhancementType" to enhancementType,
-                            "status" to "queued",
-                            "fileSizeBytes" to fileSizeBytes,
-                            "createdAt" to com.google.firebase.Timestamp.now(),
-                            "creditsUsed" to 0,
-                            "creditBucket" to "freepass",
-                            "creditRefunded" to false,
-                            "isLocalJob" to true,
-                            "freePassReason" to freePassReason
+                        com.clarityboost.app.data.repository.FirestoreMetadataSanitizer.sanitizeJobMap(
+                            mapOf(
+                                "jobId" to jobId,
+                                "userId" to userId,
+                                "fileType" to fileType,
+                                "enhancementType" to enhancementType,
+                                "status" to "queued",
+                                "createdAt" to com.google.firebase.Timestamp.now(),
+                                "creditsUsed" to 0,
+                                "creditBucket" to "freepass",
+                                "creditRefunded" to false,
+                                "isLocalJob" to true,
+                                "freePassReason" to freePassReason
+                            )
                         )
                     )
                     val grantRef = firestore.collection("entitlement_grants").document(jobId)
@@ -412,19 +408,19 @@ class CreditManager @Inject constructor(
                 if (isPremium) {
                     transaction.set(
                         jobRef,
-                        mapOf(
-                            "jobId" to jobId,
-                            "userId" to userId,
-                            "originalFileUrl" to fileUrl,
-                            "fileType" to fileType,
-                            "enhancementType" to enhancementType,
-                            "status" to "queued",
-                            "fileSizeBytes" to fileSizeBytes,
-                            "createdAt" to com.google.firebase.Timestamp.now(),
-                            "creditsUsed" to 0,
-                            "creditBucket" to "premium",
-                            "creditRefunded" to false,
-                            "isLocalJob" to true
+                        com.clarityboost.app.data.repository.FirestoreMetadataSanitizer.sanitizeJobMap(
+                            mapOf(
+                                "jobId" to jobId,
+                                "userId" to userId,
+                                "fileType" to fileType,
+                                "enhancementType" to enhancementType,
+                                "status" to "queued",
+                                "createdAt" to com.google.firebase.Timestamp.now(),
+                                "creditsUsed" to 0,
+                                "creditBucket" to "premium",
+                                "creditRefunded" to false,
+                                "isLocalJob" to true
+                            )
                         )
                     )
                     return@runTransaction CreditDeductionResult(creditsDeducted = 0, bucket = "premium")
@@ -464,19 +460,19 @@ class CreditManager @Inject constructor(
 
                 transaction.set(
                     jobRef,
-                    mapOf(
-                        "jobId" to jobId,
-                        "userId" to userId,
-                        "originalFileUrl" to fileUrl,
-                        "fileType" to fileType,
-                        "enhancementType" to enhancementType,
-                        "status" to "queued",
-                        "fileSizeBytes" to fileSizeBytes,
-                        "createdAt" to com.google.firebase.Timestamp.now(),
-                        "creditsUsed" to 1,
-                        "creditBucket" to bucket,
-                        "creditRefunded" to false,
-                        "isLocalJob" to true
+                    com.clarityboost.app.data.repository.FirestoreMetadataSanitizer.sanitizeJobMap(
+                        mapOf(
+                            "jobId" to jobId,
+                            "userId" to userId,
+                            "fileType" to fileType,
+                            "enhancementType" to enhancementType,
+                            "status" to "queued",
+                            "createdAt" to com.google.firebase.Timestamp.now(),
+                            "creditsUsed" to 1,
+                            "creditBucket" to bucket,
+                            "creditRefunded" to false,
+                            "isLocalJob" to true
+                        )
                     )
                 )
 

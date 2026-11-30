@@ -2,6 +2,8 @@ package com.clarityboost.app.domain.manager
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,11 +36,19 @@ class GlobalInferenceQueue @Inject constructor() {
 
     private val stateLock = Any()
 
+    private data class QueuedWaiter(
+        val jobId: String,
+        val token: Long,
+        val ticket: CompletableDeferred<Unit>
+    )
+
     @Volatile
     private var activeJobId: String? = null
 
-    // Pair of jobId to its admission ticket (CompletableDeferred)
-    private val pendingQueue = ArrayList<Pair<String, CompletableDeferred<Unit>>>()
+    private var activeToken: Long = 0L
+    private var nextToken: Long = 0L
+
+    private val pendingQueue = ArrayList<QueuedWaiter>()
 
     /**
      * Executes [block] exclusively under the bounded global inference lock.
@@ -47,12 +57,15 @@ class GlobalInferenceQueue @Inject constructor() {
      * this caller enqueues in FIFO order. If [MAX_PENDING] is exceeded, throws [InferenceQueueBusyException].
      */
     suspend fun <T> withInferenceLock(jobId: String, block: suspend () -> T): T {
+        val myToken: Long
         val ticket: CompletableDeferred<Unit>?
 
         synchronized(stateLock) {
+            myToken = ++nextToken
             if (activeJobId == null) {
                 // No active job running — immediately admit this caller
                 activeJobId = jobId
+                activeToken = myToken
                 ticket = null
                 logSafely("Job $jobId immediately acquired global inference lock (active=1, pending=${pendingQueue.size})")
             } else {
@@ -68,7 +81,7 @@ class GlobalInferenceQueue @Inject constructor() {
 
                 // Enqueue in FIFO order
                 val deferred = CompletableDeferred<Unit>()
-                pendingQueue.add(jobId to deferred)
+                pendingQueue.add(QueuedWaiter(jobId, myToken, deferred))
                 ticket = deferred
                 logSafely("Job $jobId admitted to pending queue in position ${pendingQueue.size} (active='$activeJobId')")
             }
@@ -78,12 +91,17 @@ class GlobalInferenceQueue @Inject constructor() {
         if (ticket != null) {
             try {
                 ticket.await()
+                currentCoroutineContext().ensureActive()
             } catch (e: CancellationException) {
-                // Coroutine was cancelled while waiting in queue: safely remove from pending list
                 synchronized(stateLock) {
-                    val removed = pendingQueue.removeIf { it.second == ticket }
+                    val removed = pendingQueue.removeIf { it.token == myToken }
                     if (removed) {
                         logSafely("Waiting job $jobId cancelled and removed from pending queue (remaining pending=${pendingQueue.size})")
+                    } else if (activeToken == myToken) {
+                        // Handover cancellation race: lock ownership had already been transferred to this waiter
+                        // before it resumed past ticket.await(). Release the lock immediately and wake next FIFO waiter.
+                        logSafely("Handed-over job $jobId cancelled before entering critical section; advancing queue")
+                        advanceQueueLocked()
                     }
                 }
                 throw e
@@ -95,18 +113,33 @@ class GlobalInferenceQueue @Inject constructor() {
             return block()
         } finally {
             synchronized(stateLock) {
-                logSafely("Job $jobId releasing global inference lock")
-                activeJobId = null
-                if (pendingQueue.isNotEmpty()) {
-                    val next = pendingQueue.removeAt(0)
-                    activeJobId = next.first
-                    logSafely("Admitting next queued job ${next.first} (remaining pending=${pendingQueue.size})")
-                    next.second.complete(Unit)
-                } else {
-                    logSafely("Global inference lock is now completely idle")
+                if (activeToken == myToken) {
+                    logSafely("Job $jobId releasing global inference lock")
+                    advanceQueueLocked()
                 }
             }
         }
+    }
+
+    private fun advanceQueueLocked() {
+        activeJobId = null
+        activeToken = 0L
+        while (pendingQueue.isNotEmpty()) {
+            val next = pendingQueue.removeAt(0)
+            if (next.ticket.isCancelled) {
+                logSafely("Skipping already-cancelled waiter ${next.jobId}")
+                continue
+            }
+            activeJobId = next.jobId
+            activeToken = next.token
+            if (next.ticket.complete(Unit)) {
+                logSafely("Admitting next queued job ${next.jobId} (remaining pending=${pendingQueue.size})")
+                return
+            }
+            activeJobId = null
+            activeToken = 0L
+        }
+        logSafely("Global inference lock is now completely idle")
     }
 
     private fun logSafely(msg: String) {
@@ -121,7 +154,7 @@ class GlobalInferenceQueue @Inject constructor() {
 
     fun getPendingCount(): Int = synchronized(stateLock) { pendingQueue.size }
 
-    fun getPendingJobIds(): List<String> = synchronized(stateLock) { pendingQueue.map { it.first } }
+    fun getPendingJobIds(): List<String> = synchronized(stateLock) { pendingQueue.map { it.jobId } }
 
     fun getMaxActive(): Int = MAX_ACTIVE
 

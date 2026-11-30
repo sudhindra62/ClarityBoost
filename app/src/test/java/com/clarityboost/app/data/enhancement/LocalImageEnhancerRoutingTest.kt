@@ -201,6 +201,10 @@ class LocalImageEnhancerRoutingTest {
             tierLabel = "Standard"
         )
         whenever(deviceCapabilityManager.getProfile()).thenReturn(dummyProfile)
+        whenever(deviceCapabilityManager.getSafeThermalProfile()).thenReturn(dummyProfile)
+        kotlinx.coroutines.runBlocking {
+            whenever(throttler.waitIfTooHot()).thenReturn(true)
+        }
 
         enhancer = TestableLocalImageEnhancer(
             context,

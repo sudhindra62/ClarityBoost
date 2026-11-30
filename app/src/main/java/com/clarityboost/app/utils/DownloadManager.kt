@@ -3,13 +3,11 @@ package com.clarityboost.app.utils
 import com.clarityboost.app.analytics.PerformanceTracker
 import android.content.Context
 import android.net.Uri
-import com.google.firebase.storage.FirebaseStorage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
@@ -21,7 +19,6 @@ data class DownloadProgress(val bytesDownloaded: Long, val totalBytes: Long)
 @Singleton
 class DownloadManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val firebaseStorage: FirebaseStorage,
     private val mediaStoreSaver: MediaStoreSaver,
     private val notificationManager: DownloadNotificationManager,
     private val performanceTracker: PerformanceTracker
@@ -30,64 +27,17 @@ class DownloadManager @Inject constructor(
     val downloadProgressFlow: Flow<DownloadProgress> = _downloadProgressFlow.asStateFlow()
 
     suspend fun downloadEnhancedFile(jobId: String, userId: String, isVideo: Boolean = false): Result<File> = withContext(Dispatchers.IO) {
-        val trace = performanceTracker.startTrace("file_download_time")
-        try {
-            val ext = if (isVideo) "mp4" else "jpg"
-            val storagePath = "enhanced/$userId/$jobId/enhanced.$ext"
-            val storageRef = firebaseStorage.reference.child(storagePath)
-
-            val localFile = File(context.cacheDir, "enhanced_${jobId}.$ext")
-            
-            notificationManager.showProgress(0)
-
-            val task = storageRef.getFile(localFile)
-            
-            task.addOnProgressListener { snapshot ->
-                if (snapshot.totalByteCount > 0) {
-                    val progress = (100f * snapshot.bytesTransferred / snapshot.totalByteCount).toInt()
-                    _downloadProgressFlow.value = DownloadProgress(snapshot.bytesTransferred, snapshot.totalByteCount)
-                    notificationManager.showProgress(progress)
-                }
-            }
-            
-            task.await()
-            notificationManager.showProgress(100)
-            performanceTracker.stopTrace(trace)
+        val ext = if (isVideo) "mp4" else "jpg"
+        val localFile = File(context.cacheDir, "enhanced_${jobId}.$ext")
+        if (localFile.exists() && localFile.length() > 0L) {
             Result.success(localFile)
-        } catch (e: Exception) {
-            notificationManager.showError(e.message ?: "Download failed")
-            performanceTracker.stopTrace(trace)
-            Result.failure(e)
+        } else {
+            Result.failure(UnsupportedOperationException("Remote cloud media download is permanently decommissioned under Zero-Image-Egress architecture"))
         }
     }
     
     suspend fun downloadToGallery(jobId: String, userId: String, isVideo: Boolean = false): Result<Uri> {
-        return try {
-            val ext = if (isVideo) "mp4" else "jpg"
-            
-            val fileResult = downloadEnhancedFile(jobId, userId, isVideo)
-            if (fileResult.isSuccess) {
-                val localFile = fileResult.getOrNull()!!
-                val resultUri = if (isVideo) {
-                    mediaStoreSaver.saveVideoToGallery(localFile, "ClarityBoost_${System.currentTimeMillis()}.$ext")
-                } else {
-                    mediaStoreSaver.saveImageToGallery(localFile, "ClarityBoost_${System.currentTimeMillis()}.$ext")
-                }
-                
-                if (resultUri.isSuccess) {
-                    notificationManager.showCompleted(resultUri.getOrNull())
-                } else {
-                    notificationManager.showError(resultUri.exceptionOrNull()?.message ?: "Failed to save to gallery")
-                }
-                
-                resultUri
-            } else {
-                Result.failure(fileResult.exceptionOrNull() ?: Exception("Download failed"))
-            }
-        } catch (e: Exception) {
-            notificationManager.showError(e.message ?: "Failed to download")
-            Result.failure(e)
-        }
+        return Result.failure(UnsupportedOperationException("Remote cloud media download is permanently decommissioned under Zero-Image-Egress architecture"))
     }
 
     fun downloadToFile(jobId: String, destinationUri: Uri): Result<Unit> {

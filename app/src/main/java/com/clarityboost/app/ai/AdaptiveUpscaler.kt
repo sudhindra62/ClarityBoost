@@ -97,7 +97,7 @@ class AdaptiveUpscaler @Inject constructor(
                         UpscaleResult(
                             bitmap = result,
                             strategy = strategy,
-                            actualEngine = "Real-ESRGAN x4 (ONNX Runtime NPU/GPU)",
+                            actualEngine = "Real-ESRGAN x4 (ONNX Runtime CPU)",
                             isFallback = false
                         )
                     } else {

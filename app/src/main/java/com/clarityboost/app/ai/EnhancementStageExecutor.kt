@@ -81,7 +81,8 @@ class PreDenoiseStageHandler(
             }
 
             val d = if (context.config.useGuidedFilter) {
-                EnhancementAlgorithms.guidedFilter(mat, mat, radius = context.config.guidedFilterRadius, epsilon = 0.02)
+                val safeRadius = minOf(context.config.guidedFilterRadius, 4)
+                EnhancementAlgorithms.guidedFilter(mat, mat, radius = safeRadius, epsilon = 0.0025)
             } else {
                 mat.clone()
             }
@@ -403,11 +404,10 @@ class BackgroundDefocusStageHandler : EnhancementStageHandler {
             val kSize = ((maxOf(w, h) / 35).coerceAtLeast(15) or 1).toDouble()
             Imgproc.GaussianBlur(rgbMat, blurMat, Size(kSize, kSize), 0.0)
 
-            // If faces detected, build hair-aware portrait bounding region and run GrabCut
+            // Compute GrabCut subject ROI from detected faces or fallback portrait-centered subject ROI
             val faces = context.sceneAnalysis.faceRegions
             val finalAlpha = Mat(rgbMat.size(), CvType.CV_32FC1)
-
-            if (faces.isNotEmpty()) {
+            val grabCutRect = if (faces.isNotEmpty()) {
                 var minX = w.toFloat()
                 var minY = h.toFloat()
                 var maxX = 0.0f
@@ -431,7 +431,16 @@ class BackgroundDefocusStageHandler : EnhancementStageHandler {
 
                 val roiWidth = (roiRight - roiLeft).coerceAtLeast(2)
                 val roiHeight = (roiBottom - roiTop).coerceAtLeast(2)
-                val grabCutRect = Rect(roiLeft, roiTop, roiWidth, roiHeight)
+                Rect(roiLeft, roiTop, roiWidth, roiHeight)
+            } else {
+                val roiLeft = (w * 0.08f).toInt().coerceIn(0, (w - 4).coerceAtLeast(0))
+                val roiTop = (h * 0.06f).toInt().coerceIn(0, (h - 4).coerceAtLeast(0))
+                val roiWidth = (w * 0.84f).toInt().coerceIn(2, (w - roiLeft).coerceAtLeast(2))
+                val roiHeight = (h * 0.88f).toInt().coerceIn(2, (h - roiTop).coerceAtLeast(2))
+                Rect(roiLeft, roiTop, roiWidth, roiHeight)
+            }
+
+            if (w >= 4 && h >= 4) {
 
                 // Downscale for fast GrabCut iteration on mobile
                 val maxDim = maxOf(w, h)
@@ -445,26 +454,38 @@ class BackgroundDefocusStageHandler : EnhancementStageHandler {
                         rgbMat.copyTo(smallRgb)
                     }
 
-                    val smallRect = Rect(
-                        (grabCutRect.x * scale).toInt().coerceIn(0, smallRgb.cols() - 2),
-                        (grabCutRect.y * scale).toInt().coerceIn(0, smallRgb.rows() - 2),
-                        (grabCutRect.width * scale).toInt().coerceIn(2, smallRgb.cols() - (grabCutRect.x * scale).toInt().coerceIn(0, smallRgb.cols() - 2)),
-                        (grabCutRect.height * scale).toInt().coerceIn(2, smallRgb.rows() - (grabCutRect.y * scale).toInt().coerceIn(0, smallRgb.rows() - 2))
-                    )
+                    val marginX = maxOf(2, (smallRgb.cols() * 0.04f).toInt())
+                    val marginY = maxOf(2, (smallRgb.rows() * 0.04f).toInt())
+                    val sx = (grabCutRect.x * scale).toInt().coerceIn(marginX, (smallRgb.cols() - marginX - 4).coerceAtLeast(marginX))
+                    val sy = (grabCutRect.y * scale).toInt().coerceIn(marginY, (smallRgb.rows() - marginY - 4).coerceAtLeast(marginY))
+                    val sw = (grabCutRect.width * scale).toInt().coerceIn(2, (smallRgb.cols() - sx - marginX).coerceAtLeast(2))
+                    val sh = (grabCutRect.height * scale).toInt().coerceIn(2, (smallRgb.rows() - sy - marginY).coerceAtLeast(2))
+                    val smallRect = Rect(sx, sy, sw, sh)
 
                     smallMask.create(smallRgb.size(), CvType.CV_8UC1)
                     smallMask.setTo(Scalar(Imgproc.GC_BGD.toDouble()))
 
-                    // Execute 2 GrabCut iterations
-                    Imgproc.grabCut(
-                        smallRgb,
-                        smallMask,
-                        smallRect,
-                        bgdModel,
-                        fgdModel,
-                        2,
-                        Imgproc.GC_INIT_WITH_RECT
-                    )
+                    // Execute 2 GrabCut iterations with fallback ROI mask if degenerate samples occur
+                    try {
+                        Imgproc.grabCut(
+                            smallRgb,
+                            smallMask,
+                            smallRect,
+                            bgdModel,
+                            fgdModel,
+                            2,
+                            Imgproc.GC_INIT_WITH_RECT
+                        )
+                    } catch (e: org.opencv.core.CvException) {
+                        android.util.Log.w("ClarityBoostAI", "GrabCut fallback ROI mask used: ${e.message}")
+                        Imgproc.rectangle(
+                            smallMask,
+                            Point(smallRect.x.toDouble(), smallRect.y.toDouble()),
+                            Point((smallRect.x + smallRect.width).toDouble(), (smallRect.y + smallRect.height).toDouble()),
+                            Scalar(Imgproc.GC_PR_FGD.toDouble()),
+                            -1
+                        )
+                    }
 
                     context.reportStageProgress(0.6f, "Refining edge transitions and hair transparency...")
 
@@ -553,18 +574,7 @@ class BackgroundDefocusStageHandler : EnhancementStageHandler {
                     smallMask.release()
                 }
             } else {
-                // If no face, apply subtle vignette center weighting
-                val center = Point(w / 2.0, h / 2.0)
-                val maxRadius = Math.hypot(w / 2.0, h / 2.0)
-                val alphaData = FloatArray(w * h)
-                for (y in 0 until h) {
-                    for (x in 0 until w) {
-                        val dist = Math.hypot(x - center.x, y - center.y)
-                        val a = (1.0 - (dist / maxRadius)).toFloat().coerceIn(0.2f, 1.0f)
-                        alphaData[y * w + x] = a
-                    }
-                }
-                finalAlpha.put(0, 0, alphaData)
+                finalAlpha.setTo(Scalar(1.0))
             }
 
             context.reportStageProgress(0.85f, "Compositing bokeh depth field...")

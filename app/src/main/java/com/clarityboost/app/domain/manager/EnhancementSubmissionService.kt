@@ -126,11 +126,11 @@ class EnhancementSubmissionService @Inject constructor(
                 stagedFilePath = stagedInfo.file.absolutePath
             }
 
-            // 3. Atomic credit deduction and remote reservation (audited for all entitlement types)
+            // 3. Atomic credit deduction and remote reservation (Zero-Image-Egress: never transmit inputUri)
             val atomicResult = creditManager.deductAndCreateJobAtomic(
                 userId = request.userId,
                 jobId = jobId,
-                fileUrl = request.inputUri.toString(),
+                fileUrl = "",
                 fileType = request.fileType.name,
                 enhancementType = if (isVideo) request.videoEnhancementType.name else request.enhancementType.name,
                 fileSizeBytes = stagedInfo?.fileSizeBytes ?: 0L,

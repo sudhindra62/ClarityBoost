@@ -100,8 +100,8 @@ fun HistoryItemCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column {
-            // Thumbnail row
-            val enhancedPath = if (job.isLocalJob && job.localEnhancedPath != null) job.localEnhancedPath else job.enhancedFileUrl
+            // Thumbnail row (strictly on-device media URIs; never cloud URLs)
+            val enhancedPath = job.localEnhancedPath
             val hasEnhancedResult = !enhancedPath.isNullOrEmpty()
 
             if (hasEnhancedResult) {
@@ -116,7 +116,7 @@ fun HistoryItemCard(
                     ) {
                         coil.compose.SubcomposeAsyncImage(
                             model = coil.request.ImageRequest.Builder(LocalContext.current)
-                                .data(if (job.isLocalJob && job.originalLocalUri != null) job.originalLocalUri else job.originalFileUrl)
+                                .data(job.originalLocalUri)
                                 .size(300)
                                 .crossfade(true)
                                 .build(),
@@ -224,7 +224,7 @@ fun HistoryItemCard(
                 ) {
                     coil.compose.SubcomposeAsyncImage(
                         model = coil.request.ImageRequest.Builder(LocalContext.current)
-                            .data(if (job.isLocalJob && job.originalLocalUri != null) job.originalLocalUri else job.originalFileUrl)
+                            .data(job.originalLocalUri)
                             .size(300)
                             .crossfade(true)
                             .build(),

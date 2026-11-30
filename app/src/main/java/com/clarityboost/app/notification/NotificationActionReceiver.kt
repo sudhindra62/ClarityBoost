@@ -1,12 +1,9 @@
 package com.clarityboost.app.notification
 
-import android.app.DownloadManager
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Environment
 import android.widget.Toast
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -62,22 +59,12 @@ class NotificationActionReceiver : BroadcastReceiver() {
     }
 
     private fun downloadImage(context: Context, url: String, jobId: String) {
-        try {
-            val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val request = DownloadManager.Request(Uri.parse(url))
-                .setTitle("Downloading Enhanced Image")
-                .setDescription("ClarityBoost Enhancement")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "ClarityBoost_$jobId.jpg")
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(true)
-            
-            downloadManager.enqueue(request)
-            Toast.makeText(context, "Download started...", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(context, "Download failed", Toast.LENGTH_SHORT).show()
-        }
+        // Zero-Image-Egress Policy: remote media download via system DownloadManager is decommissioned
+        android.util.Log.w(
+            "NotificationActionReceiver",
+            "Rejected remote media download action under Zero-Image-Egress policy (jobId=$jobId)"
+        )
+        Toast.makeText(context, "Enhanced photos are saved directly on your device", Toast.LENGTH_SHORT).show()
     }
 
     companion object {

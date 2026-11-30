@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <include domain="sharedpref" path="."/>
-    <include domain="database" path="."/>
-    <include domain="file" path="."/>
-    <exclude domain="file" path="models"/>
+    <!-- Zero-Image-Egress: include only a non-sensitive sentinel pref so all databases, media, and user files remain excluded -->
+    <include domain="sharedpref" path="clarityboost_backup_optout.xml"/>
 </full-backup-content>

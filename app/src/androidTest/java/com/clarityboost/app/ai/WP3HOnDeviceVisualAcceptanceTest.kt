@@ -9,12 +9,15 @@ import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.clarityboost.app.ai.landmarks.FaceMeshLandmarkProvider
+import com.clarityboost.app.analytics.AnalyticsManager
 import com.clarityboost.app.data.enhancement.DeviceCapabilityManager
 import com.clarityboost.app.data.enhancement.EnhancementAlgorithms
 import com.clarityboost.app.data.enhancement.EnhancementQualitySelector
 import com.clarityboost.app.data.enhancement.ProcessingProfile
+import com.clarityboost.app.data.enhancement.ProcessingThrottler
 import com.clarityboost.app.data.enhancement.SceneAnalysis
 import com.clarityboost.app.data.enhancement.SceneAnalyzer
+import com.google.firebase.analytics.FirebaseAnalytics
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -55,6 +58,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
     private lateinit var sceneAnalyzer: SceneAnalyzer
     private lateinit var landmarkProvider: FaceMeshLandmarkProvider
     private lateinit var stageExecutor: EnhancementStageExecutor
+    private lateinit var testConfig: EnhancementQualitySelector.ProcessingConfig
+    private lateinit var testProfile: ProcessingProfile
 
     private val picturesDir = File("/sdcard/Pictures/ClarityBoost").apply { mkdirs() }
     private val localOutputsDir by lazy { File(context.filesDir, "wp3h_outputs").apply { mkdirs() } }
@@ -70,8 +75,12 @@ class WP3HOnDeviceVisualAcceptanceTest {
         }
         assertTrue("OpenCV must be initialized", openCvLoaded)
 
-        algorithms = EnhancementAlgorithms()
-        val deviceCapability = DeviceCapabilityManager(context)
+        algorithms = EnhancementAlgorithms
+        val analytics = AnalyticsManager(FirebaseAnalytics.getInstance(context))
+        val deviceCapability = DeviceCapabilityManager(context, analytics)
+        val throttler = ProcessingThrottler(context)
+        testConfig = EnhancementQualitySelector(context, throttler).selectConfig()
+        testProfile = deviceCapability.getProfile()
         sceneAnalyzer = SceneAnalyzer(context, deviceCapability)
         val modelPackManager = ModelPackManager(context)
         landmarkProvider = FaceMeshLandmarkProvider(context, modelPackManager)
@@ -80,7 +89,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
         val modelAssetManager = ModelAssetManager(context)
         val ortFaceRestorer = OrtFaceRestorer(modelAssetManager)
         val ortUpscaler = OrtUpscaler(modelAssetManager)
-        val ortDeblurrer = OrtDeblurrer(context)
+        val ortDeblurrer = OrtDeblurrer(modelAssetManager)
+        val adaptiveUpscaler = AdaptiveUpscaler(context, ortUpscaler)
 
         stageExecutor = EnhancementStageExecutor(
             sceneAnalyzer = sceneAnalyzer,
@@ -88,11 +98,10 @@ class WP3HOnDeviceVisualAcceptanceTest {
             ortFaceRestorer = ortFaceRestorer,
             ortUpscaler = ortUpscaler,
             ortDeblurrer = ortDeblurrer,
-            deviceCapabilityManager = deviceCapability,
-            landmarkProvider = landmarkProvider,
             eyeIrisHandler = EyeIrisRefinementStageHandler(landmarkProvider),
             teethHandler = TeethRefinementStageHandler(landmarkProvider),
-            relightHandler = PortraitRelightStageHandler(landmarkProvider)
+            portraitRelightHandler = PortraitRelightStageHandler(landmarkProvider),
+            adaptiveUpscaler = adaptiveUpscaler
         )
     }
 
@@ -149,7 +158,6 @@ class WP3HOnDeviceVisualAcceptanceTest {
 
         val handler = NaturalClarityStageHandler(algorithms)
         val dummyAnalysis = sceneAnalyzer.analyze(test01Bmp)
-        val dummyConfig = EnhancementQualitySelector.ProcessingConfig(maxDimension = 2048)
 
         for ((inputBmp, prefix) in listOf(test01Bmp to "TEST_01", test02Bmp to "TEST_02")) {
             for (profile in NaturalClarityProfile.values()) {
@@ -159,8 +167,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
                     currentBitmap = inputBmp,
                     originalSourceBitmap = inputBmp,
                     sceneAnalysis = dummyAnalysis,
-                    config = dummyConfig,
-                    profile = ProcessingProfile.BALANCED,
+                    config = testConfig,
+                    profile = testProfile,
                     onProgress = null,
                     isCancelled = { false },
                     currentStage = EnhancementStage(
@@ -250,15 +258,15 @@ class WP3HOnDeviceVisualAcceptanceTest {
         val test01Bmp = loadTestBitmap("TEST_01_Male_Low_Quality_Input.png")
         val analysis = sceneAnalyzer.analyze(test01Bmp)
 
-        val handler = BackgroundDefocusStageHandler(algorithms)
+        val handler = BackgroundDefocusStageHandler()
         val execContext = StageExecutionContext(
             planId = "wp3h_matting_test01",
             featureId = "background_enhance",
             currentBitmap = test01Bmp,
             originalSourceBitmap = test01Bmp,
             sceneAnalysis = analysis,
-            config = EnhancementQualitySelector.ProcessingConfig(maxDimension = 2048),
-            profile = ProcessingProfile.BALANCED,
+            config = testConfig,
+            profile = testProfile,
             onProgress = null,
             isCancelled = { false },
             currentStage = EnhancementStage(EnhancementStageId.BACKGROUND_DEFOCUS)
@@ -329,8 +337,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
             currentBitmap = test02Bmp,
             originalSourceBitmap = test02Bmp,
             sceneAnalysis = analysis,
-            config = EnhancementQualitySelector.ProcessingConfig(maxDimension = 2048),
-            profile = ProcessingProfile.BALANCED,
+            config = testConfig,
+            profile = testProfile,
             onProgress = null,
             isCancelled = { false },
             currentStage = EnhancementStage(EnhancementStageId.SCRATCH_INPAINT)
@@ -360,8 +368,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
             currentBitmap = test02Bmp,
             originalSourceBitmap = test02Bmp,
             sceneAnalysis = analysis,
-            config = EnhancementQualitySelector.ProcessingConfig(maxDimension = 2048),
-            profile = ProcessingProfile.BALANCED,
+            config = testConfig,
+            profile = testProfile,
             onProgress = null,
             isCancelled = { false },
             currentStage = EnhancementStage(
@@ -396,8 +404,8 @@ class WP3HOnDeviceVisualAcceptanceTest {
             currentBitmap = test01Bmp,
             originalSourceBitmap = test01Bmp,
             sceneAnalysis = analysis,
-            config = EnhancementQualitySelector.ProcessingConfig(maxDimension = 2048),
-            profile = ProcessingProfile.BALANCED,
+            config = testConfig,
+            profile = testProfile,
             onProgress = null,
             isCancelled = { false },
             currentStage = EnhancementStage(EnhancementStageId.PORTRAIT_RELIGHT)

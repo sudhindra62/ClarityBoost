@@ -28,9 +28,9 @@ ClarityBoost operates under an uncompromising **Zero-Cloud Local Execution Manda
 |         |                                                                         |
 |         v                                                                         |
 |  [ On-Device Pipeline Execution ]                                                 |
-|    * ONNX Runtime / TFLite (Int8/FP16 models, NPU/NNAPI/CPU execution providers)  |
-|    * Native OpenCV / Classical Algorithmic Filters (C++ / RenderScript / Kotlin)  |
-|    * Zero Remote HTTP Requests / Zero Inference Gateways / Zero Cloud Buckets     |
+|    * ONNX Runtime Mobile (CPU Execution Provider, 1..4 bounded threads)             |
+|    * Native OpenCV / Classical Algorithmic Filters (OpenCV Java / Kotlin)           |
+|    * Zero Remote Image Requests / Zero Media Inference Gateways / Zero Cloud Buckets|
 |         |                                                                         |
 |         v                                                                         |
 |  [ MediaStore Export ] ---------> /sdcard/Pictures/ClarityBoost/ (Direct Gallery) |
@@ -42,7 +42,7 @@ ClarityBoost operates under an uncompromising **Zero-Cloud Local Execution Manda
 
 ### Core Zero-Cloud Pillars:
 1. **Zero Outbound Image Egress:** No user image, face crop, intermediate tensor, or reconstructed pixel ever leaves the local device boundary.
-2. **No Remote Inference Gateways:** All neural inference (GFPGAN face restoration, SegFormer/SkinMatte segmentation, Real-ESRGAN super-resolution) executes strictly within the application's local process via ONNX Runtime / TFLite.
+2. **No Remote Inference Gateways:** All neural inference (GFPGAN face restoration, NAFNet motion deblurring, Real-ESRGAN super-resolution) executes strictly within the application's local process via ONNX Runtime CPU Execution Provider.
 3. **Local Storage Guarantee:** All enhanced images are saved directly to the Android public gallery directory (`/sdcard/Pictures/ClarityBoost/`) via the Android `MediaStore` API.
 4. **Data Minimization in Database:** ClarityBoost maintains no thumbnail caches, image blobs, or photo-history copies in SQLite/Room databases. Only operational non-image telemetry (job UUID, enhancement mode, duration ms, memory delta, and quality score) is recorded locally for diagnostic auditability.
 
@@ -119,8 +119,8 @@ In multi-process Android applications, long-running image processing operations 
    ```
    Completely resolves the fatal Android Lint `NewApi` error on minSdk 26 while preserving full user cancellation diagnostics on modern Android devices.
 
-2. **Foreground Service Compliance (`UploadWorker` & `ImageEnhancementWorker`):**
-   All foreground services explicitly declare and pass `FOREGROUND_SERVICE_TYPE_DATA_SYNC` on Android Q+ to satisfy API 34+ platform security constraints:
+2. **Foreground Service Compliance & Media Upload Decommissioning (`ImageEnhancementWorker` & `UploadWorker`):**
+   `ImageEnhancementWorker` explicitly declares `FOREGROUND_SERVICE_TYPE_DATA_SYNC` on Android Q+. `UploadWorker` is permanently decommissioned (`MEDIA_UPLOAD_DECOMMISSIONED_ZERO_IMAGE_EGRESS`) under the Zero-Image-Egress policy:
    ```kotlin
    override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
        val notifId = (jobId.hashCode() and 0x7FFFFFFF) % 100000 + 2000
@@ -148,8 +148,7 @@ In accordance with user privacy mandates, ClarityBoost's diagnostic ledger captu
 
 ## 6. Physical Device Verification Summary (`emulator-5554`)
 
-During WP3I verification on Android Emulator `emulator-5554` (API 36):
-- **14 Canonical Modes Tested:** All 14 feature modes executed to completion without ANR, crash, or native SIGSEGV.
-- **Physical Output Files:** All output artifacts verified present in `/sdcard/Pictures/ClarityBoost/`.
-- **Memory Footprint:** Peak process RSS remained below 380 MB during active GFPGAN and Real-ESRGAN execution, well within the 512 MB Android largeHeap ceiling.
-- **Zero Cloud Network Calls:** Wireshark / Network Profiler inspection confirmed zero egress packets during all enhancement operations.
+During WP3J verification on Android Emulator `emulator-5554` (API 36) in offline airplane mode (`airplane_mode_on = 1`):
+- **13 Runnable Canonical Modes + 1 `PLANNED_PHASE6` Gate Verified:** All 13 runnable modes executed on `TEST_01` and `TEST_02` without crash, while `ai_colorization` was verified to reject execution as `PLANNED_PHASE6`.
+- **Physical Output Files:** 40 WP3J visual outputs pulled locally and `MediaStore` Gallery exports verified under `Pictures/ClarityBoost/`.
+- **Zero Cloud Media Egress:** Offline execution with `airplane_mode_on = 1`, `0` outbound sockets observed in `/proc/<pid>/net/tcp*`, and `ZeroImageEgressPrivacyTest` static + runtime assertions verified. Physical-device thermal/NPU acceptance remains `BLOCKED / PENDING HARDWARE`.

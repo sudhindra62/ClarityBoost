@@ -140,7 +140,7 @@ Hypic (`com.xt.retouchoversea`) is ByteDance's flagship computer-vision and AI p
 * **Performance:** 85 ms on device.
 * **Dependencies:** `libbytenn.so`, `libeffect.so`.
 * **ClarityBoost Mapping:** `ai_beautify` (Canonical ID 10) & `ai_auto_enhance` (Canonical ID 01).
-* **Original Implementation:** `OpenCvEnhancer.kt` bilateral edge-preserving smoothing inside face oval with pore high-pass detail preservation.
+* **Original Implementation:** `PortraitRelightStageHandler.kt` bilateral edge-preserving smoothing inside face polygon with feathered physiological YCbCr skin locus and pore high-pass detail preservation.
 * **Evidence:** `assets/model/skin_seg/tt_skin_seg_v5.0.model`, `assets/model/skin_unifiedmodel/tt_skin_unified_v3.0.model`.
 * **Confidence:** High.
 * **Restrictions:** Never smooth eyes, eyelashes, lips, or hair.

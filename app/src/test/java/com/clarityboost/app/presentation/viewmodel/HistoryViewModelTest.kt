@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -473,7 +474,7 @@ class HistoryViewModelTest {
     }
 
     @Test
-    fun downloadJob_withRemoteUrl_downloadsViaDownloadManager() = runTest {
+    fun downloadJob_withRemoteUrl_rejectedUnderZeroImageEgress() = runTest {
         val job = ProcessingHistory(
             jobId = "job_dl_remote",
             userId = "user_1",
@@ -481,11 +482,8 @@ class HistoryViewModelTest {
             enhancedFileUrl = "https://firebasestorage.googleapis.com/v0/b/app/o/img.jpg",
             fileType = "image"
         )
-        val expectedUri = Uri.parse("content://media/external/images/media/4444")
-        whenever(downloadManager.downloadToGallery(eq("job_dl_remote"), eq("user_1"), eq(false)))
-            .thenReturn(Result.success(expectedUri))
 
-        var callbackSuccess = false
+        var callbackSuccess = true
         var callbackMsg = ""
         viewModel.downloadJob(job) { success, msg ->
             callbackSuccess = success
@@ -493,7 +491,8 @@ class HistoryViewModelTest {
         }
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue("Download must succeed for remote URL", callbackSuccess)
-        verify(downloadManager).downloadToGallery(eq("job_dl_remote"), eq("user_1"), eq(false))
+        assertFalse("Remote URL download must be rejected under Zero-Image-Egress", callbackSuccess)
+        assertTrue(callbackMsg.contains("Zero-Image-Egress", ignoreCase = true))
+        verify(downloadManager, never()).downloadToGallery(any(), any(), any())
     }
 }

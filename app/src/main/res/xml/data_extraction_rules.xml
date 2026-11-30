@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="sharedpref" path="."/>
-        <include domain="database" path="."/>
-        <include domain="file" path="."/>
-        <exclude domain="file" path="models"/>
+        <!-- Zero-Image-Egress: include only a non-sensitive sentinel pref so all databases, media, and user files remain excluded -->
+        <include domain="sharedpref" path="clarityboost_backup_optout.xml"/>
     </cloud-backup>
     <device-transfer>
-        <include domain="sharedpref" path="."/>
-        <include domain="database" path="."/>
-        <include domain="file" path="."/>
-        <exclude domain="file" path="models"/>
+        <include domain="sharedpref" path="clarityboost_backup_optout.xml"/>
     </device-transfer>
 </data-extraction-rules>

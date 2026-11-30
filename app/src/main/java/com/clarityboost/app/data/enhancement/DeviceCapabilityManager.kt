@@ -113,24 +113,23 @@ class DeviceCapabilityManager @Inject constructor(
         if (level >= 0 && scale > 0) ((level.toFloat() / scale.toFloat()) * 100).toInt() else 100
     } catch (e: Exception) { 100 } // Safe default: assume full battery
 
-    // SECTION 6 — GPU availability check:
-    private fun hasGpuAcceleration(): Boolean = try {
-        // Check if Vulkan is available (indicator of capable GPU)
+    // SECTION 6 — OpenGL ES graphics capability check (note: ONNX inference uses CPU execution):
+    private fun hasOpenGlEs31(): Boolean = try {
         val actManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val configInfo = actManager.deviceConfigurationInfo
-        // OpenGL ES 3.1+ = capable GPU for our purposes
+        // OpenGL ES 3.1+ is graphics capability only; ONNX Runtime runs on CPU threads
         configInfo.reqGlEsVersion >= 0x00030001
-    } catch (e: Exception) { false } // Safe default: assume no GPU
+    } catch (e: Exception) { false }
 
     // SECTION 7 — Compute base tier from scores:
     private fun computeBaseTier(): DeviceTier {
         val ramScore = getRamScore()
         val cpuScore = getCpuScore()
         val perfClassScore = getPerformanceClassScore()
-        val hasGpu = hasGpuAcceleration()
+        val hasGles31 = hasOpenGlEs31()
         // Weighted composite score
-        // RAM = most important (40%), CPU = (35%), PerfClass = (15%), GPU = (10%)
-        val composite = (ramScore * 0.40 + cpuScore * 0.35 + perfClassScore * 0.15 + (if (hasGpu) 3 else 1) * 0.10)
+        // RAM = most important (40%), CPU = (35%), PerfClass = (15%), GLES3.1 = (10%)
+        val composite = (ramScore * 0.40 + cpuScore * 0.35 + perfClassScore * 0.15 + (if (hasGles31) 3 else 1) * 0.10)
         return when {
             composite >= 2.6 -> DeviceTier.HIGH_END
             composite >= 1.8 -> DeviceTier.MID_RANGE
@@ -156,7 +155,7 @@ class DeviceCapabilityManager @Inject constructor(
                 else -> tier  // Keep MID and LOW
             }
             ThermalState.COOL -> tier
-            ThermalState.UNKNOWN -> tier // Safe neutral handling without unearned assumptions
+            ThermalState.UNKNOWN -> if (tier == DeviceTier.HIGH_END) DeviceTier.MID_RANGE else tier // Conservative cap when thermal sensor unavailable
         }
         // Battery downgrade
         if (battery in 1..19) {
@@ -267,7 +266,8 @@ class DeviceCapabilityManager @Inject constructor(
         "cpu_cores" to getCpuCores(),
         "battery_percent" to getBatteryPercent(),
         "thermal_state" to getThermalState().name,
-        "has_gpu" to hasGpuAcceleration(),
+        "has_gles_3_1" to hasOpenGlEs31(),
+        "onnx_execution_provider" to "CPU",
         "selected_tier" to getCurrentTier().name
     )
 
@@ -295,11 +295,13 @@ class DeviceCapabilityManager @Inject constructor(
             android.util.Log.d("DeviceCapabilityManager", "Thermal listener already registered")
             return
         }
+        var createdExecutor: java.util.concurrent.ExecutorService? = null
         try {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             val executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
                 Thread(r, "CB-ThermalMonitor").apply { isDaemon = true }
             }
+            createdExecutor = executor
             val listener = PowerManager.OnThermalStatusChangedListener { status ->
                 val newThermal = when (status) {
                     PowerManager.THERMAL_STATUS_SEVERE,
@@ -321,6 +323,7 @@ class DeviceCapabilityManager @Inject constructor(
             thermalListener = listener
             android.util.Log.i("DeviceCapabilityManager", "Thermal listener registered successfully")
         } catch (e: Exception) {
+            createdExecutor?.shutdownNow()
             android.util.Log.e("DeviceCapabilityManager", "Thermal listener registration failed", e)
         }
     }
@@ -332,12 +335,13 @@ class DeviceCapabilityManager @Inject constructor(
         try {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             powerManager.removeThermalStatusListener(listener)
-            thermalExecutor?.shutdown()
-            thermalExecutor = null
-            thermalListener = null
             android.util.Log.i("DeviceCapabilityManager", "Thermal listener unregistered successfully")
         } catch (e: Exception) {
             android.util.Log.e("DeviceCapabilityManager", "Thermal listener unregistration failed", e)
+        } finally {
+            thermalExecutor?.shutdownNow()
+            thermalExecutor = null
+            thermalListener = null
         }
     }
 
@@ -363,7 +367,7 @@ class DeviceCapabilityManager @Inject constructor(
                 else -> tier
             }
             ThermalState.COOL -> tier
-            ThermalState.UNKNOWN -> tier
+            ThermalState.UNKNOWN -> if (tier == DeviceTier.HIGH_END) DeviceTier.MID_RANGE else tier
         }
         if (batteryPercent in 1..19) {
             tier = when (tier) {

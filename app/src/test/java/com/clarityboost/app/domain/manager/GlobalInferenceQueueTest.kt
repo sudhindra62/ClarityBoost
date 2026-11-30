@@ -327,4 +327,53 @@ class GlobalInferenceQueueTest {
 
         assertEquals(listOf("job_first", "fifo_1", "fifo_2", "fifo_3"), executionOrder)
     }
+
+    @Test
+    fun handoverCancellationRace_releasesLockAndAdmitsNextWaiter() = runTest {
+        val activeStarted = CompletableDeferred<Unit>()
+        val activeCanFinish = CompletableDeferred<Unit>()
+        val executionOrder = mutableListOf<String>()
+
+        val jobA = launch {
+            queue.withInferenceLock("job_A") {
+                executionOrder.add("job_A")
+                activeStarted.complete(Unit)
+                activeCanFinish.await()
+            }
+        }
+        activeStarted.await()
+
+        val jobBEntered = CompletableDeferred<Boolean>()
+        val jobB = launch {
+            try {
+                queue.withInferenceLock("job_B") {
+                    jobBEntered.complete(true)
+                    executionOrder.add("job_B")
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                jobBEntered.complete(false)
+                throw e
+            }
+        }
+        val jobC = launch {
+            queue.withInferenceLock("job_C") {
+                executionOrder.add("job_C")
+            }
+        }
+        testScheduler.runCurrent()
+
+        assertEquals(listOf("job_B", "job_C"), queue.getPendingJobIds())
+
+        // Cancel Job B right as Job A finishes (classic handover window race)
+        jobB.cancel()
+        activeCanFinish.complete(Unit)
+        jobA.join()
+        jobB.join()
+        jobC.join()
+
+        assertFalse("Cancelled handed-over job B must not enter block", jobBEntered.await())
+        assertEquals(listOf("job_A", "job_C"), executionOrder)
+        assertFalse("Queue lock must not remain orphaned after handover cancellation", queue.isLocked())
+        assertEquals(0, queue.getPendingCount())
+    }
 }
