@@ -56,7 +56,7 @@ class UploadWorker @AssistedInject constructor(
     override suspend fun getForegroundInfo(): androidx.work.ForegroundInfo {
         val jobId = inputData.getString("jobId") ?: "default"
         val notifId = (jobId.hashCode() and 0x7FFFFFFF) % 100000 + 2000
-        return createForegroundInfo("Uploading original image...", notifId)
+        return createForegroundInfo("Zero-Image-Egress policy check...", notifId)
     }
 
     private fun createForegroundInfo(text: String, notifId: Int): androidx.work.ForegroundInfo {
